@@ -1,6 +1,6 @@
 {
-  "name": "Plan Runner",
-  "short_name": "Plan Runner",
+  "name": "RunnerForge",
+  "short_name": "RunnerForge",
   "description": "Plan de entrenamiento de carrera y fuerza, adaptado a tu nivel.",
   "lang": "es",
   "start_url": "./",

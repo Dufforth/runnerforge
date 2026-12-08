@@ -1,4 +1,4 @@
-# Plan Runner
+# RunnerForge
 
 Plan de entrenamiento de carrera y fuerza que se adapta a lo que registras. Funciona sin conexión y se instala como app desde el navegador (Chrome/Edge: botón "Instalar"; iPhone: Compartir → "Agregar a pantalla de inicio").
 

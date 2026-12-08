@@ -1,8 +1,9 @@
-"""Build the Plan Runner PWA from the artifact's single HTML file.
+"""Build the RunnerForge PWA from the artifact's single HTML file.
 
 Usage: python tools/build.py <artifact.html>
 Writes index.html (with manifest link and service-worker registration) and the PNG icons.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -25,9 +26,10 @@ SW_REG = (
 
 def build_html(src: Path) -> None:
     html = src.read_text(encoding="utf-8")
-    assert html.count("<title>Plan Runner</title>") == 1, "title marker not found once"
+    titles = re.findall(r"<title>[^<]*</title>", html)
+    assert len(titles) == 1, "expected exactly one <title>"
     assert html.count("</body>") == 1, "</body> not found once"
-    html = html.replace("<title>Plan Runner</title>", "<title>Plan Runner</title>" + HEAD_ADD)
+    html = html.replace(titles[0], titles[0] + HEAD_ADD)
     html = html.replace("</body>", SW_REG)
     (ROOT / "index.html").write_text(html, encoding="utf-8")
 

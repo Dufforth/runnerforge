@@ -406,6 +406,58 @@ a.brand{color:inherit;text-decoration:none;cursor:pointer}a.brand:focus-visible{
 .tlibm .tipchips{flex-wrap:nowrap;overflow-x:auto;margin:10px -16px 4px;padding:2px 16px 6px;scrollbar-width:none}.tlibm .tipchips::-webkit-scrollbar{display:none}.tlibm .tipchips .chip{flex:none}
 
 .cardwrap{display:flex;justify-content:center;margin-top:12px}.cardcv{display:block;max-width:100%;height:auto;max-height:56vh;width:auto;border-radius:12px;touch-action:none;cursor:grab;box-shadow:0 6px 20px #0003}.cardcv.fh{width:100%;max-height:none}
+
+.zfeel{display:block;margin:4px 0 6px}.zvals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zvals>div{display:flex;flex-direction:column}.zvals>div>small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.zvals>div>span{white-space:nowrap}.zvals .num{font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.zgoal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}.zgoal>div{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.zgoal>div>span{white-space:nowrap}.zgoal small:first-child{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.zgoal .num{font:700 24px/1.1 'Barlow Condensed',sans-serif}
+.bzr{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-top:2px}.mzr{display:flex;flex-wrap:wrap;gap:0 10px;font-size:13px;margin-top:1px;color:var(--mut)}.mzr>span{white-space:nowrap}.misin .mzr b{font:600 14px Barlow,sans-serif;color:var(--ink)}
+.misd{display:block;font:700 20px/1.25 'Barlow Condensed',sans-serif;color:var(--ink);margin-top:2px}
+
+.reto{border:2px solid var(--tar);border-radius:14px;padding:10px 12px;margin:12px 0 8px;display:flex;flex-direction:column;gap:2px;background:var(--card)}.reto>small:first-child{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:light-dark(#a8361d,#f39a7f);font-size:12px}.reto .num{font:700 30px/1.1 'Barlow Condensed',sans-serif;color:var(--ink)}.reto .num span{font:600 15px Barlow,sans-serif;color:var(--mut)}.reto>small:last-child{color:var(--mut);font-size:13px}
+.failnote{margin:6px 0;padding:8px 10px;border-radius:10px;background:light-dark(#fbe3dd,#45201a);color:light-dark(#9c2e1c,#f6c3b8);font-size:14px}
+.repst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-weight:600}.repst .num{font:700 30px 'Barlow Condensed',sans-serif;min-width:44px;text-align:center}
+.set{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.set small{font:600 11px Barlow,sans-serif;margin-top:2px}.set.fail{border-color:#c2412a}.set.fail[aria-pressed=false] small{color:#c2412a}
+.blk{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--card)}.blk .num{font:700 18px 'Barlow Condensed',sans-serif}.blkbar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}.blkbar i{height:8px;border-radius:4px;background:var(--line)}.blkbar i.on{background:var(--tar)}
+.lvlbox{text-align:left;margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:light-dark(#e3f3ea,#173a28);color:light-dark(#1d6b42,#bfe8cf)}.lvlbox p{margin:3px 0}.lvlt,.prt{font-weight:700}
+.set[aria-pressed=true] small{color:#fff}
+
+.trbox{margin-top:14px;border:2px solid var(--tar);border-radius:16px;padding:12px 14px;background:var(--card)}
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.trc{border:1.5px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.trc.on{border-color:var(--tc);border-width:2.5px}
+.trc b{font-size:15px;line-height:1.2}.trc small{font-size:12.5px;line-height:1.25;color:var(--mut)}
+.tri{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.trst{display:flex;align-items:center;gap:6px;margin-top:6px}.trst .btn{min-width:40px;min-height:40px;padding:0;font-size:20px}.trst .num{font-size:22px;min-width:52px}
+.trbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;background:var(--line)}.trbar i{display:block}
+.trres{margin-top:14px;border-top:1.5px solid var(--line);padding-top:10px}
+.trms{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.trm{background:var(--bg);border-radius:12px;padding:8px 10px}.trm span{display:block;font-size:13px;color:var(--mut)}.trm b{font-family:'Barlow Condensed',sans-serif;font-size:24px}
+.trm.big{background:var(--tar2)}.trm.big b{color:light-dark(#a8361d,#f39a7f);font-size:28px}
+
+.trbar.sm{height:8px;margin-top:6px;max-width:220px}
+.tag.trtag{background:light-dark(#efe1c4,#3a2c14);color:light-dark(#6b4206,#f3c97a)}
+.trrec{border:2px solid light-dark(#b9771a,#c9902f);border-radius:14px;padding:10px 12px;margin:10px 0}
+.trwk{margin:6px 0 0;font-size:14px;color:light-dark(#6b4206,#f3c97a)}
+
+.bdl{list-style:none;padding:0;margin:12px 0 4px;display:grid;gap:8px}
+.bdr{border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.bdr.open{border-color:var(--ink)}
+.bdh{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:10px 12px;color:inherit}
+.bdh small{font-size:13.5px;color:var(--mut)}.bdh small b{color:var(--ink)}
+.bdd{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px}
+.bdn{font-size:17px}
+.bdup{color:var(--ink)!important}
+.bdchev{font-size:24px;font-weight:700;color:var(--mut);padding:0 4px}
+.bdr .metals{margin:0 12px 12px}
+.bdr.lock{border-style:dashed;border-color:var(--n);background:transparent}
+.bdr.lock .bdn{color:var(--mut)}
+.bdlk{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:light-dark(#eceeed,#20272b);color:var(--mut)}
+.bdlk svg{width:20px;height:20px;margin:0}
+.bdest{font-style:italic}
+.bdmini{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}.bdmini span{display:inline-flex;align-items:center;gap:6px}
+
+.rcv{border:2px solid var(--z2)}
+.rcvh{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;margin:10px 0 2px}
+.rcvl{margin:0;padding-left:20px}.rcvl li{margin:2px 0}
 </style></head><body>
 <div id="app"><p style="padding:24px;font-family:sans-serif">Cargando RunnerForge…</p></div>
 <script>{
@@ -577,18 +629,19 @@ function weekPlan(st,monday){
     const strides=(i===0&&(s>=2||raceWeek)&&!p.beginner);
     sessions[d]=easySession(raceWeek&&raceDays.some(rd=>rd-d<=3&&rd>d)?Math.max(3,r05(per*0.7)):per,pc,strides,p.beginner&&s<D.baseLen?(p.walkFirst?(s<2?-1:s-2):s):null);
   });
+  const recov=typeof applyRecovery==='function'?applyRecovery(st,sessions,monday,pc):{};
   // fuerza
   const sd=(p.strengthDays||[1,3]).slice(0,2);
   const strength={};
   sd.forEach((d,i)=>{
     const next=(d+1)%7;const nextHard=sessions[next]&&['I','T','ST','race','test'].includes(sessions[next].type);
-    strength[d]={routine:i===0?'A':'B',lightLegs:!!nextHard||raceDays.includes(next)};
+    strength[d]={routine:i===0?'A':'B',lightLegs:!!nextHard||raceDays.includes(next)||!!recov[d]||!!recov[next]};
   });
   const total=Object.values(sessions).reduce((a,x)=>a+(x.km||0),0);
   const mins={1:0,2:0,3:0,4:0,5:0};
   for(const x of Object.values(sessions))for(const b of x.blocks||[])if(mins[b.z]!=null)mins[b.z]+=b.min||0;
-  return{monday,stage:s,phase,deload,raceWeek,taper,km:+total.toFixed(1),sessions,strength,mins,days,
-    focus:raceWeek?'Semana de carrera: llegar fresco':ctrlDay!=null?'Prueba de control: actualizar tus ritmos':deload?'Descarga: asimilar lo entrenado':needTest?'Prueba inicial para conocer tu nivel':
+  return{monday,recov,stage:s,phase,deload,raceWeek,taper,km:+total.toFixed(1),sessions,strength,mins,days,
+    focus:Object.keys(recov).length&&!raceWeek?'Recuperación: volver suave después de tu carrera':raceWeek?'Semana de carrera: llegar fresco':ctrlDay!=null?'Prueba de control: actualizar tus ritmos':deload?'Descarga: asimilar lo entrenado':needTest?'Prueba inicial para conocer tu nivel':
       ({base:'Base aeróbica: sumar días y km en Z2',desarrollo:'Desarrollo: una sesión de calidad por semana',especifica:'Específica: ritmo de carrera para tu '+(DIST_N[g]||'')})[phase]};
 }
 function easySession(km,pc,strides,walk){
@@ -672,7 +725,7 @@ function evaluateWeeks(st,until){
 
 /* ---- registrar marcas ---- */
 function applyMark(st,log){
-  let v=null;
+  if(log.raceType==='trail')return null;let v=null;
   if(log.kind==='test'&&log.distKm)v=vdot(log.distKm*1000,720);
   else if(log.kind==='race'&&log.distKm&&log.timeSec)v=vdot(+(log.measKm||log.distKm)*1000,log.timeSec);
   if(!v||!isFinite(v))return null;
@@ -687,7 +740,10 @@ function applyMark(st,log){
 const ZN=['','Muy suave','Suave','Moderado','Umbral','Intenso'];
 const ZFEEL=['','Casi caminar, sin esfuerzo','Cómodo, podrías seguir mucho rato','Te concentras y respiras más fuerte','Fuerte pero controlado','Muy exigente, solo por tramos'];
 const ZTALK=['','Puedes cantar','Conversas sin problema','Frases largas con pausas','Solo frases cortas','Palabras sueltas'];
-function zonePaces(V){const pc=paces(V);return['',[pc.E[1]+1,null],[pc.E[0],pc.E[1]],[pc.M-10,pc.M+10],[pc.T-6,pc.T+6],[pc.I-8,pc.I+6]]}
+function zonePaces(V){const pc=paces(V),r=['',[pc.E[1]+1,null],[pc.E[0],pc.E[1]],[pc.M-10,pc.M+10],[pc.T-6,pc.T+6],[pc.I-8,pc.I+6]];
+  /* sin huecos: el límite entre zonas va a mitad de camino */
+  for(let z=2;z<5;z++){const b=Math.round((r[z][0]+r[z+1][1])/2);r[z][0]=b;r[z+1][1]=b-1}
+  return r}
 function hrZones(p){const tan=Math.round(208-0.7*(p.age||35));const max=+p.hrMax||tan;const rest=+p.hrRest||0;
   if(rest&&rest<max-40){const Rr=max-rest,f=x=>Math.round(rest+Rr*x);return{max,rest,karv:true,est:!p.hrMax,z:[null,[f(.5),f(.6)-1],[f(.6),f(.75)-1],[f(.75),f(.84)-1],[f(.84),f(.9)-1],[f(.9),max]]}}
   const f=x=>Math.round(max*x);return{max,karv:false,est:!p.hrMax,z:[null,[f(.5),f(.65)-1],[f(.65),f(.8)-1],[f(.8),f(.88)-1],[f(.88),f(.93)-1],[f(.93),max]]}}
@@ -721,7 +777,7 @@ function completeEstimate(st,dist){const D=derived(st.profile),need={5:15,10:22,
   const w=Math.max(0,Math.log(need/start)/Math.log(D.growth));return Math.max(3,Math.ceil(w*D.cycle/(D.cycle-1))+(dist===42?6:2))}
 /* ---- récords de competencia ---- */
 function raceBucket(km){for(const d of[5,6,7,10,15,21,42])if(Math.abs(kmOf(d)-km)<=(d>=21?0.3:0.12))return String(d);return(+km).toFixed(1)}
-function records(st){const by={};for(const l of(st.logs||[]).filter(l=>l.kind==='race'&&l.timeSec)){const b=raceBucket(+l.distKm);if(!by[b]||l.timeSec<by[b].timeSec)by[b]=l}return by}
+function records(st){const by={};for(const l of(st.logs||[]).filter(l=>l.kind==='race'&&l.raceType!=='trail'&&l.timeSec)){const b=raceBucket(+l.distKm);if(!by[b]||l.timeSec<by[b].timeSec)by[b]=l}return by}
 
 /* ---- gamificación (se recalcula siempre desde los datos) ---- */
 const MEDALS=[
@@ -753,7 +809,7 @@ const MEDALS=[
   ['wkm250','250 km caminando','Sumaste 250 km en caminatas'],
 ];
 /* nivel para tiempos estimados e insignia: solo carreras (o la marca del perfil si aún no hay carreras) */
-function raceV(st){let v=0,l0=null;for(const l of st.logs||[])if(l.kind==='race'&&+l.distKm>0&&l.timeSec){const x=vdot(+(l.measKm||l.distKm)*1000,l.timeSec);if(x>v){v=x;l0=l}}
+function raceV(st){let v=0,l0=null;for(const l of st.logs||[])if(l.kind==='race'&&l.raceType!=='trail'&&+l.distKm>0&&l.timeSec){const x=vdot(+(l.measKm||l.distKm)*1000,l.timeSec);if(x>v){v=x;l0=l}}
   if(v)return{v,src:'race',log:l0};if(st.vinit)return{v:+st.vinit,src:'perfil'};return{v:0,src:null}}
 const RV=st=>raceV(st).v||st.vdot||30;
 function game(st){
@@ -791,6 +847,35 @@ function game(st){
 }
 
 if(false)module.exports={ageGrade,timeForGrade,METALS,starsFor,ladderState,completeEstimate,records,raceBucket,splits,hrZones,zoneOfHR,zonePaces,vdot,predict,paces,weekPlan,evaluateWeeks,applyMark,game,bosses,goalCheck,derived,fmt,parseTime,mondayOf,addDays,today,pickDays,rankOf};
+
+/* recuperación tras carrera según distancia */
+const RECOV={
+ '5':{n:'5K',rest:1,easy:1,cap:0.8,q:3},
+ '10':{n:'10K',rest:1,easy:3,cap:0.7,q:5},
+ '21':{n:'21K',rest:3,easy:6,cap:0.6,q:10},
+ '42':{n:'maratón',rest:7,easy:14,cap:0.6,q:22}};
+function recovTier(l){const km=l.raceType==='trail'&&l.ke?+l.ke:+(l.measKm||l.distKm)||0;return km<=7.5?'5':km<=16?'10':km<=32?'21':'42'}
+function daysDiff(a,b){return Math.round((parse(b)-parse(a))/864e5)}
+function recovFor(st,date){let best=null;for(const l of st.logs||[]){if(l.kind!=='race'||!(l.date<date))continue;const dd=daysDiff(l.date,date);if(dd>25)continue;
+  const t=recovTier(l),R=RECOV[t];if(dd<R.q&&(!best||l.date>best.l.date))best={l,t,R,dd}}return best}
+function recovLabel(x){return x.l.raceType==='trail'?'tu trail':'tu '+(x.t==='42'?'maratón':x.R.n)}
+function applyRecovery(st,sessions,monday,pc){const out={};
+ for(let d=0;d<7;d++){const date=addDays(monday,d),x=recovFor(st,date);if(!x)continue;const cur=sessions[d];if(cur&&cur.type==='race')continue;
+  if(x.dd<=x.R.rest){sessions[d]={type:'rest',z:0,title:x.t==='42'&&x.dd>1?'Recuperación: solo caminata suave':'Descanso tras '+recovLabel(x),km:0,blocks:[],recov:true};out[d]=x;continue}
+  if(!cur||cur.type==='rest')continue;
+  if(x.dd<=x.R.rest+x.R.easy||['I','T','ST','LM','test','long'].includes(cur.type)){const k=Math.max(3,r05((cur.km||5)*x.R.cap));const e=easySession(Math.min(k,cur.type==='long'?k:k),pc,false);
+   e.title='Recuperación: trote suave';e.recov=true;e.blocks=[{z:1,t:'Trote muy suave',d:`Recuperándote de ${recovLabel(x)}: ${k} km en Z1–Z2, sin cambios de ritmo. Si sientes las piernas pesadas, camina.`,min:Math.round(k*7.5)}];sessions[d]=e;out[d]=x}}
+ return out}
+function recovPlanText(t){return{
+ '5':'Mañana descanso o caminata. Pasado mañana, trote suave. Desde el día 3 vuelven las series y los ritmos fuertes.',
+ '10':'Mañana descanso. Los días 2 a 4, trotes suaves y cortos. Desde el día 5 vuelven las series y los ritmos fuertes.',
+ '21':'Los primeros 3 días, descanso o caminata. El resto de la semana, trotes suaves y cortos. Lo rápido vuelve en la segunda semana (unos 10 días).',
+ '42':'La primera semana, solo caminata, dormir bien y comer bien. La segunda semana, trotes suaves. Lo rápido vuelve recién en la semana 3 o 4.'}[t]}
+function recovCardHTML(l){const t=recovTier(l),tr=l.raceType==='trail';
+ return`<div class="card rcv" style="text-align:left"><h3>Tu recuperación</h3>
+ <p class="rcvh">Primera hora</p><ul class="rcvl"><li>Camina 5 minutos antes de sentarte.</li><li>Toma agua.</li><li>Come carbohidratos con algo de proteína (por ejemplo, fruta con yogur o un sándwich).</li>${l.hot?'<li><b>Hizo calor:</b> suma electrolitos (bebida con sales o algo salado).</li>':''}</ul>
+ <p class="rcvh">Próximos días${tr?` · tu trail se recupera como un ${t==='42'?'maratón':RECOV[t].n}`:''}</p><p>${recovPlanText(t)}</p>
+ <p class="hint">Tu plan ya se ajustó solo para estos días.${(+l.painScore||0)>3?' Como registraste dolor, también entra el modo de recuperación de lesiones.':''}</p></div>`}
 
 /* ===== ILUSTRACIONES (todas con el mismo trazo) ===== */
 const FIG={T:24,TH:17,SH:17,UA:12,FA:11,FL:74};
@@ -1471,6 +1556,82 @@ const MOB_ANIM={
 };
 ['warm','cool'].forEach(k=>MOB[k].moves.forEach(m=>{if(MOB_ANIM[m.id])m.anim=MOB_ANIM[m.id]}));
 
+/* ===== Ejercicios nuevos: potencia sin impacto y tobillo (dic 2026) ===== */
+Object.assign(EX,{
+ sq_toes:{name:'Sentadilla explosiva a puntillas',slot:'A0',req:[[]],reps:'3 × 6',rest:60,
+  muscles:'Cuádriceps, glúteos y gemelos (potencia para correr sin saltar)',
+  steps:['De pie, pies al ancho de las caderas y brazos adelante.','Baja controlado a media sentadilla, en 2 segundos.','Sube lo más rápido que puedas hasta quedar en puntas de pie.','Los dedos nunca se despegan del suelo. Baja los talones y repite.'],
+  errors:['Saltar o despegar los dedos del suelo.','Bajar rápido o dejarte caer.','Rodillas hacia adentro al subir.'],
+  note:'Es potencia: pocas repeticiones, cada una a máxima velocidad. Si una sale lenta, termina la serie.'},
+ soleus:{name:'Elevación de talones sentado (sóleo)',slot:'A6',req:[[]],reps:'2 × 15',rest:40,
+  muscles:'Sóleo, el músculo profundo de la pantorrilla (clave para la tibia)',
+  steps:['Siéntate en una banca o silla con las rodillas dobladas a 90 grados.','Los pies apoyados en el suelo. Puedes poner mancuernas o una mochila sobre los muslos.','Sube los talones lo más alto que puedas y mantén 1 segundo.','Baja lento, en 2 o 3 segundos.'],
+  errors:['Rebotar abajo.','Hacerlo rápido, sin pausa arriba.'],
+  note:'Con la rodilla doblada trabaja el sóleo, que los gemelos con la rodilla estirada no alcanzan. Suspende si aparece dolor en la tibia.'},
+ balance:{name:'Equilibrio a una pierna',slot:'B7',req:[[]],reps:'2 × 30 s por pierna',rest:20,
+  muscles:'Tobillo, pie y glúteo medio (estabilidad en cada apoyo)',
+  steps:['Párate sobre un pie con la rodilla apenas doblada.','Activa el arco del pie: que no se aplaste hacia adentro.','Mantén 30 segundos con la cadera nivelada y cambia de pierna.','Cuando te resulte fácil, mueve los brazos como al correr; después, prueba con los ojos cerrados.'],
+  errors:['Bloquear la rodilla.','Dejar caer la cadera hacia un lado.'],
+  note:'Si una pierna te cuesta más que la otra, haz una serie extra con esa.'},
+ band_inev:{name:'Inversión y eversión con banda',slot:'B8',req:[['bands']],reps:'2 × 12 por lado',rest:30,
+  muscles:'Músculos laterales del tobillo (protegen contra torceduras)',
+  steps:['Siéntate con la pierna estirada y la banda rodeando la parte delantera del pie.','Sujeta la banda con la mano o átala a un mueble a un costado.','Gira la planta del pie hacia adentro contra la banda, sin mover la rodilla (inversión).','Cambia el lado de la banda y gira la planta hacia afuera (eversión). Vuelve lento.'],
+  errors:['Girar toda la pierna en vez del tobillo.','Soltar de golpe.'],
+  note:'El movimiento es corto: solo gira el tobillo.'},
+ heel_drop:{name:'Rebote de talones en step',slot:'B9',req:[['step']],reps:'2 × 10',rest:45,
+  muscles:'Gemelos, sóleo y tendón de Aquiles (rebote elástico)',
+  steps:['Para con la parte delantera de los pies en el borde de un escalón, sujetándote de algo.','Deja caer los talones un poco por debajo del escalón.','Empuja hacia arriba de inmediato, usando el rebote del tobillo.','Ritmo vivo pero controlado; rodillas casi estiradas.'],
+  errors:['Bajar demasiado los talones.','Hacerlo con dolor en la tibia o el tendón.'],
+  note:'Es el más exigente para la tibia. Empieza cuando lleves 2 semanas sin dolor y se oculta solo si tienes una molestia activa.'},
+});
+SLOTS.A.unshift(['A0','Potencia sin impacto',['sq_toes']]);
+{const i=SLOTS.A.findIndex(s=>s[0]==='A6');SLOTS.A.splice(i,0,['A6s','Sóleo',['soleus']])}
+{const i=SLOTS.B.findIndex(s=>s[0]==='B7');SLOTS.B.splice(i,0,['B7e','Equilibrio',['balance']],['B8b','Tobillo lateral',['band_inev']],['B9r','Rebote de tobillo',['heel_drop']])}
+Object.assign(LOADS,{sq_toes:['bw','vest'],soleus:['bw','db'],balance:['bw'],band_inev:['band'],heel_drop:['bw','vest']});
+Object.assign(LOADZ,{sq_toes:['rodilla','pierna_baja'],soleus:['pierna_baja'],balance:['pierna_baja'],band_inev:['pierna_baja'],heel_drop:['pierna_baja']});
+/* opcional: si no hay equipo, la casilla se omite en vez de mostrar el ejercicio */
+const OPT_SLOTS=new Set(['B8b','B9r']);
+{const _r=routine;routine=function(p,key){const out=_r(p,key);return out.filter(x=>!(OPT_SLOTS.has(x.slot)&&!hasEq(p,x.ex.req)))}}
+
+/* animaciones */
+{const A=(o)=>o;
+ EX.sq_toes.anim=A({hl:['thigh','glute','shin'],kn:1,kf:1,en:-1,ef:-1,seq:[
+  [aS([50,40],[50,16],[52,74],[64,38],{Ff:[50,74],Hf:[62,38]}),'De pie',700],
+  [aS([42,53],[51,30],[52,74],[66,40],{Ff:[50,74],Hf:[64,40]}),'Baja lento',1500],
+  [aS([51,33],[51,9],[52,69],[64,30],{Ff:[50,69],Hf:[62,30],toeN:[58,74],toeF:[56,74]}),'Sube rápido a puntas',450],
+  [aS([51,33],[51,9],[52,69],[64,30],{Ff:[50,69],Hf:[62,30],toeN:[58,74],toeF:[56,74]}),'Sin despegar los dedos',700]],
+  leg:'Baja lento y sube explosivo hasta las puntas; los dedos nunca dejan el suelo.'});
+ EX.soleus.anim=A({hl:['shin'],kn:1,kf:1,en:-1,ef:-1,db:['Wn'],props:[{t:'bench',x:18,y:52,w:28}],seq:[
+  [aS([38,50],[37,26],[58,72],[54,47],{Ff:[56,72],Hf:[52,47],toeN:[64,74],toeF:[62,74]}),'Talones abajo',800],
+  [aS([38,50],[37,26],[59,67],[55,44],{Ff:[57,67],Hf:[53,44],toeN:[64,74],toeF:[62,74]}),'Sube y mantén 1 s',1300],
+  [aS([38,50],[37,26],[59,67],[55,44],{Ff:[57,67],Hf:[53,44],toeN:[64,74],toeF:[62,74]}),'Baja lento',1400]],
+  leg:'Sentado, rodillas a 90 grados; el peso va sobre los muslos.'});
+ EX.balance.anim=A({hl:['shin','glute'],kn:1,kf:1,en:-1,ef:-1,sup:1,seq:[
+  [aS([50,40],[50,16],[60,58],[40,38],{Ff:[50,74],Hf:[60,36]}),'Sobre un pie',1400],
+  [aS([50,40],[50,16],[60,58],[60,36],{Ff:[50,74],Hf:[40,38]}),'Braceo de carrera',1400]],
+  leg:'La rodilla de apoyo queda apenas doblada y la cadera nivelada.'});
+ EX.band_inev.anim=A({hl:['shin','foot'],kn:1,en:-1,ef:-1,props:[{t:'mat',x:8,w:94}],seq:[
+  [aS([30,64],[26,40],[62,70],[54,54],{Ff:[62,70],Hf:[52,55],toeN:[66,63],toeF:[66,63]}),'Pie al centro',900],
+  [aS([30,64],[26,40],[62,70],[54,54],{Ff:[62,70],Hf:[52,55],toeN:[64,62],toeF:[64,62]}),'Gira la planta hacia adentro',1200],
+  [aS([30,64],[26,40],[62,70],[54,54],{Ff:[62,70],Hf:[52,55],toeN:[68,64],toeF:[68,64]}),'Ahora hacia afuera',1200]],
+  leg:'Sentado, pierna estirada y la banda en la parte delantera del pie. Solo gira el tobillo.'});
+ EX.heel_drop.anim=A({hl:['shin','foot'],props:[{t:'step',x:44,w:22},{t:'wall',x:84}],en:-1,seq:[
+  [aS([50,39],[50,15],[50,73],[80,30],{toeN:[57,68],toeF:[57,68]}),'Talones caen',420],
+  [aS([52,29],[52,5],[52,63],[80,22],{toeN:[57,68],toeF:[57,68]}),'Rebota arriba',380],
+  [aS([50,39],[50,15],[50,73],[80,30],{toeN:[57,68],toeF:[57,68]}),'Talones caen',420],
+  [aS([52,29],[52,5],[52,63],[80,22],{toeN:[57,68],toeF:[57,68]}),'Rebota arriba',380]],
+  leg:'La punta del pie va en el borde del step; el rebote sale del tobillo, rodillas casi estiradas.'});
+}
+/* calentamiento: caminata de talones + marcha con final rápido */
+{const W=MOB.warm.moves,i=W.findIndex(m=>m.id==='w_ankle');
+ W.splice(i+1,0,{id:'w_heelwalk',n:'Caminata de talones',tag:'Puntas arriba',d:'Camina apoyando solo los talones, con las puntas levantadas.',hl:['shin'],
+  why:'Despierta el músculo de adelante de la tibia antes del impacto: ayuda a prevenir la periostitis.',how:['Levanta las puntas de los pies y apoya solo los talones.','Camina en línea recta, pasos cortos, rodillas estiradas sin bloquearlas.','Unos 20 metros o lo que dure el tiempo; si tienes poco espacio, ida y vuelta.'],feel:'Parte de adelante de la tibia.',avoid:'Doblar mucho las rodillas o inclinarte atrás.'});
+ const m=W.find(x=>x.id==='w_march');if(m){m.how=m.how.slice(0,3).concat(['Los últimos 10 segundos, hazlo lo más rápido que puedas (marcha atlética), siempre sin saltar.']);}
+ MOB_ANIM.w_heelwalk={hl:['shin'],en:-1,ef:-1,seq:[
+  [aS([48,40],[48,16],[58,72],[56,38],{Ff:[40,72],Hf:[40,38],toeN:[64,66],toeF:[46,66]}),'Paso con el talón',600],
+  [aS([54,40],[54,16],[48,72],[44,38],{Ff:[62,72],Hf:[62,38],toeN:[54,66],toeF:[68,66]}),'Puntas siempre arriba',600]]};
+}
+
 /* ===== CONSEJOS DEL DÍA =====
    [id, categoría, nivel (ini|int|av|all), contexto (g|race|pain|hot|strength|beginner), título, texto] */
 const TIP_CATS=['Intensidad y ritmos','Técnica de carrera','Cómo entrenar','Descanso y recuperación','Prevenir lesiones','Calor e hidratación','Nutrición','Fortalecimiento','Día de carrera','Mente y motivación','Para empezar','Indumentaria y equipo'];
@@ -1603,11 +1764,27 @@ const TIPS=[
  ['r9','Descanso y recuperación','all','g','Ropa seca al terminar','Al detenerte, tu cuerpo deja de producir calor pero el sudor sigue enfriándote. Ponte una prenda seca o un abrigo apenas termines, sobre todo en mañanas frías o con viento. Te evita temblar y terminar la sesión helado.'],
  ['r10','Descanso y recuperación','int','g','Cuándo volver a trotar después de un 21K o 42K','Después de una media maratón, date entre 3 y 7 días antes de volver a trotar; después de una maratón, entre 1 y 2 semanas. En esos primeros días camina suave, duerme bien y come sin apuro. Aunque te sientas con energía, los músculos tienen miles de pequeños daños que necesitan repararse.'],
  ['r11','Descanso y recuperación','int','g','Cuándo volver a correr fuerte','Que ya no te duelan las piernas no significa que estés recuperado. Espera de 1 a 2 semanas antes de rendir al máximo después de un 21K, y de 3 a 6 semanas después de un 42K. Tras una maratón, evita las series y ritmos fuertes las primeras 3 o 4 semanas: tus defensas y tu cuerpo por dentro tardan más que los músculos.'],
+ ['r12','Descanso y recuperación','all','post','La primera hora después de una carrera','Al cruzar la meta no te sientes de golpe: camina 5 minutos para que el pulso y la presión bajen de a poco. Toma agua y, dentro de la primera hora, come algo con carbohidratos y un poco de proteína (fruta con yogur, un sándwich, leche con cereal). Si hizo calor y sudaste mucho, suma sales: una bebida con electrolitos o algo salado.'],
+ ['r13','Descanso y recuperación','all','post','Cuánto descansar después de un 5K o un 10K','Después de un 5K corrido a tope, uno o dos días suaves bastan: al día siguiente descansa o camina, y luego trota suave. Después de un 10K, date de 2 a 4 días sin series ni ritmos fuertes. Trotar suave sí ayuda: mueve la sangre por las piernas y acelera la recuperación.'],
+ ['r14','Descanso y recuperación','all','post','¿Ya me recuperé?','Algunas señales de que ya puedes volver a lo normal: bajas escaleras sin pesadez en las piernas, tu pulso al despertar volvió a su valor de siempre, duermes bien y tienes ganas de correr. Si un trote suave se siente pesado o el pulso sube más de lo habitual, regálate uno o dos días suaves más.'],
+ ['r15','Descanso y recuperación','int','post','Después de un trail, cuidado con las bajadas','En las bajadas los músculos frenan el cuerpo a cada paso, y ese trabajo deja más dolor muscular que correr en plano, sobre todo a los 2 o 3 días. Por eso un trail cansa más de lo que dicen sus kilómetros. Usa el km-esfuerzo para saber cuánto descansar: un trail de 18 km-esfuerzo se recupera como un 21K.'],
+ ['r16','Descanso y recuperación','int','post','El maratón cansa más de lo que sientes','Aunque a la semana ya no te duelan las piernas, los músculos y las defensas siguen recuperándose hasta 3 o 4 semanas después de un 42K. Por eso es fácil resfriarse o lesionarse si vuelves rápido. La primera semana, solo camina, duerme y come bien; la segunda, trotes suaves; lo fuerte, recién en la tercera o cuarta.'],
  ['c11','Día de carrera','all','race','Ropa nueva tampoco el día de la carrera','Igual que con las zapatillas, no estrenes camiseta, calza ni medias el día de la carrera. Una etiqueta rígida o una costura mal ubicada no se notan en 5 minutos, pero a los 30 pueden lastimarte. Prueba todo antes en algún entrenamiento.'],
  ['c12','Día de carrera','all','race','Bebe de a sorbos antes de largar','Hidrátate de forma constante el día anterior y en las horas previas, no todo de golpe al final. Beber mucha agua justo antes de salir solo te hará sentir hinchado o con ganas de ir al baño en plena carrera. Unos sorbos en los últimos minutos son suficientes.'],
  ['c13','Día de carrera','int','race','Energía en carrera según la distancia','En un 5K o 10K normalmente basta con agua en los puestos si hace calor. En una media maratón o maratón conviene planificar geles, bebidas deportivas u otros carbohidratos cada cierto tiempo, para sostener la energía y retrasar el cansancio. Lo que uses en carrera, pruébalo antes en tus fondos largos.'],
  ['n9','Nutrición','int','race','Carga de carbohidratos para carreras largas','En los 1 o 2 días antes de una media maratón o maratón, da prioridad a carbohidratos fáciles de digerir: arroz blanco, pasta simple, papa, pan blanco o avena si te cae bien. Baja la fibra, las grasas, los fritos y los picantes, que se digieren lento y pueden darte molestias en carrera. No se trata de comer de más, sino de elegir mejor.'],
  ['n10','Nutrición','all','race','Desayuno 2 a 3 horas antes','El día de la carrera, desayuna entre 2 y 3 horas antes de la largada. Ese tiempo permite que el estómago se vacíe en parte y que llegues con energía estable. Elige algo con carbohidratos, poca grasa y algo de proteína (pan con mermelada, avena o una banana con yogur), siempre algo que ya hayas probado.'],
+ ['i16','Prevenir lesiones','all','g','Cada paso pesa hasta 3 veces tu cuerpo','Al correr, en cada pisada tu pierna recibe una carga de 2 a 3 veces tu peso, miles de veces por salida. Si los músculos están cansados o débiles, ese golpe pasa a huesos, tendones y ligamentos, y aparecen lesiones como la periostitis o la fascitis plantar. Si escuchas que tus pisadas suenan fuerte, acorta un poco el paso y busca aterrizar más suave, con el pie debajo de tu cuerpo.'],
+ ['i17','Prevenir lesiones','all','g','Correr es saltar de una pierna a la otra','A diferencia de caminar, al correr hay un instante en el aire y después todo tu peso cae sobre una sola pierna. Si un lado es más débil, esa diferencia se repite cientos de veces en cada salida. Antes de empezar, prueba pararte 30 segundos en cada pie: si uno te cuesta más, ese lado necesita más trabajo.'],
+ ['f9','Fortalecimiento','all','strength','El motor y el chasis','El corazón y los pulmones son tu motor: deciden cuánto aguantas. Los músculos, tendones y huesos son el chasis: soportan cada kilómetro. Un motor que mejora sobre un chasis frágil termina en lesión. Por eso los ejercicios de fortalecimiento no son un extra: son la base para seguir corriendo y mejorar.'],
+ ['f10','Fortalecimiento','int','strength','Tendones que funcionan como resortes','El entrenamiento de fuerza no busca agrandar músculos, sino que tus tendones se vuelvan más firmes. Así guardan y devuelven energía en cada paso, como un resorte, y se lesionan menos. Importa más hacer cada repetición controlada y con buena técnica que mover mucho peso.'],
+ ['f11','Fortalecimiento','all','strength','Fuerza para huesos más resistentes','El hueso también se adapta a la carga: con ejercicios de fuerza bien dosificados se vuelve más denso y aguanta mejor el impacto. Eso ayuda a prevenir las fracturas por estrés, una lesión típica en corredores que aumentan los kilómetros muy rápido. Cuida la técnica en cada repetición, sobre todo la alineación de rodillas y caderas.'],
+ ['t10','Técnica de carrera','all','g','Cuidado cuando llega el cansancio','Al comenzar estás fresco y tu técnica aguanta bien. El riesgo aparece al final: con la fatiga, la cadera puede caerse a un lado, la rodilla irse hacia adentro y el tobillo perder firmeza, y la carga pasa a zonas que no deberían soportarla. Si en el tramo final sientes que tu forma de correr se desordena, baja el ritmo: es mejor terminar un poco más lento que lesionado.'],
+ ['t11','Técnica de carrera','int','g','Respirar al ritmo de tus pasos','Algunos corredores coordinan la respiración con los pasos: por ejemplo, inhalar en 3 pasos y exhalar en 2. Según una teoría popular, los patrones impares (3–2 o 2–1) cambian el pie con el que sueltas el aire y reducen el flato. No es obligatorio ni está comprobado, pero a muchos les ayuda a respirar con calma. Si al principio te complica, olvídalo y respira natural.'],
+ ['t12','Técnica de carrera','int','g','Qué patrón de respiración usar según el esfuerzo','3–3 (inhalar 3 pasos, exhalar 3): suave, calentamiento y recuperación. 3–2: rodajes cómodos y fondos largos; si puedes decir frases cortas, vas bien. 2–2: ritmos sostenidos o tempo; si te molesta un costado, afloja el tronco. 2–1: cuestas y cierres exigentes, para soltar el aire rápido. 1–1: solo para picos muy cortos; vuelve pronto a un patrón más amplio.'],
+ ['f12','Fortalecimiento','all','strength','Anota para progresar','Si no anotas cuánto peso usaste y cuántas repeticiones hiciste, es casi imposible acordarte la semana siguiente, y sin ese dato no sabes si estás mejorando. Por eso la app guarda tus kilos y repeticiones en cada serie. Así cada sesión tiene un reto claro: hacer un poco más que la vez anterior.'],
+ ['f13','Fortalecimiento','all','strength','Una repetición más es subir de nivel','La doble progresión funciona como un videojuego. Con el mismo peso, buscas una repetición más que la vez pasada; cuando llegas al tope del rango (por ejemplo 12) en todas las series, superaste el nivel: subes un poco el peso y vuelves a 8. Algunos días no sale, y está bien: lo importante es intentarlo cada semana.'],
+ ['f14','Fortalecimiento','int','strength','Al fallo, solo en la parte de arriba','Llegar al fallo (hasta que el peso ya no sube con buena técnica) estimula mucho al músculo, pero también cansa mucho. En piernas, glúteos y tobillos conviene dejar 1 a 3 repeticiones en reserva para poder correr bien al día siguiente. En pecho, espalda y hombros puedes llevar la última serie al fallo, siempre sin balancearte ni perder la postura: si te mueves para levantar, trabajan otros músculos y aumenta el riesgo.'],
 ];
 function tipLevel(st){const p=st.profile;if(p.exp==='never'||p.beginner)return'ini';const lg=typeof longestRun==='function'?longestRun(st):0;const rk=rankOf(RV(st),p);if(lg>=21||rk.idx>=2||p.exp==='often'&&lg>=10)return'av';return'int'}
 function pickTip(st){
@@ -1620,9 +1797,10 @@ function pickTip(st){
   const raceSoon=(st.races||[]).some(r=>r.date>=t&&r.date<=addDays(t,3))||(p.goal.raceDate&&p.goal.raceDate>=t&&p.goal.raceDate<=addDays(t,3));
   const pain=(st.inj||[]).some(i=>!i.resolved&&i.until>=t);
   const strDay=!!weekPlan(st,mondayOf(t)).strength[dayIdx(t)];
-  const want=raceSoon?'race':pain?'pain':lv==='ini'&&Math.random()<0.5?'beginner':(p.climate==='hot'&&Math.random()<0.3)?'hot':(strDay&&Math.random()<0.4)?'strength':null;
+  const postRace=(st.logs||[]).some(l=>l.kind==='race'&&l.date<=t&&l.date>=addDays(t,-6));
+  const want=postRace?'post':raceSoon?'race':pain?'pain':lv==='ini'&&Math.random()<0.5?'beginner':(p.climate==='hot'&&Math.random()<0.3)?'hot':(strDay&&Math.random()<0.4)?'strength':null;
   const byLv=a=>{const m=a.filter(x=>x[2]===lv);return m.length&&Math.random()<0.6?m:a};
-  let c=want?pool.filter(x=>x[3]===want):[];if(!c.length)c=pool.filter(x=>x[3]!=='race'&&x[3]!=='pain'&&(x[3]!=='hot'||p.climate==='hot')&&(x[3]!=='beginner'||lv==='ini'));if(!c.length)c=pool;
+  let c=want?pool.filter(x=>x[3]===want||(want==='post'&&['r10','r11'].includes(x[0]))):[];if(!c.length)c=pool.filter(x=>x[3]!=='race'&&x[3]!=='pain'&&x[3]!=='post'&&(x[3]!=='hot'||p.climate==='hot')&&(x[3]!=='beginner'||lv==='ini'));if(!c.length)c=pool;
   c=byLv(c);return c[Math.floor(Math.random()*c.length)];
 }
 
@@ -1947,10 +2125,10 @@ function bellsSnd(){if(!soundOn())return;[[784,0],[988,.22],[1175,.44],[1568,.66
 function celebRays(c){let s='';for(let i=0;i<12;i++){const a=i*30,p=d=>[(260+260*Math.cos(d*Math.PI/180)).toFixed(1),(260+260*Math.sin(d*Math.PI/180)).toFixed(1)];const[x1,y1]=p(a-6),[x2,y2]=p(a+6);s+=`<path d="M260 260L${x1} ${y1}L${x2} ${y2}Z" fill="${c}"/>`}return`<svg class="crays" viewBox="0 0 520 520" aria-hidden="true">${s}</svg>`}
 function celebConf(cols,n,cls){let h='';for(let i=0;i<n;i++)h+=`<i class="${cls}" style="left:${Math.round(Math.random()*100)}%;background:${cols[i%cols.length]};animation-duration:${(2+Math.random()*2).toFixed(2)}s;animation-delay:${(.8+Math.random()*1.3).toFixed(2)}s"></i>`;return h}
 function celebHTML(it){const st=S();
-  if(it.t==='ins'){const rk=it.rk,c=rk.color,d=estDist(st);
-    const nx=rk.next?`Próximo: ${esc(rk.next)} en ${fmt(timeForGrade(st.profile,rk.to,DIST[d]))}`:'¡Insignia máxima!';
+  if(it.t==='ins'){const rk=it.rk,c=rk.color,d=it.d||String(estDist(st)),dn=typeof bdName==='function'?bdName(d):DIST_N[d];
+    const nx=rk.next?`Próximo: ${esc(rk.next)} en ${dn}: menos de ${fmt(timeForGrade(st.profile,rk.to,DIST[d]||(+d*1000)))}`:'¡Insignia máxima en '+dn+'!';
     return`<div class="modal celeb" role="dialog" aria-modal="true" aria-label="Nueva insignia ${esc(rk.name)}"><div class="cins">${celebRays(c)}${celebConf([c,'#ffffff','#f6b04a','#e0552f'],40,'ccf')}
-     <div class="ccoin">${metalBadge(c,170)}</div><div class="ct1">¡Subiste a ${esc(rk.name)}!</div>${it.sub?`<div class="ct2">${esc(it.sub)}</div>`:''}<div class="ct3">${nx}</div>
+     <div class="ccoin">${metalBadge(c,170)}</div><div class="ct1">${it.first?'¡Ganaste':'¡Subiste a'} ${esc(rk.name)} en ${dn}!</div>${it.sub?`<div class="ct2">${esc(it.sub)}</div>`:''}<div class="ct3">${nx}</div>
      <div class="cbt"><button class="btn alt" data-act="celebGo" data-arg="logros">Ver mis insignias</button><button class="btn cghost" data-act="celebNext">Cerrar</button></div></div></div>`}
   const m=MEDALS.find(x=>x[0]===it.id)||['','Medalla',''],g=game(st),n=Object.keys(g.got).length;
   return`<div class="modal celeb" role="dialog" aria-modal="true" aria-label="Medalla nueva ${esc(m[1])}"><div class="cmed">${[[18,140],[80,170],[25,300],[76,320],[50,120]].map(([x,y],i)=>`<span class="csp" style="left:${x}%;top:calc(${y}px + 6vh);animation-delay:${(.9+i*.25).toFixed(2)}s" aria-hidden="true">✦</span>`).join('')}${celebConf(['#2e9b62','#d24a2b','#e0a21a','#4a8fd4'],34,'cst')}
@@ -2005,7 +2183,7 @@ function walkCardHTML(st){
 }
 
 /* ---- carreras por distancia (solo carreras) ---- */
-function raceGroups(st){const G={};for(const l of(st.logs||[]).filter(l=>l.kind==='race'&&l.timeSec&&+l.distKm>0).sort((a,b)=>a.date<b.date?-1:1)){const b=raceBucket(+l.distKm);(G[b]=G[b]||[]).push(l)}return G}
+function raceGroups(st){const G={};for(const l of(st.logs||[]).filter(l=>l.kind==='race'&&l.raceType!=='trail'&&l.timeSec&&+l.distKm>0).sort((a,b)=>a.date<b.date?-1:1)){const b=raceBucket(+l.distKm);(G[b]=G[b]||[]).push(l)}return G}
 const bucketName=b=>DIST_N[b]||(fmtKm(+b)+' km');
 function racesChartSVG(rs){
   const ts=rs.map(l=>l.timeSec),best=Math.min(...ts),wst=Math.max(...ts),pad=Math.max(15,(wst-best)*.25),lo=best-pad,hi=wst+pad,pl=56,pt=24,iw=266,ih=100;
@@ -2071,7 +2249,7 @@ function misionHTML(st,ses,str,done,sdone,mdone){
   else{ok=mdone.length>0;ic='rest';t='Hoy toca descansar';d='Misión opcional: estirar 5 min';xp=10;btn=`<button class="btn ghost sm" data-act="mob" data-arg="cool">Estirar</button>`}
   const icon=ic==='run'?'<path d="M13 4a2 2 0 1 0 0 .01M7 21l3-4 2.5 1.5L14 13l3 2 2-2M9.5 9.5L13 8l2 3"/>':ic==='str'?'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>':'<path d="M6 13a6 6 0 0 0 12 0M12 4v3M5.6 6.6l1.6 1.6M18.4 6.6l-1.6 1.6"/>';
   return`<section class="card mision${ok?' ok':''}"><div class="misic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':icon}</svg></div>
-   <div class="misin"><small>${ok?'Misión cumplida':'Misión de hoy'}</small><b>${esc(t)}</b>${d?`<span class="mut">${esc(d)}</span>`:''}</div>
+   <div class="misin"><small>${ok?'Misión cumplida':'Misión de hoy'}</small><b>${esc(t)}</b>${d?`<span class="${run?'misd':'mut'}">${esc(d)}</span>`:''}${run&&!ok&&ses.z&&ses.type!=='race'&&zoneInfo(st,ses.z)?`<span class="mzr"><span><b>${zoneInfo(st,ses.z).pace}</b> /km</span><span><b>♥ ${zoneInfo(st,ses.z).hr}</b> lpm</span></span>`:''}</div>
    <div class="misr">${ok?`<span class="misxp ok">+${xp} XP</span>`:`<span class="misxp">+${xp} XP</span>${btn}`}</div></section>`;
 }
 
@@ -2092,7 +2270,7 @@ function weekDaysHTML(st){
    ${(()=>{const w=weekSeries(st,1).slice(-1)[0];if(!w||!w.plan)return'';const q=Math.min(1,w.km/w.plan),f=Math.max(0,w.plan-w.km);
     return`<div class="hkm"><div class="row" style="flex-wrap:nowrap"><span>${flameSVG(q>=1?1:q>=.75?.8:q>=.5?.6:0,18)}<b>Reto de km</b></span><span class="sp"></span><span><b class="num">${fmtKm1(w.km)}</b> <span class="mut">de ${fmtKm1(w.plan)} km</span></span></div>
      <div class="hkb" role="progressbar" aria-valuemin="0" aria-valuemax="${fmtKm1(w.plan)}" aria-valuenow="${fmtKm1(w.km)}" aria-label="Kilómetros de la semana"><i style="width:${(q*100).toFixed(1)}%"></i></div>
-     <small class="mut">${q>=1?'¡Reto de km cumplido!':'Te faltan '+fmtKm1(f)+' km esta semana.'}</small></div>`})()}
+     <small class="mut">${q>=1?'¡Reto de km cumplido!':'Te faltan '+fmtKm1(f)+' km esta semana.'}</small>${(()=>{const x=weekTrailExtra(st);return x>0.05?`<p class="trwk">Con el desnivel y el terreno del trail, tu semana equivale a <b>${fmtKm1(w.km+x)} km-esfuerzo</b> (+${fmtKm1(x)}).</p>`:''})()}</div>`})()}
    <div class="hdays">${cells}</div></div>`;
 }
 
@@ -2170,7 +2348,7 @@ function monthStats(st,ym){
   const strength=L.filter(l=>l.kind==='strength').length;
   const I=[0,0,0];L.filter(l=>['run','race','test','cross'].includes(l.kind)).forEach(l=>logIntensity(st,l).forEach((x,k)=>I[k]+=x));
   const g=game(st),medals=Object.entries(g.got).filter(([k,d])=>d>=a&&d<=b).map(([k])=>k);
-  const best={};L.filter(l=>l.kind==='race'&&l.timeSec&&l.distKm).forEach(l=>{const k=raceBucket(+l.distKm);if(!best[k]||l.timeSec<best[k].timeSec)best[k]=l});
+  const best={};L.filter(l=>l.kind==='race'&&l.raceType!=='trail'&&l.timeSec&&l.distKm).forEach(l=>{const k=raceBucket(+l.distKm);if(!best[k]||l.timeSec<best[k].timeSec)best[k]=l});
   return{ym,km,pkm,weeks,planned,done,strength,I,medals,best,any:L.length>0};
 }
 function monthList(st){
@@ -2366,7 +2544,7 @@ function voiceClick(act){
 function yearStats(st,y){
   const a=y+'-01-01',b=y+'-12-31',p=st.profile,L=(st.logs||[]).filter(l=>l.date>=a&&l.date<=b);
   const runs=L.filter(l=>['run','race','test'].includes(l.kind));
-  const races=L.filter(l=>l.kind==='race'&&l.timeSec&&l.distKm).map(l=>{let ag=0;try{ag=ageGrade(p,vdot(+l.distKm*1000,l.timeSec))}catch(e){}return{l,ag,b:raceBucket(+l.distKm)}});
+  const races=L.filter(l=>l.kind==='race'&&l.raceType!=='trail'&&l.timeSec&&l.distKm).map(l=>{let ag=0;try{ag=ageGrade(p,vdot(+l.distKm*1000,l.timeSec))}catch(e){}return{l,ag,b:raceBucket(+l.distKm)}});
   const best={};races.forEach(r=>{if(!best[r.b]||r.l.timeSec<best[r.b].l.timeSec)best[r.b]=r});
   races.forEach(r=>r.rec=best[r.b]===r);
   const top=races.slice().sort((x,y2)=>(y2.rec-x.rec)||(y2.ag-x.ag)).slice(0,5);
@@ -2384,7 +2562,7 @@ function yearSVG(st,y){
   const wf=24,ww=wf*0.72*11+24+wf+8;
   g+=`<rect x="${ph.x+16}" y="${ph.y+16}" width="${ww.toFixed(0)}" height="${wf+14}" rx="9" fill="#141619" fill-opacity=".62"/>${logoG(ph.x+24,ph.y+23,wf)}<text x="${ph.x+28+wf+8}" y="${ph.y+16+wf+2}" font-family="${F}" font-weight="700" font-size="${wf}" letter-spacing=".5"><tspan fill="#fff">RUNNER</tspan><tspan fill="#ff7a5c">FORGE</tspan></text>`;
   let yy=ph.y+ph.h;
-  {const ye=y+'-12-31',ab={};(st.logs||[]).filter(l=>l.kind==='race'&&l.timeSec&&l.distKm&&l.date<=ye).forEach(l=>{const k=raceBucket(+l.distKm);if(!ab[k]||l.timeSec<ab[k].timeSec)ab[k]=l});
+  {const ye=y+'-12-31',ab={};(st.logs||[]).filter(l=>l.kind==='race'&&l.raceType!=='trail'&&l.timeSec&&l.distKm&&l.date<=ye).forEach(l=>{const k=raceBucket(+l.distKm);if(!ab[k]||l.timeSec<ab[k].timeSec)ab[k]=l});
     const L5=Object.entries(ab).sort((a,b)=>+a[0]-+b[0]).slice(-5);L5.forEach(([k,l],i)=>{const rk=insFor(st,l);if(!rk)return;const lab=(DIST_N[k]||(fmtKm(l.distKm)+'K')).replace(' km','K');g+=insCircle(W-P-26-(L5.length-1-i)*62,yy+42,24,rk,lab,rk.name,mut,FS)});
     var insW=L5.length*62}
   const name=String(p.name||'').trim();const room=W-2*P-(typeof insW!=='undefined'?insW:0)-20;let nfs=name.length>16?44:name.length>12?52:60;while(nfs>30&&name.length*nfs*0.5>room)nfs-=2;
@@ -2627,7 +2805,7 @@ const MES3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','d
 const cardDate=d=>+d.slice(8)+' '+MES3[+d.slice(5,7)-1]+' '+d.slice(0,4);
 function cardTag(st,l){const b=raceBucket(+l.distKm),m=st.profile&&st.profile.mark,mS=m&&String(m.dist)===b&&m.sec;
   if(l.first)return'PRIMER '+(DIST_N[b]||fmtKm(l.distKm)+' KM').toUpperCase();
-  const others=(st.logs||[]).filter(x=>x!==l&&x.kind==='race'&&x.timeSec&&raceBucket(+x.distKm)===b);
+  const others=(st.logs||[]).filter(x=>x!==l&&x.kind==='race'&&x.raceType!=='trail'&&x.timeSec&&raceBucket(+x.distKm)===b);
   const pr=(others.length||mS)&&others.every(x=>l.timeSec<x.timeSec)&&(!mS||l.timeSec<m.sec);
   return pr?'★ RÉCORD PERSONAL':''}
 function cardLabel(st,l,o){const t=cardTag(st,l),c=o.lab||(t?'auto':'res');return c==='none'?'':c==='res'?'RESULTADOS':(t||'RESULTADOS')}
@@ -2702,6 +2880,130 @@ function cardDownload(){cardBlob((b,l)=>{if(!b)return;const a=document.createEle
 function cardShare(){cardBlob(async(b,l)=>{if(!b)return;try{const f=new File([b],cardFile(l),{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:l.name||'Mi carrera'});return}}catch(e){if(e&&e.name==='AbortError')return}
   toast('Tu teléfono no permite compartir desde aquí: se descargó la imagen');cardDownload()})}
 function save2(){save();try{if(memOnly)toast('No queda espacio para guardar más fotos en este teléfono. Descarga tu tarjeta ahora.')}catch(e){}return true}
+
+/* ===== Doble progresión, series al fallo (tren superior) y bloques de 8 semanas ===== */
+const FAIL_IDS=new Set(['dbpress','pushup_h','pushup','row_db','row_cable','row_band','swimmer','ohp_db','ohp_band','pike','pullup','latpull','row_chest','pull_band']);
+function repRange(sr){const s=String(sr&&sr.reps||'');if(/\d\s*s\b|seg|min|pasos|\bm\b/.test(s))return null;const m=s.match(/^(\d+)(?:\s*[–-]\s*(\d+))?/);if(!m)return null;
+  let a=+m[1],b=m[2]?+m[2]:null;if(b==null){a=Math.max(1,+m[1]-2);b=+m[1]+2}return{lo:a,hi:b,side:/lado|pierna|brazo/.test(s)}}
+function failOk(id,c){return FAIL_IDS.has(id)&&!(c&&c.pain)}
+const isWeighted=m=>['db','bar','machine'].includes(m);
+/* récord: mejor serie estimada (Epley) con el mismo modo */
+const e1=(kg,r)=>(+kg||0)*(1+r/30)+r*0.01;
+function bestScore(h,mode){let b=0;for(const x of h)if(Array.isArray(x.reps)&&mainMode(x.mode)===mainMode(mode))for(const r of x.reps)b=Math.max(b,isWeighted(mainMode(mode))?e1(x.kg,r):r);return b}
+/* recomendación con doble progresión: se usa cuando la última vez se anotaron repeticiones */
+function recReps(st,id,ex,light,h,last){const rr=repRange(setsFor(st,ex,light));if(!rr||!Array.isArray(last.reps)||!last.reps.length)return null;
+  const mm=mainMode(last.mode),w=isWeighted(mm),R=last.reps,ps=rr.side?' por lado':'',top=R.every(r=>r>=rr.hi),best=Math.max(...R);
+  const txtLast=`Última vez: ${w?fmtKg(last.kg||0)+' kg × ':''}${R.join(' · ')} repeticiones`;
+  const down=(why)=>{if(w){const step=stepFor(mm,!!ex.leg),k0=+last.kg||0,kg=Math.max(0,Math.min(k0-step,Math.round(k0*0.9/step)*step));return{act:'down',kg:+kg.toFixed(1),vkg:last.vkg,target:rr.lo,text:`${txtLast}. ${why}: hoy baja a ${fmtKg(kg)} kg y busca ${rr.lo} repeticiones${ps}.`}}
+    return{act:'down',target:rr.lo,text:`${txtLast}. ${why}: hoy hazlo en una versión más fácil (por ejemplo con apoyo o menos recorrido) y busca ${rr.lo} repeticiones${ps}.`}};
+  if(R[0]<rr.lo)return down(`En la primera serie no llegaste a ${rr.lo}, el mínimo del rango. ${w?'Este peso te queda pesado':'Te costó demasiado'}`);
+  {const fx=FAIL_IDS.has(id),bst=x=>{const r=fx&&x.reps.length>1?x.reps.slice(0,-1):x.reps;return Math.max(...r)};
+   const H=h.filter(x=>Array.isArray(x.reps)&&x.reps.length&&mainMode(x.mode)===mm&&(!w||+x.kg===+last.kg)).slice(-3);
+   if(H.length===3&&bst(H[0])>bst(H[1])&&bst(H[1])>bst(H[2]))return down('Bajaste repeticiones dos veces seguidas; puede ser cansancio acumulado')}
+  if(top){if(w){const step=stepFor(mm,!!ex.leg),kg=+((+last.kg||0)+step).toFixed(1);return{act:'up',lvl:true,kg,vkg:last.vkg,target:rr.lo,text:`${txtLast}. ¡Nivel superado! Hoy sube a ${fmtKg(kg)} kg y vuelve a ${rr.lo} repeticiones${ps}.`}}
+    const canVest=mm==='bw'&&(LOADS[id]||[]).includes('vest')&&modeOk(st.profile,'vest');
+    return{act:'up',lvl:true,target:rr.hi,text:`${txtLast}. ¡Nivel superado! ${canVest?'Prueba con chaleco o la versión más difícil.':'Prueba la versión más difícil o hazlo más lento.'}`}}
+  const t=Math.min(best+1,rr.hi);return{act:'keep',kg:last.kg,vkg:last.vkg,target:t,text:`${txtLast}. Reto de hoy: ${w?fmtKg(last.kg||0)+' kg × ':''}${t} repeticiones${ps}.`}}
+/* bloques de 8 semanas */
+function blockInfo(st){const L=(st.logs||[]).filter(l=>l.kind==='strength');const start=st.blockStart||(L.length?L.map(l=>l.date).sort()[0]:null);if(!start)return null;
+  const d=Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(start+'T12:00'))/864e5)),wk=Math.floor(d/7)+1;return{start,wk,done:wk>8}}
+function blockHTML(st){const b=blockInfo(st);if(!b)return'';const w=Math.min(b.wk,8);
+  return`<div class="blk"><div class="row" style="flex-wrap:nowrap"><b>Bloque de fuerza</b><span class="sp"></span><b class="num">${b.done?'¡Completado!':'Semana '+w+' de 8'}</b></div>
+   <div class="blkbar">${Array.from({length:8},(_,i)=>`<i class="${i<w?'on':''}"></i>`).join('')}</div>
+   <p class="hint" style="margin:6px 0 0">${b.done?'Terminaste 8 semanas con los mismos ejercicios. Es buen momento para cambiar uno o dos por otra opción y empezar un bloque nuevo.':'Repetir los mismos ejercicios 8 semanas te deja progresar en cada uno. Cambiarlos seguido frena el avance.'}</p>
+   ${b.done?`<button class="btn alt sm" style="margin-top:8px" data-act="blockNew">Empezar un bloque nuevo</button>`:''}</div>`}
+function swapNote(st,from,to){const h=(st.ex&&st.ex[to]&&st.ex[to].hist)||[],l=h[h.length-1],nf=EX[from]?EX[from].name:'el ejercicio anterior';
+  if(!l)return`${EX[to].name} es nuevo para ti: empiezas en el nivel 1. Tu progreso en ${nf} queda guardado por si vuelves.`;
+  return`La última vez en ${EX[to].name}: ${l.kg?fmtKg(l.kg)+' kg':loadTxt(l)}${Array.isArray(l.reps)?' × '+l.reps.join(' · '):''}. Tu progreso en ${nf} queda guardado.`}
+
+const TER=[
+ {k:'asf',n:'Asfalto',d:'Base, superficie firme',c:1.00,col:'#8a9399',bg:'light-dark(#e6e8e8,#2b3236)',ic:'<path d="M6 34h36M14 34l4-20h12l4 20" stroke-width="2.4"/><path d="M24 16v4M24 24v4M24 31v2" stroke-width="2.4"/>'},
+ {k:'tie',n:'Camino de tierra',d:'Compacta, ritmo constante',c:1.03,col:'#b9771a',bg:'light-dark(#f8e7c8,#3a2c14)',ic:'<path d="M6 34c8-2 10-8 18-10s12-8 18-10" stroke-width="5"/><circle cx="14" cy="18" r="1.6"/><circle cx="34" cy="30" r="1.6"/>'},
+ {k:'irr',n:'Terreno irregular',d:'Piedras, raíces, desniveles',c:1.08,col:'#c9512d',bg:'light-dark(#f8ddd4,#3a211a)',ic:'<path d="M6 34h36" stroke-width="2.4"/><path d="M10 34l4-7 5 2 3 5M24 34l5-9 6 3 3 6" stroke-width="2.4"/><path d="M8 26c5 0 6-4 11-4" stroke-width="2"/>'},
+ {k:'bla',n:'Barro, pasto o nieve',d:'Blando o resbaloso',c:1.15,col:'#4f8a22',bg:'light-dark(#e1efcf,#1f3015)',ic:'<path d="M6 34h36" stroke-width="2.4"/><path d="M12 34v-8M16 34v-11M20 34v-7M28 34v-9M32 34v-12M36 34v-7" stroke-width="2.2"/>'},
+ {k:'are',n:'Arena',d:'Suelta, máximo esfuerzo',c:1.30,col:'#c98a10',bg:'light-dark(#fbf0d2,#352a10)',ic:'<path d="M6 32c6-4 10-4 16 0s10 4 20 0" stroke-width="2.4"/><circle cx="34" cy="14" r="5" stroke-width="2.4"/><circle cx="14" cy="38" r="1.4"/><circle cx="24" cy="39" r="1.4"/><circle cx="32" cy="38" r="1.4"/>'}];
+const ALT_N={lo:'Bajo (menos de 1.500 m)',mid:'Medio (1.500–2.500 m)',hi:'Alto (más de 2.500 m)'};
+function trTer(r){if(!r.ter)r.ter={asf:0,tie:60,irr:30,bla:10,are:0};return r.ter}
+function trCalc(st,r){const t=trTer(r);let tot=0,fs=0;TER.forEach(x=>{tot+=t[x.k];fs+=t[x.k]/100*x.c});
+ const d=regMeas(r),sec=parseTime(r.time),dp=Math.max(0,+r.dpos||0),dir=+r.tdir||0,df=dir?Math.max(0,+r.tdiff||0):0,dn=Math.max(0,dp-dir*df);
+ const out={tot,fs,dp,dn,d,sec,ok:tot===100&&d>0&&sec>0};
+ if(out.ok){out.ke=d*fs+dp/100+dn/300;out.min=sec/60;out.srpe=Math.round((+r.rpe||0)*out.min);
+  const p=st.profile||{},hr=+r.hrAvg,rest=+p.hrRest||63,mx=+p.hrMax||190;if(hr>rest&&mx>rest){const x=Math.min(1,(hr-rest)/(mx-rest));out.trimp=Math.round(out.min*x*0.64*Math.exp(1.92*x))}}
+ return out}
+function trResHTML(st,r){const c=trCalc(st,r);
+ if(!c.ok)return`<p class="hint" style="color:var(--tar);font-weight:600">${c.tot!==100?'El terreno debe sumar 100 %.':'Completa distancia y tiempo para ver tu km-esfuerzo.'}</p>`;
+ const m=(l,v,big)=>`<div class="trm${big?' big':''}"><span>${l}</span><b>${v}</b></div>`,f1=x=>x.toFixed(1).replace('.',',');
+ return`<div class="trms">${m('Km-esfuerzo',f1(c.ke)+' km',1)}${m('Ritmo equivalente en plano',fmt(c.sec/c.ke)+' /km',1)}${m('Ritmo real',fmt(c.sec/c.d)+' /km')}${m('Carga por sensación',c.srpe)}${m('Carga por pulso',c.trimp!=null?c.trimp:'–')}</div>
+ <p class="hint">${f1(c.d)} km × ${c.fs.toFixed(3).replace('.',',')} (terreno) + ${c.dp} m ÷ 100 + ${Math.round(c.dn)} m ÷ 300 = <b>${f1(c.ke)} km-esfuerzo</b>. Va a tus récords de trail; no cambia tus insignias urbanas.</p>`}
+function trailHTML(st,r,ch){const t=trTer(r),c=trCalc(st,r),dir=+r.tdir||0;
+ return`<div class="trbox"><h3>Datos del trail</h3>
+ <label class="f">Terreno: reparte el recorrido</label><p class="hint" style="margin-top:0">Toca + o − en cada tipo de terreno (de 10 en 10 %). Tiene que sumar 100 %.</p>
+ <div class="trg">${TER.map(x=>`<div class="trc${t[x.k]?' on':''}" style="--tc:${x.col}"><div class="tri" style="background:${x.bg}"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="${x.col}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x.ic.replace(/<circle /g,'<circle fill="'+x.col+'" ')}</svg></div>
+  <b>${x.n}</b><small>${x.d}</small><div class="trst"><button class="btn ghost sm" data-act="trTer" data-k="${x.k}" data-v="-10" aria-label="Menos ${x.n}">−</button><span class="num">${t[x.k]}%</span><button class="btn ghost sm" data-act="trTer" data-k="${x.k}" data-v="10" aria-label="Más ${x.n}">+</button></div></div>`).join('')}</div>
+ <div class="trbar">${TER.filter(x=>t[x.k]).map(x=>`<i style="width:${t[x.k]}%;background:${x.col}"></i>`).join('')}</div>
+ <p class="hint" style="font-weight:600;color:${c.tot===100?'var(--g)':'var(--tar)'}">${c.tot===100?'Suma 100 %. Listo.':'Suma '+c.tot+' %: '+(c.tot<100?'faltan ':'sobran ')+Math.abs(100-c.tot)+' %.'}</p>
+ <label class="f" for="rdpos">Desnivel positivo (m)</label><input id="rdpos" class="in" inputmode="numeric" placeholder="Ej.: 450" value="${esc(r.dpos||'')}" data-r="dpos"><p class="hint">Todo lo que subiste, sumado. En Strava aparece como «Desnivel».</p>
+ <label class="f">¿Terminaste en otro lugar?</label><div class="chips">${ch('tdir','0','No, terminé donde salí')}${ch('tdir','-1','Más abajo')}${ch('tdir','1','Más arriba')}</div>
+ ${dir?`<label class="f" for="rtdiff">Diferencia entre salida y llegada (m)</label><input id="rtdiff" class="in" inputmode="numeric" placeholder="Ej.: 200" value="${esc(r.tdiff||'')}" data-r="tdiff">`:''}
+ <p class="hint">Desnivel negativo calculado: <b id="trdn">${Math.round(c.dn)} m</b>${dir?'':' (igual al positivo, porque terminaste donde saliste)'}</p>
+ <label class="f">Altitud del lugar (opcional)</label><div class="chips">${Object.entries(ALT_N).map(([k,n])=>ch('talt',k,n)).join('')}</div>
+ <p class="hint">Tu resultado (km-esfuerzo y ritmo equivalente) aparece al final, junto al botón Guardar, porque usa también tu pulso y tu sensación.</p></div>`}
+const trF1=x=>(+x).toFixed(1).replace('.',',');
+function trBarHTML(t){return`<div class="trbar sm">${TER.filter(x=>t&&t[x.k]).map(x=>`<i style="width:${t[x.k]}%;background:${x.col}" title="${x.n} ${t[x.k]}%"></i>`).join('')}</div>`}
+function trTerText(t){return TER.filter(x=>t&&t[x.k]).sort((a,b)=>t[b.k]-t[a.k]).map(x=>`${t[x.k]}% ${x.n.toLowerCase()}`).join(' · ')}
+function trailBests(st){const L=(st.logs||[]).filter(l=>l.kind==='race'&&l.raceType==='trail'&&l.ke>0&&l.timeSec);const b={};
+ for(const l of L){if(!b.ke||l.ke>b.ke.ke)b.ke=l;if(!b.dp||(+l.dpos||0)>(+b.dp.dpos||0))b.dp=l;if(!b.eq||l.timeSec/l.ke<b.eq.timeSec/b.eq.ke)b.eq=l}
+ b.n=L.length;b.dsum=L.reduce((s,l)=>s+(+l.dpos||0),0);return b}
+function trailPrevBest(st){return trailBests(st)}
+function trailDoneHTML(l,pb){const eq=l.timeSec/l.ke,news=[];
+ if(!pb.n)news.push('¡Tu primer trail registrado!');else{if(l.ke>pb.ke.ke)news.push('Récord de km-esfuerzo');if((+l.dpos||0)>(+pb.dp.dpos||0))news.push('Récord de desnivel');if(eq<pb.eq.timeSec/pb.eq.ke)news.push('Récord de ritmo equivalente')}
+ return`${news.length?`<div class="notice ok"><b>${news.join(' · ')}</b></div>`:''}<div class="card" style="text-align:left"><h3>Tu trail</h3>
+ <div class="trms"><div class="trm big"><span>Km-esfuerzo</span><b>${trF1(l.ke)} km</b></div><div class="trm big"><span>Ritmo equivalente en plano</span><b>${fmt(eq)} /km</b></div>
+ <div class="trm"><span>Distancia real</span><b>${trF1(l.distKm)} km</b></div><div class="trm"><span>Desnivel</span><b>+${l.dpos} / −${l.dneg} m</b></div></div>
+ ${trBarHTML(l.ter)}<p class="hint">${trTerText(l.ter)}</p>
+ <p class="hint">Un trail no se compara con el tiempo de una carrera en plano, por eso no cambia tu tiempo estimado, tus zonas ni tu insignia. Va a tus récords de trail.</p></div>`}
+function trailRecsHTML(b){if(!b.n)return'';return`<div class="trrec"><b>Récords de trail</b> <small class="mut">(${b.n} ${b.n===1?'carrera':'carreras'} · ${b.dsum.toLocaleString('es')} m de desnivel en total)</small>
+ <div class="grid3" style="margin:8px 0 4px"><div class="stat"><span class="num">${trF1(b.ke.ke)}</span><small>Más km-esfuerzo</small></div><div class="stat"><span class="num">${b.dp.dpos} m</span><small>Más desnivel</small></div><div class="stat"><span class="num">${fmt(b.eq.timeSec/b.eq.ke)}</span><small>Mejor ritmo equivalente /km</small></div></div></div>`}
+function trailRowHTML(l,b){const tg=[];if(b.ke===l)tg.push('Más km-esfuerzo');if(b.dp===l)tg.push('Más desnivel');if(b.eq===l)tg.push('Mejor ritmo eq.');
+ return`<div class="sp"><b>${esc(l.name||'Trail')}</b> <span class="tag trtag">Trail</span>${tg.map(t=>` <span class="tag z2">${t}</span>`).join('')}<br><small>${dm(l.date)} · ${trF1(l.distKm)} km · +${l.dpos} m · ${fmt(l.timeSec)}</small><br><small><b>${trF1(l.ke)} km-esfuerzo</b> · ritmo eq. ${fmt(l.timeSec/l.ke)} /km</small>${trBarHTML(l.ter)}`}
+function weekTrailExtra(st){const t=today(),mon=mondayOf(t),sun=addDays(mon,6);let x=0;for(const l of st.logs||[])if(l.kind==='race'&&l.raceType==='trail'&&l.ke&&l.date>=mon&&l.date<=sun)x+=l.ke-(+l.distKm||0);return x}
+
+/* insignias por distancia */
+function bdName(b){return DIST_N[b]||String(b).replace('.',',')+' km'}
+function bdMeters(b,l){return DIST[b]||(+(l&&(l.measKm||l.distKm))||+b)*1000}
+function badgesByDist(st){const p=st.profile,R=records(st),out={};
+ for(const[b,l]of Object.entries(R)){try{const rk=rankOf(vdot(+(l.measKm||l.distKm)*1000,l.timeSec),p);out[b]={b,l,rk}}catch(e){}}
+ return out}
+function bestBadge(st){let best=null;for(const x of Object.values(badgesByDist(st)))if(!best||x.rk.idx>best.rk.idx||(x.rk.idx===best.rk.idx&&x.rk.ag>best.rk.ag))best=x;return best}
+function badgeNext(st,x){const p=st.profile;if(!x.rk.next)return null;const m=bdMeters(x.b,x.l),need=timeForGrade(p,x.rk.to,m);return{name:x.rk.next,need,gap:Math.max(0,x.l.timeSec-need)}}
+function badgeDists(st){const B=badgesByDist(st),g=+(st.profile.goal&&st.profile.goal.dist)||0;
+ const std=[5,6,7,10,15,21,42].map(String).filter(d=>B[d]||['5','10','21'].includes(d)||String(g)===d);
+ const odd=Object.keys(B).filter(k=>!std.includes(k)&&!DIST_N[k]);
+ return[...std,...odd.sort((a,b)=>+a-+b)]}
+function badgeRowsHTML(st){const p=st.profile,B=badgesByDist(st),V=RV(st),g=String(+(p.goal&&p.goal.dist)||'');
+ return`<ul class="bdl">${badgeDists(st).map(d=>{const x=B[d],open=String(ui.insD)===d;
+  if(x){const nx=badgeNext(st,x),dark=x.rk.color==='#8d99a3'?'#5c6870':x.rk.color;
+   return`<li class="bdr${open?' open':''}"><button class="bdh" data-act="insD" data-arg="${d}" aria-expanded="${open}">${metalBadge(x.rk.color,46)}
+    <span class="sp"><span class="bdd">${bdName(d)}</span> <b class="bdn" style="color:light-dark(${dark},${x.rk.color==='#8d99a3'?'#d7dee3':x.rk.color})">${esc(x.rk.name)}</b><br>
+    <small>Tu marca: <b>${fmt(x.l.timeSec)}</b> · ${esc(x.l.name||'Carrera')} · ${dm(x.l.date)}</small>
+    ${nx?`<br><small class="bdup">Para subir a ${esc(nx.name)}: menos de <b>${fmt(nx.need)}</b>${nx.gap?` · te faltan <b>${fmt(nx.gap)}</b>`:''}</small>`:'<br><small class="bdup">Insignia máxima en esta distancia</small>'}</span>
+    <span class="bdchev" aria-hidden="true">${open?'−':'+'}</span></button>${open?metalTableHTML(st,d,x):''}</li>`}
+  const est=V?rankOf(V,p):null,et=V&&DIST[d]?predict(V,DIST[d]):null;
+  return`<li class="bdr lock"><div class="bdh"><span class="bdlk">${LOCK_SVG}</span><span class="sp"><span class="bdd">${bdName(d)}</span> <b class="bdn">Sin insignia aún</b>${g===d?' <span class="tag">Tu objetivo</span>':''}<br>
+   <small>Corre tu primer ${bdName(d)} para ganarla.</small>${est&&et?`<br><small class="bdest">Con tu nivel actual podrías apuntar a ${esc(est.name)} (${fmt(et)}). Es una meta, no una insignia ganada.</small>`:''}
+   <br><button class="btn alt sm" style="margin-top:6px" data-act="regRace" data-arg="${d}">Registrar mi ${bdName(d)}</button></span></div></li>`}).join('')}</ul>`}
+function metalTableHTML(st,d,x){const p=st.profile,m=bdMeters(d,x.l);
+ return`<ul class="metals">${METALS.map((mm,i)=>{const tFrom=i?timeForGrade(p,mm[0],m):null,me=i===x.rk.idx;return`<li class="${me?'cur':''}" style="--mc:${mm[2]}">${metalBadge(mm[2],32)}<b>${mm[1]}</b><span class="sp"></span><span class="num">${i?'menos de '+fmt(tFrom):'más de '+fmt(timeForGrade(p,METALS[1][0],m))}</span>${me?'<span class="tag">Tú</span>':''}</li>`}).join('')}</ul>`}
+function metalsHTML(st){const bb=bestBadge(st),n=Object.keys(badgesByDist(st)).length;
+ return`<section class="card"><h3>Tus insignias por distancia</h3><p class="hint" style="margin-top:4px">Cada distancia tiene su propia insignia, según tu mejor carrera en ella, tu edad y si eres hombre o mujer. Puedes ser Plata en 5K y Bronce en 10K. Toca una distancia para ver la tabla de tiempos.</p>
+  ${badgeRowsHTML(st)}
+  <details class="more"><summary>¿Cómo se calcula?</summary><p class="hint">Usamos las tablas internacionales de edad para corredores (versión 2025 de Alan Jones, aprobadas por la federación de atletismo de EE. UU. para veteranos y de uso libre). Comparan tu tiempo con el mejor tiempo posible para tu edad y sexo en esa distancia, y dan un porcentaje. Las insignias empiezan en: Plata 45%, Oro 55%, Platino 62%, Diamante 70% y Leyenda 80%. Como referencia, un 60% es nivel de buen corredor local y un 80% es nivel nacional.${bb?` Tu mejor porcentaje hoy: ${Math.round(bb.rk.ag)}% en ${bdName(bb.b)}.`:''}</p></details></section>`}
+function badgeHeroHTML(st){const p=st.profile,bb=bestBadge(st);if(!bb)return null;const nx=badgeNext(st,bb),rk=bb.rk;
+ const prog=rk.to?Math.max(0,Math.min(1,(rk.ag-rk.from)/(rk.to-rk.from))):1,others=Object.values(badgesByDist(st)).filter(x=>x.b!==bb.b);
+ return`<section class="hero"><div class="row" style="flex-wrap:nowrap">${avatar(p,56)}<div><h1>Tu mejor insignia: <span style="color:${rk.color==='#8d99a3'?'#d7dee3':rk.color}">${esc(rk.name)}</span></h1><p style="margin:2px 0 0;font-size:18px">en ${bdName(bb.b)} · ${fmt(bb.l.timeSec)}</p></div><span class="sp"></span>${metalBadge(rk.color,64)}</div>
+  ${nx?`<p style="margin:6px 0 0;font-size:18px">Para subir a <b>${esc(nx.name)}</b> en ${bdName(bb.b)}: corre en menos de <b>${fmt(nx.need)}</b>.</p><p style="margin:2px 0 0">Te faltan <b>${fmt(nx.gap)}</b> respecto a tu marca.</p>`:`<p style="margin:6px 0 0;font-size:18px">Llegaste a la insignia máxima en ${bdName(bb.b)}.</p>`}
+  ${others.length?`<div class="bdmini">${others.map(x=>`<span>${metalBadge(x.rk.color,22)}${bdName(x.b)} · ${esc(x.rk.name)}</span>`).join('')}</div>`:''}
+  <p style="margin:4px 0 0;font-size:13px;color:#c9d0d3">Según tu carrera «${esc(bb.l.name||'Carrera')}», ${dm(bb.l.date)}. Abajo ves tus insignias en cada distancia.</p><div class="xpbar"><i style="width:${prog*100}%"></i></div></section>`}
 
 /* ===== INTERFAZ · núcleo ===== */
 const KEY='planRunner.v1';
@@ -2820,15 +3122,18 @@ function sessHTML(ses,full=true){
   if(!ses)return'';
   if(ses.type==='rest')return`<h2>${esc(ses.title)}</h2><p class="mut">Recupera: camina, estira suave o descansa.</p>`;
   return`<div class="row">${zTag(ses.z)}<span class="tag">${ses.type==="cross"?"25–30 min":fmtKm(ses.km)+" km"}</span><span class="tag">≈ ${totMin(ses)} min</span><button class="lnk sm" data-act="zones">¿Qué son las zonas?</button></div>
-   <h2>${esc(ses.title)}</h2>${lane(ses.blocks)}
-   ${full?`<ul class="blocks">${ses.blocks.map(b=>`<li><span class="bar z${b.z}"></span><div><b>${esc(b.t)}${b.min?` · ${b.min} min`:''}${b.acc?'':` <span class="zt z${b.z}">Z${b.z}</span>`}</b><span>${esc(b.d)}</span></div></li>`).join('')}</ul>${ses.type==='test'?test12HTML(false):''}`:''}`;
+   <h2>${esc(ses.title)}</h2>${ses.type!=='race'&&ses.type!=='test'?zoneGoalHTML(S(),ses.z):''}${lane(ses.blocks)}
+   ${full?`<ul class="blocks">${ses.blocks.map(b=>`<li><span class="bar z${b.z}"></span><div><b>${esc(b.t)}${b.min?` · ${b.min} min`:''}${b.acc?'':` <span class="zt z${b.z}">Z${b.z}</span>`}</b><span>${esc(b.d)}</span>${!b.acc&&b.z&&b.z!==ses.z&&zoneInfo(S(),b.z)?`<span class="bzr">${zoneInfo(S(),b.z).pace} /km · ♥ ${zoneInfo(S(),b.z).hr} lpm</span>`:''}</div></li>`).join('')}</ul>${ses.type==='test'?test12HTML(false):''}`:''}`;
 }
 const intLabel={easy:'Suave',long:'Fondo',I:'Series',T:'Umbral',LM:'Fondo + ritmo',ST:'Sub-umbral',race:'Carrera',test:'Prueba',walkrun:'Trote y caminata',other:'Otro',cross:'Sin impacto'};
 function logsOn(st,d){return(st.logs||[]).filter(l=>l.date===d)}
 function heatNote(st){const pc=paces(st.vdot||30);const x=Math.round(pc.E[0]*0.04);return`Con calor y humedad, corre por sensación y por pulso: tu ritmo puede ser unos ${x}–${x*2} s/km más lento con el mismo esfuerzo. Hidrátate y, si puedes, sal temprano.`}
+function zoneInfo(st,z){if(!z)return null;const V=st.vdot||30,zp=zonePaces(V),hz=hrZones(effP(st));const p=zp[z],h=hz.z[z];if(!p||!h)return null;
+  return{pace:z===1?'más de '+fmt(zp[1][0]-1):z===5?fmt(p[1])+' o más rápido':fmt(p[0])+'–'+fmt(p[1]),hr:h[0]+'–'+h[1]}}
+function zoneGoalHTML(st,z){const i=zoneInfo(st,z);if(!i)return'';return`<div class="zgoal"><div><small>Ritmo Z${z}</small><span><b class="num">${i.pace}</b> <small>/km</small></span></div><div><small>Pulso Z${z}</small><span><b class="num">♥ ${i.hr}</b> <small>lpm</small></span></div></div>`}
 function zonesTable(st){
   const V=st.vdot||30,zp=zonePaces(V),hz=hrZones(effP(st));
-  return`<ul class="zlist">${[1,2,3,4,5].map(z=>`<li><div class="row"><span class="tag z${z}"><span class="dot z${z}"></span>Z${z} · ${ZN[z]}</span><span class="sp"></span><b class="num">${z===1?'más de '+fmt(zp[1][0]-1):fmt(zp[z][0])+'–'+fmt(zp[z][1])}</b><small>/km</small></div><div class="row" style="justify-content:space-between"><small>${ZFEEL[z]} · ${ZTALK[z]}</small><small>♥ ${hz.z[z][0]}–${hz.z[z][1]}</small></div></li>`).join('')}</ul>
+  return`<ul class="zlist">${[1,2,3,4,5].map(z=>`<li><span class="tag z${z}"><span class="dot z${z}"></span>Z${z} · ${ZN[z]}</span><small class="zfeel">${ZFEEL[z]} · ${ZTALK[z]}</small><div class="zvals"><div><small>Ritmo</small><span><b class="num">${z===1?'<small>más de</small> '+fmt(zp[1][0]-1):z===5?fmt(zp[5][1])+' <small>o más rápido</small>':fmt(zp[z][0])+'–'+fmt(zp[z][1])}</b> <small>/km</small></span></div><div><small>Pulso</small><span><b class="num">♥ ${hz.z[z][0]}–${hz.z[z][1]}</b> <small>lpm</small></span></div></div></li>`).join('')}</ul>
   <p class="hint">Pulso calculado con ${hz.karv?'tu pulso en reposo ('+hz.rest+') y máximo ('+hz.max+'), método de Karvonen':'tu pulso máximo '+(hz.est?'estimado por edad':'registrado')+' ('+hz.max+' lpm)'}. Tu reloj puede nombrar distinto las zonas: guíate por el número y por este pulso. El pulso de muñeca es una guía, no una medición médica.</p>`;
 }
 function zonesSheet(){const st=S();sheet(`<h2>Las 5 zonas</h2><p>Cada sesión del plan tiene una zona. Te dice qué tan fuerte ir: por ritmo, por pulso o por cómo te sientes al hablar.</p>${zonesTable(st)}
@@ -2837,7 +3142,7 @@ function zonesSheet(){const st=S();sheet(`<h2>Las 5 zonas</h2><p>Cada sesión de
 /* ---------- parciales ---------- */
 function splitsCard(st,distKm,hot,title){
   const V=st.vdot||30,sp=splits(V,distKm,hot),n=sp.rows.length,p=st.profile;
-  const prev=(st.logs||[]).filter(l=>l.kind==='race'&&Math.abs(l.distKm-distKm)<0.06).sort((a,b)=>a.timeSec-b.timeSec)[0];
+  const prev=(st.logs||[]).filter(l=>l.kind==='race'&&l.raceType!=='trail'&&Math.abs(l.distKm-distKm)<0.06).sort((a,b)=>a.timeSec-b.timeSec)[0];
   const goal=p.goal.targetSec&&Math.abs(DIST[p.goal.dist]/1000-distKm)<0.06?p.goal.targetSec:null;
   const tip=i=>i===0?'Controlado, aunque te pasen':i===n-1?'Lo que te quede':n>=3&&i===n-2?'Empieza a apretar':n>=8&&i===Math.floor(n/2)?'Mitad: revisa cómo vas':'Parejo';
   return`<div class="card"><h3>${esc(title||'Cuadro de parciales recomendado')}</h3>
@@ -2999,7 +3304,7 @@ function vPlan(){
 }
 
 /* ---------- REGISTRAR ---------- */
-function regDefault(st){
+function regDefault(st){/*rt*/
   const dv=dayView(st,today()),ses=dv.ses;
   const t=ses&&ses.type!=='rest'?ses.type:null;
   const kind=t==='race'?'race':t==='test'?'test':t==='cross'?'cross':'run';
@@ -3034,7 +3339,7 @@ function hrLine(st,r){const a=+r.hrAvg;if(!(a>=40&&a<=230))return'';const z=zone
 function regMeas(r){const o=regDist(r),m=numDist(r.raceMeas);return r.kind==='race'&&r.raceDist!=='o'&&m>0?m:o}
 function regDist(r){return r.kind==='race'?(r.raceDist==='o'?numDist(r.raceOther):kmOf(r.raceDist)):numDist(r.dist)}
 function vReg(){
-  const st=S();if(!ui.reg)ui.reg=regDefault(st);const r=ui.reg;
+  const st=S();if(!ui.reg)ui.reg=regDefault(st);const r=ui.reg;if(!r.raceType)r.raceType='urban';
   const pace=(()=>{const tt=parseTime(r.time),d=r.kind==='race'?regMeas(r):regDist(r);return tt&&d>0?fmt(tt/d)+' /km':'–'})();
   const recent=[...(st.logs||[])].filter(l=>l.kind!=='mobility').sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
   const ch=(k,v,l)=>`<button class="chip" data-act="rset" data-k="${k}" data-v="${v}" aria-pressed="${String(r[k])===String(v)}">${l}</button>`;
@@ -3049,12 +3354,12 @@ function vReg(){
      <div class="inrow"><div><label class="f" for="rdist">Distancia</label><input id="rdist" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.dist)}" data-r="dist" data-dist data-wheel="km" readonly></div>
      <div><label class="f" for="rtime">Tiempo</label><input id="rtime" class="in" inputmode="decimal" placeholder="Minutos:segundos" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly></div></div>
      <p class="hint">Copia distancia y tiempo de tu app o reloj. Si escribes punto o coma en el tiempo, se convierte en dos puntos. Ritmo: <b id="pace">${pace}</b></p>${hrF}`:''}
-   ${r.kind==='race'?`<label class="f">Distancia</label><div class="chips">${[5,6,7,10,15,21,42].map(d=>ch('raceDist',d,DIST_N[d])).join('')}${ch('raceDist','o','Otra')}</div>
+   ${r.kind==='race'?`<label class="f">Tipo de carrera</label><div class="chips">${ch('raceType','urban','Carrera urbana')}${ch('raceType','trail','Trail')}</div><p class="hint">${r.raceType==='trail'?'Trail: caminos naturales fuera del asfalto (montaña, bosque, llanura o arena).':'Carrera urbana: asfalto y ciudad.'}</p><label class="f">Distancia</label><div class="chips">${[5,6,7,10,15,21,42].map(d=>ch('raceDist',d,DIST_N[d])).join('')}${ch('raceDist','o','Otra')}</div>
      ${r.raceDist==='o'?`<label class="f" for="rod">Distancia</label><input id="rod" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.raceOther)}" data-r="raceOther" data-dist data-wheel="km" readonly>`:''}
      ${r.raceDist!=='o'&&regDist(r)>0?`<label class="f" for="rmeas">Distancia medida (opcional)</label><input id="rmeas" class="in" inputmode="decimal" placeholder="${fmtKm(regDist(r))} km" value="${esc(r.raceMeas||'')}" data-r="raceMeas" data-dist data-wheel="km" data-def="${regDist(r)}" readonly><p class="hint">Si tu reloj marcó otra distancia (por ejemplo 5,3 km), ponla aquí para que el ritmo sea exacto. La carrera sigue contando como ${DIST_N[r.raceDist]||''}.${(()=>{const m=numDist(r.raceMeas),o=regDist(r);return m>0&&Math.abs(m-o)/o>0.15?' <b style="color:var(--tar)">Ojo: es muy distinta de la oficial; revisa el dato.</b>':''})()}</p>`:''}
-     ${regDist(r)>0?`<details class="more" open><summary>Recomendación antes de tu resultado</summary>${splitsCard(st,regDist(r),!!r.hot)}</details>`:''}
+     ${regDist(r)>0&&r.raceType!=='trail'?`<details class="more" open><summary>Recomendación antes de tu resultado</summary>${splitsCard(st,regDist(r),!!r.hot)}</details>`:''}
      <label class="f" for="rtime">Tiempo oficial</label><input id="rtime" data-def="${Math.round(predict(st.vdot||30,regDist(r)>0?regDist(r)*1000:5000))}" class="in" inputmode="decimal" placeholder="Minutos:segundos" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly>
-     <p class="hint">Ritmo: <b id="pace">${pace}</b></p>
+     <p class="hint">Ritmo: <b id="pace">${pace}</b></p>${r.raceType==='trail'?trailHTML(st,r,ch):''}
      <label class="f" for="rname">Nombre de la carrera</label><input id="rname" class="in" maxlength="60" placeholder="Ej.: nombre del evento" value="${esc(r.raceName)}" data-r="raceName">
      <label class="f" for="rcity">Ciudad o lugar (opcional)</label><input id="rcity" class="in" maxlength="40" placeholder="Ej.: Santa Cruz" value="${esc(r.raceCity||'')}" data-r="raceCity">
      <label class="row" style="margin-top:12px;font-weight:600;gap:8px;flex-wrap:nowrap;align-items:center"><input type="checkbox" data-r="firstDist" ${r.firstDist?'checked':''} style="width:22px;height:22px;accent-color:var(--tar)"> Es la primera vez que corro esta distancia</label>
@@ -3070,6 +3375,7 @@ function vReg(){
    ${r.kind!=='strength'?`<label class="row" style="margin-top:14px;font-weight:600"><input type="checkbox" data-r="hot" ${r.hot?'checked':''} style="width:22px;height:22px;accent-color:var(--tar)"> Hacía mucho calor</label>`:''}
    <label class="f" for="rnote">Nota (opcional)</label><input id="rnote" class="in" maxlength="140" placeholder="Algo que quieras recordar" value="${esc(r.note)}" data-r="note">
    <p id="rerr" class="hint" style="color:var(--r)"></p>
+   ${r.kind==='race'&&r.raceType==='trail'?`<div class="trbox trres"><h3>Tu esfuerzo real (trail)</h3><div id="trres">${trResHTML(st,r)}</div></div>`:''}
    <button class="btn alt wide" data-act="saveLog">Guardar</button></section>
    <section class="card"><h3>Últimos registros</h3><ul class="loglist">${recent.length?recent.map(l=>`<li><span class="dot ${l.kind==='strength'?'n':'z'+(TYPEZ[l.type]||5)}"></span><div class="sp"><b>${l.kind==='strength'?'Ejercicios '+esc(l.routine):l.kind==='race'?'Carrera '+fmtKm(l.distKm)+' km':l.kind==='test'?'Prueba 12 min':esc(intLabel[l.type]||'Carrera')}</b>${l.distKm&&l.kind!=='strength'?` · ${fmtKm(l.distKm)} km`:''}${l.timeSec&&l.kind!=='test'?` · ${fmt(l.timeSec)}`:''}<br><small>${dm(l.date)}${l.timeSec&&l.distKm&&l.kind!=='test'?' · '+fmt(l.timeSec/l.distKm)+' /km':''}${l.hrAvg?' · ♥ '+l.hrAvg+' (Z'+zoneOfHR(effP(st),l.hrAvg)+')':''}${l.painScore?' · dolor '+l.painScore+'/10'+(l.zone?' en '+esc(l.zone.toLowerCase()):''):l.pain?' · molestia '+(l.pain>1?'fuerte':'leve')+(l.zone?' en '+esc(l.zone.toLowerCase()):''):''}</small></div>${starsHTML(starsFor(st,l))}<button class="lnk" data-act="delLog" data-arg="${l.id}">${ui.confirm===l.id?'¿Seguro?':'Borrar'}</button></li>`).join(''):'<li class="mut">Aún no hay registros.</li>'}</ul></section>`;
 }
@@ -3127,10 +3433,11 @@ function loadTxt(h){const m=h.mode;if(m==='bw')return'sin peso';if(m==='band')re
   const k=fmtKg(h.kg||0)+' kg'+(m==='db'||m==='vest_db'?' por mancuerna':'');return m.startsWith('vest_')?'chaleco '+fmtKg(h.vkg||0)+' kg + '+k:k}
 function recFor(st,id,ex,light){
   const e=st.ex&&st.ex[id],h=(e&&e.hist||[]).filter(x=>x&&typeof x==='object');
-  if(!h.length)return{act:'first',text:'Primera vez: empieza liviano. Haz la primera serie y ajusta hasta que te sobren 2–3 repeticiones. Ese peso quedará guardado.'};
+  if(!h.length){const md=LOADS[id]||[];if(md.length&&md.every(x=>x==='bw'||x==='band'))return{act:'first',text:'Primera vez: hazlo sin prisa y con buena técnica. Si te resulta fácil, la app te sugerirá cómo avanzar.'};return{act:'first',text:'Primera vez: empieza liviano. Haz la primera serie y ajusta hasta que te sobren 2–3 repeticiones. Ese peso quedará guardado.'}}
   const last=h[h.length-1],prev=h[h.length-2],mm=mainMode(last.mode),base=`Última vez: ${loadTxt(last)}${last.fb?' · '+FB[last.fb]:''}`;
   if(last.pain)return{act:'keep',text:base+'. Hubo molestia: mantén o baja, no subas.',kg:last.kg,vkg:last.vkg};
   if(light&&ex.leg)return{act:'keep',text:base+'. Hoy piernas suaves: mantén el peso.',kg:last.kg,vkg:last.vkg};
+  {const rr2=recReps(st,id,ex,light,h,last);if(rr2)return rr2}
   let act='keep';
   if(last.fb==='easy')act='up';else if(last.fb==='ok'&&prev&&prev.fb==='ok'&&prev.mode===last.mode&&+prev.kg===+last.kg)act='up';
   else if(['hard','fail'].includes(last.fb)&&prev&&['hard','fail'].includes(prev.fb))act='down';
@@ -3172,7 +3479,7 @@ function vFuerza(){
   const chosen=(st.extras&&st.extras[key])||[];
   const avail=EXTRAS.filter(id=>hasEq(p,EX[id].req)&&!chosen.includes(id));
   return`<section style="margin-top:16px"><h2 style="margin:0 0 8px">Ejercicios de fortalecimiento</h2><details class="more" style="margin-bottom:12px"><summary>¿Qué son y para qué sirven?</summary>${strengthIntro()}</details><div class="chips">${['A','B'].map(k=>`<button class="chip" data-act="setRoutine" data-arg="${k}" aria-pressed="${key===k}">Rutina ${k}</button>`).join('')}</div>
-   <div class="card"><h2>Rutina ${key}</h2><p class="mut">${key==='A'?'Piernas, empuje, tracción, gemelos y zona media':'Glúteos, una pierna, hombros, espalda, cadera, tibial y zona media'} · 35–45 min</p>
+   ${blockHTML(st)}<div class="card"><h2>Rutina ${key}</h2><p class="mut">${key==='A'?'Piernas, empuje, tracción, gemelos y zona media':'Glúteos, una pierna, hombros, espalda, cadera, tibial y zona media'} · 35–45 min</p>
    <p class="hint">Esta rutina está pensada para correr mejor: piernas fuertes, tobillos estables y buena postura. Puedes sumar extras de tren superior más abajo.</p>
    ${R.zones.length?`<div class="notice bad">Adaptada por molestia en ${esc(R.zones.join(', '))}: cambiamos o quitamos los ejercicios que cargan esa zona${R.dropped.length?' y sumamos otros para seguir entrenando':''}. <button class="lnk" data-act="injOff">Volver al plan original</button></div>`:''}
    ${R.light?'<div class="notice">Mañana tienes sesión fuerte: hoy las piernas van con 2 series y sin aumentar peso.</div>':''}
@@ -3206,7 +3513,7 @@ function renderWorkout(){
   const R=routineFor(st,w.key),list=R.items,x=list[w.i];if(!x){w.final=true;return renderWorkout()}
   const ex=x.ex,sr=setsFor(st,ex,R.light),done=w.sets[w.i]||0,modes=modesFor(p,x.id),e=st.ex[x.id]||{},rc=recFor(st,x.id,ex,R.light);
   const c=w.cur[x.id]=w.cur[x.id]||{mode:modes.includes(e.mode)?e.mode:modes[0],kg:rc.kg??e.kg??'',vkg:e.vkg??'',fb:null,pain:false};
-  const mm=mainMode(c.mode);
+  const mm=mainMode(c.mode),rr=repRange(sr);
   return`<div class="modal" role="dialog" aria-modal="true" aria-label="Entrenamiento"><div class="sheet full"><div class="wrap" style="padding:0">
    <div class="ovhd"><div class="row"><b>Rutina ${w.key} · ${w.i+1}/${list.length}</b><span class="sp"></span>${voiceBtn()}${soundBtn()}<button class="btn ghost sm ovx" data-act="woClose">Salir</button></div>${exitAskHTML('woClose')}</div>${wlNote()}
    <div class="woprog"><i style="width:${(w.i+(done>=sr.sets?1:0))/list.length*100}%"></i></div>
@@ -3222,30 +3529,40 @@ function renderWorkout(){
      <div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-act="woKg" data-v="-1" aria-label="Menos peso">−</button><input id="wkg" class="in" style="text-align:center" inputmode="decimal" placeholder="Kg" value="${esc(c.kg)}" data-wk="kg" data-dist><button class="btn ghost sm" data-act="woKg" data-v="1" aria-label="Más peso">+</button></div>`:''}
     <p class="hint">${esc(rc.text)}</p>${rc.kg!=null&&rc.act!=='keep'&&['db','bar','machine'].includes(mm)?`<button class="btn ghost sm" data-act="woUse" data-v="${rc.kg}">Usar ${fmtKg(rc.kg)} kg</button>`:''}
    </div>
-   <p class="hint">Toca cada serie al terminarla.</p>
-   <div class="sets">${Array.from({length:sr.sets},(_,k)=>`<button class="set" data-act="woSet" data-arg="${k}" aria-pressed="${k<done}">${k+1}</button>`).join('')}</div>
+   ${rr?(()=>{const R=(w.reps=w.reps||{})[w.i]=(w.reps[w.i]||[]);if(c.next==null)c.next=rc.target||rr.lo;const fl=failOk(x.id,c),wt=isWeighted(mm);
+     return`<div class="reto"><small>Reto de hoy</small><b class="num">${wt&&c.kg!==''?fmtKg(numDist(c.kg)||0)+' kg × ':''}${rc.target||rr.lo} <span>repeticiones${rr.side?' por lado':''}</span></b><small>Rango ${rr.lo}–${rr.hi}: cuando hagas ${rr.hi} en todas las series, ¡subes de nivel!</small></div>
+     ${fl?`<p class="failnote"><b>Última serie: al fallo.</b> Haz todas las que puedas sin perder la postura y anótalas.</p>`:''}
+     <div class="repst"><span>Repeticiones de la serie ${Math.min(done+1,sr.sets)}</span><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-act="woRep" data-v="-1" aria-label="Una repetición menos">−</button><b class="num">${c.next}</b><button class="btn ghost sm" data-act="woRep" data-v="1" aria-label="Una repetición más">+</button></div></div>
+     <p class="hint">Ajusta el número y toca la serie al terminarla.</p>
+     <div class="sets">${Array.from({length:sr.sets},(_,k)=>`<button class="set${fl&&k===sr.sets-1?' fail':''}" data-act="woSet" data-arg="${k}" aria-pressed="${k<done}" aria-label="Serie ${k+1}${k<done?', '+R[k]+' repeticiones':''}">${k+1}<small>${k<done&&R[k]!=null?R[k]+' rep':fl&&k===sr.sets-1?'fallo':''}</small></button>`).join('')}</div>`})():`<p class="hint">Toca cada serie al terminarla.</p>
+   <div class="sets">${Array.from({length:sr.sets},(_,k)=>`<button class="set" data-act="woSet" data-arg="${k}" aria-pressed="${k<done}">${k+1}</button>`).join('')}</div>`}
    <div class="card" style="text-align:center"><small>Descanso</small><div class="timer" id="timer">${w.restEnd&&w.restEnd>Date.now()?fmt((w.restEnd-Date.now())/1000):'0:00'}</div><div class="row" id="restbtns" style="justify-content:center" ${w.restEnd>Date.now()?'':'hidden'}><button class="btn ghost sm" data-act="woRestAdd">+30 s</button><button class="btn ghost sm" data-act="woRestSkip">Saltar</button></div><button class="lnk" data-act="woRest" data-arg="${ex.rest}">Iniciar ${ex.rest} s</button></div>
-   <label class="f">¿Cómo te fue con este ejercicio?</label>
+   ${rr?`<div class="chips" style="margin-top:4px"><button class="chip" data-act="woPain" aria-pressed="${!!c.pain}">Me dolió / tirón</button></div>`:`<label class="f">¿Cómo te fue con este ejercicio?</label>
    <div class="chips">${Object.entries(FB).map(([k,l])=>`<button class="chip" data-act="woFb" data-v="${k}" aria-pressed="${c.fb===k}">${l}</button>`).join('')}<button class="chip" data-act="woPain" aria-pressed="${!!c.pain}">Me dolió / tirón</button></div>
-   <p class="hint">Fácil: me sobraban 4 o más repeticiones · Justo: sobraban 2–3 con buena técnica · Muy duro: sobraban 0–1 o perdí técnica.</p>
+   <p class="hint">Fácil: me sobraban 4 o más repeticiones · Justo: sobraban 2–3 con buena técnica · Muy duro: sobraban 0–1 o perdí técnica.</p>`}
    <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="woNav" data-arg="-1" ${w.i===0?'disabled':''}>Anterior</button><span class="sp"></span>
    ${w.i<list.length-1?`<button class="btn alt" data-act="woNav" data-arg="1">Siguiente</button>`:`<button class="btn alt" data-act="woFinal">Terminar rutina</button>`}</div>
   </div></div></div>`;
 }
 function saveWorkout(){
-  const st=S(),w=ui.wo,before=game(st),t=today();
+  const st=S(),w=ui.wo,before=game(st),t=today(),prs=[],lvls=[];
   for(const[id,c] of Object.entries(w.cur)){
     const idx=routineFor(st,w.key).items.findIndex(x=>x.id===id),sets=idx>=0?(w.sets[idx]||0):0;
     if(!sets&&!c.fb)continue;
     const e=st.ex[id]=st.ex[id]||{hist:[]};const kg=numDist(c.kg),vkg=numDist(c.vkg);
     e.mode=c.mode;if(isFinite(kg))e.kg=kg;if(isFinite(vkg))e.vkg=vkg;
-    (e.hist=e.hist||[]).push({date:t,mode:c.mode,kg:isFinite(kg)?kg:null,vkg:isFinite(vkg)?vkg:null,fb:c.fb,sets,pain:!!c.pain,ext:c.ext||0});
+    const it=idx>=0?routineFor(st,w.key).items[idx]:null,rr=it?repRange(setsFor(st,it.ex,routineFor(st,w.key).light)):null,reps=rr&&w.reps&&w.reps[idx]?w.reps[idx].slice(0,sets).map(n=>+n||0):null;
+    const hadReps=(e.hist||[]).some(x=>Array.isArray(x.reps)),pb=bestScore(e.hist||[],c.mode);
+    (e.hist=e.hist||[]).push({date:t,mode:c.mode,kg:isFinite(kg)?kg:null,vkg:isFinite(vkg)?vkg:null,fb:c.fb,sets,pain:!!c.pain,ext:c.ext||0,...(reps&&reps.length?{reps}:{})});
+    if(reps&&reps.length){const wt=isWeighted(mainMode(c.mode)),sc=Math.max(...reps.map(r=>wt?e1(isFinite(kg)?kg:0,r):r));if(hadReps&&sc>pb+1e-9)prs.push(EX[id].name);
+      if(reps.length>=setsFor(st,EX[id],routineFor(st,w.key).light).sets&&reps.every(r=>r>=rr.hi))lvls.push(EX[id].name)}
   }
   const pscore=+(w.pain||0),pain=painLvl(pscore),zone=pscore?(w.zone||'Otra'):'';
-  const R=routineFor(st,w.key),complete=R.items.every((x,i)=>(w.sets[i]||0)>=setsFor(st,x.ex,R.light).sets&&w.cur[x.id]&&w.cur[x.id].fb);
+  const R=routineFor(st,w.key),complete=R.items.every((x,i)=>(w.sets[i]||0)>=setsFor(st,x.ex,R.light).sets&&w.cur[x.id]&&(w.cur[x.id].fb||(w.reps&&w.reps[i]&&w.reps[i].length)));
   const slog={id:uid(),date:t,kind:'strength',routine:w.key,pain,painScore:pscore,zone,complete};(st.logs=st.logs||[]).push(slog);
   if(rehabOn(st))rehabOnLog(st,slog);else if(pain){addInj(st,zone,pain,t,'strength');maybeAskRehab(st,slog)}
-  ui.wo=null;save();celebrate(before,'+20 XP · ¡Rutina completada!'+(pain?' Los próximos días se adaptan.':''));
+  const xh=(lvls.length||prs.length)?`<div class="lvlbox">${lvls.map(n=>`<p><b class="lvlt">¡Nivel superado!</b> ${esc(n)}: la próxima vez sube el peso.</p>`).join('')}${prs.map(n=>`<p><b class="prt">★ Récord</b> ${esc(n)}</p>`).join('')}</div>`:'';
+  ui.wo=null;save();celebrate(before,'+20 XP · ¡Rutina completada!'+(pain?' Los próximos días se adaptan.':''),xh);
 }
 
 /* ---------- MOVILIDAD ---------- */
@@ -3390,7 +3707,7 @@ function vLogros(){
   const bs=bosses(p,st.vinit||V,V),nxt=bs.find(b=>!b.beaten);
   const prog=rk.to?Math.max(0,Math.min(1,(rk.ag-rk.from)/(rk.to-rk.from))):1,dd=estDist(st);
   const noV=!raceV(st).v;
-  return`${noV?`<section class="hero"><div class="row" style="flex-wrap:nowrap">${avatar(p,56)}<div><h1>Tus logros</h1><p style="margin:6px 0 0">Tu insignia (Bronce, Plata, Oro…) aparecerá cuando registres tu primera carrera. Mientras tanto, sigue sumando experiencia y medallas.</p></div></div></section>`:`<section class="hero"><div class="row" style="flex-wrap:nowrap">${avatar(p,56)}<div><h1>Tu insignia: <span style="color:${rk.color==='#8d99a3'?'#d7dee3':rk.color}">${esc(rk.name)}</span></h1></div><span class="sp"></span>${metalBadge(rk.color,64)}</div>
+  return`${!noV&&badgeHeroHTML(st)?badgeHeroHTML(st):noV?`<section class="hero"><div class="row" style="flex-wrap:nowrap">${avatar(p,56)}<div><h1>Tus logros</h1><p style="margin:6px 0 0">Tu insignia (Bronce, Plata, Oro…) aparecerá cuando registres tu primera carrera. Mientras tanto, sigue sumando experiencia y medallas.</p></div></div></section>`:`<section class="hero"><div class="row" style="flex-wrap:nowrap">${avatar(p,56)}<div><h1>Tu insignia: <span style="color:${rk.color==='#8d99a3'?'#d7dee3':rk.color}">${esc(rk.name)}</span></h1></div><span class="sp"></span>${metalBadge(rk.color,64)}</div>
    ${rk.next?(()=>{const need=timeForGrade(p,rk.to,DIST[dd]),now=predict(V,DIST[dd]);return`<p style="margin:6px 0 0;font-size:18px">Para subir a <b>${esc(rk.next)}</b>: corre ${DIST_N[dd]} en menos de <b>${fmt(need)}</b>.</p><p style="margin:2px 0 0">Te faltan <b>${fmt(Math.max(0,now-need))}</b> · ${esc(estLabel(st))}</p>`})():`<p style="margin:6px 0 0;font-size:18px">Llegaste a la insignia máxima. ${esc(estLabel(st))}</p>`}<p style="margin:2px 0 0;font-size:13px;color:#c9d0d3">${esc(raceSrcText(st))}</p><div class="xpbar"><i style="width:${prog*100}%"></i></div></section>`}
    <section class="card"><div class="grid3"><div class="stat"><span class="num">${g.lvl}</span><small>nivel de experiencia</small></div><div class="stat"><span class="num">${g.xp}</span><small>XP totales</small></div><div class="stat"><span class="num">${g.streak}</span><small>semanas en racha</small></div></div>
    <div class="xpbar"><i style="width:${g.lvlXp/250*100}%"></i></div><p class="hint">${250-g.lvlXp} XP para el nivel ${g.lvl+1}. Ganas XP por cumplir sesiones (+20), seguir el plan (+10), rodajes de verdad en Z2 (+5), ejercicios de fortalecimiento (+20), calentar o estirar (+10), carreras (+30), marcas personales (+50) y semanas completas (+50).</p></section>
@@ -3617,7 +3934,7 @@ document.addEventListener('click',e=>{
     case 'mob':{if(arg==='cardio')buildCardio(st);const steps=mobSteps(MOB[arg]);ui.mob={k:arg,i:0,run:false,left:steps[0].sec,steps,t0:Date.now()};ui.modal='';render();return}
     case 'mobStart':{const m=ui.mob;try{speechSynthesis.cancel()}catch(e){}actx();m.run=true;m._sp=m.i;m.end=Date.now()+(m.left??m.steps[m.i].sec)*1000;speak('Empieza.');render();return}
     case 'rdist':ui.rdist=arg;render();return;
-    case 'insD':ui.insD=+arg;render();return;
+    case 'insD':ui.insD=String(ui.insD)===String(arg)?null:String(arg);render();return;
     case 'regCross':{const st2=S();ui.reg=regDefault(st2);ui.reg.kind='cross';ui.reg.act=arg;go('registrar');return}
     case 'regRace':{const st2=S();ui.reg=regDefault(st2);ui.reg.kind='race';if(arg){ui.reg.raceDist=String(arg)}ui.reg.pastRace=!!arg;go('registrar');return}
     case 'mobMode':DB.mobMode=v||'auto';save();render();return;
@@ -3629,7 +3946,9 @@ document.addEventListener('click',e=>{
     case 'workout':ui.wo={key:arg,i:0,sets:{},cur:{},restEnd:0,final:false};render();return;
     case 'woClose':if(arg!=='y'&&ovStarted()){ui.exitAsk='woClose';render();return}ui.exitAsk=null;if(REPT){clearInterval(REPT);REPT=null}try{speechSynthesis.cancel()}catch(e){}ui.wo=null;render();return;
     case 'woNav':ui.wo.i=Math.max(0,ui.wo.i+ +arg);render();document.querySelector('.sheet')&&(document.querySelector('.sheet').scrollTop=0);return;
-    case 'woSet':{const w=ui.wo,n=+arg+1;w.sets[w.i]=(w.sets[w.i]||0)>=n?n-1:n;const it=routineFor(st,w.key).items[w.i];if(w.sets[w.i]===n&&it){w.restEnd=Date.now()+it.ex.rest*1000;voiceRestStart(it.ex.rest)}render();woAuto();return}
+    case 'woRep':{const w=ui.wo,it=routineFor(st,w.key).items[w.i],c=w.cur[it.id];c.next=Math.max(0,Math.min(99,(+c.next||0)+(+v)));render();return}
+    case 'woSet':{const w=ui.wo,n=+arg+1,prevN=w.sets[w.i]||0;w.sets[w.i]=prevN>=n?n-1:n;const it=routineFor(st,w.key).items[w.i];
+      if(it&&repRange(setsFor(st,it.ex,routineFor(st,w.key).light))){const c=w.cur[it.id],R=(w.reps=w.reps||{})[w.i]=(w.reps[w.i]||[]);if(w.sets[w.i]>prevN){for(let k=prevN;k<w.sets[w.i];k++)R[k]=+c.next||0}else R.length=w.sets[w.i]}if(w.sets[w.i]===n&&it){w.restEnd=Date.now()+it.ex.rest*1000;voiceRestStart(it.ex.rest)}render();woAuto();return}
     case 'woRest':ui.wo.restEnd=Date.now()+(+arg)*1000;voiceRestStart(+arg);render();return;
     case 'woRestAdd':{const w=ui.wo,it=routineFor(st,w.key).items[w.i];w.restEnd=Math.max(Date.now(),w.restEnd)+30000;if(it){const c=w.cur[it.id]=w.cur[it.id]||{};c.ext=(c.ext||0)+1}render();return}
     case 'woRestSkip':ui.wo.restEnd=0;render();return;
@@ -3645,7 +3964,8 @@ document.addEventListener('click',e=>{
     case 'woZone':ui.wo.zone=v;render();return;
     case 'woSave':if(ui.wo.pain>0&&!ui.wo.zone){toast('Elige la zona de la molestia');return}return saveWorkout();
     case 'setRoutine':ui.routine=arg;if(el.tagName==='BUTTON')render();return;
-    case 'swap':st.choice=st.choice||{};st.choice[k]=v;save();render();return;
+    case 'swap':{const cur=(routineFor(st,ui.routine||'A').items.find(x=>x.slot===k)||{}).id;st.choice=st.choice||{};st.choice[k]=v;save();render();if(cur&&cur!==v&&EX[v])toast(swapNote(st,cur,v));return}
+    case 'blockNew':st.blockStart=today();save();render();toast('¡Bloque nuevo! Semana 1 de 8');return;
     case 'extraAdd':{const key=ui.routine||'A',l=(st.extras[key]=st.extras[key]||[]);if(l.length>=3){toast('Máximo 3 extras por rutina: quita uno primero');return}l.push(arg);save();render();toast('Extra agregado a la rutina '+key);return}
     case 'extraDel':{const key=ui.routine||'A';st.extras[key]=(st.extras[key]||[]).filter(x=>x!==arg);save();render();return}
     case 'exChart':ui.exChart=arg;render();return;
@@ -3656,6 +3976,7 @@ document.addEventListener('click',e=>{
     case 'raceDist':ui.race.dist=arg==='o'?'o':+arg;render();return;
     case 'saveRace':{if(!ui.race.date||ui.race.date<today()){toast('Elige una fecha de hoy en adelante');return}let rd=ui.race.dist;if(rd==='o'){rd=numDist(ui.race.other);if(!(rd>0&&rd<=200)){toast('Escribe la distancia en km');return}rd=+rd.toFixed(2)}(st.races=st.races||[]).push({id:uid(),date:ui.race.date,dist:rd,name:String(ui.race.name).trim()});ui.addRace=false;ui.sheetFn=null;ui.race={date:'',dist:5,name:''};save();toast('Carrera agregada: tu semana se ajustó');render();return}
     case 'delRace':if(ui.confirm!==arg){ui.confirm=arg;render();return}st.races=st.races.filter(r=>r.id!==arg);ui.confirm=null;save();render();return;
+    case 'trTer':{const t=trTer(ui.reg);t[k]=Math.max(0,Math.min(100,t[k]+ +v));render();return}
     case 'rset':{const r=ui.reg;r[k]=['pain','raceDist'].includes(k)&&v!=='o'?+v:v;render();return}
     case 'saveLog':return saveLog();
     case 'delLog':if(ui.confirm!==arg){ui.confirm=arg;render();return}st.logs=st.logs.filter(l=>l.id!==arg);st.vhist=(st.vhist||[]).filter(h=>h.id!==arg);recomputeV(st);ui.confirm=null;save();render();return;
@@ -3680,6 +4001,7 @@ document.addEventListener('input',e=>{
     if(t.dataset.r==='rpe'){document.getElementById('rpev').textContent=t.value;document.getElementById('rpel').textContent=rpeL(+t.value)}
     const pe=document.getElementById('pace');if(pe){const tt=parseTime(r.time),d=regDist(r);pe.textContent=tt&&d>0?fmt(tt/d)+' /km':'–'}
     const hl=document.getElementById('hrl');if(hl)hl.innerHTML=hrLine(S(),r);
+    const trr=document.getElementById('trres');if(trr)trr.innerHTML=trResHTML(S(),r);const tdn=document.getElementById('trdn');if(tdn)tdn.textContent=Math.round(trCalc(S(),r).dn)+' m';
     return}
   if(t.dataset.wk!=null&&ui.wo){const it=routineFor(S(),ui.wo.key).items[ui.wo.i];if(it&&ui.wo.cur[it.id])ui.wo.cur[it.id][t.dataset.wk]=t.value;return}
   if(t.dataset.rk!=null){ui.race[t.dataset.rk]=t.value;return}
@@ -3715,20 +4037,25 @@ function saveLog(){
   if(r.kind==='run'){const d=numDist(r.dist),t=parseTime(r.time);if(!(d>0&&d<100)){err.textContent='Escribe la distancia en km.';return}if(!t){err.textContent='Escribe el tiempo, por ejemplo 32:40.';return}
     const pace=t/d;if(pace<150||pace>1200){err.textContent='El ritmo resultante parece fuera de rango. Revisa distancia y tiempo.';return}
     Object.assign(log,{type:r.type,distKm:+d.toFixed(2),timeSec:t});const wp=weekPlan(st,mondayOf(log.date)),ps=wp.sessions[dayIdx(log.date)];log.planned=!!(ps&&ps.type===r.type)}
-  if(r.kind==='race'){const d=regDist(r),t=parseTime(r.time);if(!(d>0)){err.textContent='Indica la distancia.';return}if(!t){err.textContent='Escribe tu tiempo oficial.';return}
+  if(r.kind==='race'&&r.raceType==='trail'){const d=regDist(r),t=parseTime(r.time);if(!(d>0)){err.textContent='Indica la distancia.';return}if(!t){err.textContent='Escribe tu tiempo oficial.';return}
+    const c=trCalc(st,r);if(c.tot!==100){err.textContent='El terreno debe sumar 100 %.';return}if(!(t/d>150&&t/d<2400)){err.textContent='El ritmo resultante parece fuera de rango. Revisa distancia y tiempo.';return}
+    Object.assign(log,{type:'race',raceType:'trail',distKm:+d.toFixed(3),timeSec:t,name:String(r.raceName).trim(),ter:Object.assign({},trTer(r)),dpos:c.dp,dneg:Math.round(c.dn),ke:+c.ke.toFixed(2),fs:+c.fs.toFixed(3)});if(r.talt)log.alt=r.talt;if(c.trimp!=null)log.trimp=c.trimp;log.srpe=c.srpe;const cty=String(r.raceCity||'').trim();if(cty)log.city=cty.slice(0,40);if(r.firstDist)log.first=true;if(r.photo&&/^data:image\/jpeg;base64,/.test(r.photo))log.photo=r.photo;
+    const tp=trailPrevBest(st);raceCmp+=trailDoneHTML(log,tp)}
+  else if(r.kind==='race'){const d=regDist(r),t=parseTime(r.time);if(!(d>0)){err.textContent='Indica la distancia.';return}if(!t){err.textContent='Escribe tu tiempo oficial.';return}
     const rec=splits(st.vdot||30,d,!!r.hot).total;
     const prevRec=records(st)[raceBucket(d)];
     const mk=regMeas(r);if(!(t/mk>150&&t/mk<1200)){err.textContent='El ritmo resultante parece fuera de rango. Revisa la distancia medida y el tiempo.';return}
     Object.assign(log,{type:'race',distKm:+d.toFixed(3),timeSec:t,name:String(r.raceName).trim(),recSec:Math.round(rec)});if(Math.abs(mk-d)>0.005)log.measKm=+mk.toFixed(2);const cty=String(r.raceCity||'').trim();if(cty)log.city=cty.slice(0,40);if(r.firstDist)log.first=true;if(r.photo&&/^data:image\/jpeg;base64,/.test(r.photo))log.photo=r.photo;
     if(!prevRec||t<prevRec.timeSec)raceCmp+=`<div class="notice ok"><b>${prevRec?'¡Récord personal en '+(DIST_N[raceBucket(d)]||fmtKm(d)+' km')+'!':'Primer récord en '+(DIST_N[raceBucket(d)]||fmtKm(d)+' km')}</b>${prevRec?' Mejoraste '+fmt(prevRec.timeSec-t)+'.':''}</div>`;
     const diff=t-rec;raceCmp+=`<div class="card" style="text-align:left"><h3>Tu carrera vs lo recomendado</h3><table><tbody><tr><td>Recomendado</td><td class="n">${fmt(rec)}</td></tr><tr><td>Tu tiempo</td><td class="n">${fmt(t)}</td></tr><tr><td>Diferencia</td><td class="n">${diff<0?'−':'+'}${fmt(Math.abs(diff))}</td></tr><tr><td>Tu ritmo</td><td class="n">${fmt(t/regMeas(r))} /km</td></tr></tbody></table><p class="hint">${diff<-5?'¡Corriste más rápido de lo estimado! Tus zonas se actualizan.':diff<=15?'Muy cerca de lo recomendado: buena gestión del ritmo.':'Más lento de lo estimado. El calor, el recorrido o un mal día influyen: tu nivel no baja por una carrera.'}</p></div>`;raceCmp+=`<button class="btn alt wide" style="margin-bottom:8px" data-act="cardOpen" data-arg="${log.id}">${log.photo?'Crear mi tarjeta para compartir':'Crear mi tarjeta (elige una foto)'}</button>`}
+  if(r.kind==='race')raceCmp+=recovCardHTML(log);
   if(r.kind==='test'){const d=numDist(r.dist);if(!(d>0.8&&d<6)){err.textContent='Escribe la distancia recorrida en km (por ejemplo 2,3).';return}Object.assign(log,{type:'test',distKm:+d.toFixed(2),timeSec:720})}
   if(r.kind==='strength')Object.assign(log,{routine:r.routine});
   if(r.kind==='cross'){const t=parseTime(r.time);if(!t){err.textContent='Escribe cuánto duró, por ejemplo 30:00.';return}Object.assign(log,{type:'cross',act:r.act||'otra',timeSec:t});
     if(log.act==='camina'&&r.wdist){const d=numDist(r.wdist);if(!(d>0&&d<60)){err.textContent='Revisa la distancia de la caminata.';return}const pc=t/d;if(pc<240||pc>1500){err.textContent='El ritmo de caminata parece fuera de rango. Revisa distancia y tiempo.';return}log.walkKm=+d.toFixed(2)}
     if(log.act!=='camina'){delete log.hrAvg;delete log.hrMax}}
   if(+r.pain>0&&!r.zone){err.textContent='Elige dónde sentiste el dolor.';return}
-  const before=game(st),vBefore=st.vdot;ui._vb=raceV(st).v||null;
+  const before=game(st),vBefore=st.vdot;ui._vb=raceV(st).v||null;ui._bb=Object.fromEntries(Object.values(badgesByDist(st)).map(x=>[x.b,x.rk.idx]));
   (st.logs=st.logs||[]).push(log);
   let extra='';
   if(r.kind==='race'||r.kind==='test'){const m=applyMark(st,log);if(m){if(!vBefore)st.vinit=st.vinit||m.v;extra=m.up?` · ¡Tu ${DIST_N[estDist(st)]} estimado bajó a ${fmt(predict(m.v,DIST[estDist(st)]))}! Zonas actualizadas`:''}}
@@ -3737,18 +4064,19 @@ function saveLog(){
   const tan=Math.round(208-0.7*(p.age||35));
   if(log.hrMax&&log.hrMax>(p.hrMax||tan)){p.hrMax=log.hrMax;extra+=` · Nuevo pulso máximo: ${log.hrMax}`}
   let hrNote='';if(log.hrAvg&&['easy','long'].includes(log.type)){const z=zoneOfHR(effP(st),log.hrAvg);if(z>=3)hrNote=`Tu pulso promedio quedó en Z${z}: el rodaje no fue tan suave. Puede ser calor, cansancio o ir rápido; la próxima vez baja un poco el ritmo.`}
-  save();ui.reg=null;
+  save();ui.reg=null;ui._lastLog=log;
   const inRh=rehabOn(st);if(log.pain===2&&!inRh)ui.msgs=[{res:'pain'}];
   celebrate(before,`Guardado · +${game(st).xp-before.xp} XP${extra}`,raceCmp+(hrNote?`<div class="notice">${hrNote}</div>`:'')+(log.pain&&!inRh?`<div class="notice bad">Registraste una molestia ${log.pain>1?'fuerte':'leve'} en ${esc(log.zone.toLowerCase())}: los próximos días se adaptan y mañana te preguntamos cómo sigues.</div>`:''));
 }
 function celebrate(before,text,extraHTML=''){
   const st=S(),after=game(st);const nu=Object.keys(after.got).filter(k=>!before.got[k]);
   const lvlUp=after.lvl>before.lvl;
-  const vb=ui._vb;ui._vb=undefined;const rkUp=!!vb&&!!raceV(st).v&&rankOf(raceV(st).v,st.profile).idx>rankOf(vb,st.profile).idx;
+  const vb=ui._vb,bb0=ui._bb||{},log=ui._lastLog||{};ui._vb=undefined;ui._bb=undefined;ui._lastLog=undefined;const lr0=log.kind==='race'&&log.raceType!=='trail'?log:null,bx=lr0?badgesByDist(st)[raceBucket(+lr0.distKm)]:null;
+  const rkUp=!!bx&&bx.l===lr0&&(bb0[bx.b]==null||bx.rk.idx>bb0[bx.b]);
   const big=nu.length||lvlUp||rkUp||/Récord|Primer récord/.test(extraHTML);
   const Q=[];
-  if(rkUp){const rk=rankOf(raceV(st).v,st.profile),lr=(st.logs||[]).filter(l=>l.kind==='race').slice(-1)[0];
-    Q.push({t:'ins',rk,sub:lr?`Tu ${DIST_N[raceBucket(+lr.distKm)]||fmtKm(lr.distKm)+' km'} en ${fmt(lr.timeSec)}${lr.name?' · '+lr.name:''}`:''})}
+  if(rkUp){const rk=bx.rk,lr=lr0;
+    Q.push({t:'ins',rk,d:bx.b,first:bb0[bx.b]==null,sub:lr?`Tu ${DIST_N[raceBucket(+lr.distKm)]||fmtKm(lr.distKm)+' km'} en ${fmt(lr.timeSec)}${lr.name?' · '+lr.name:''}`:''})}
   nu.forEach(id=>Q.push({t:'med',id}));
   const rest=lvlUp||extraHTML?`<div class="modal" role="dialog" aria-modal="true" aria-label="Resultado">${lvlUp&&!Q.length?confettiHTML():''}<div class="sheet" style="text-align:center">${lvlUp?`<h2 class="pop">Nivel ${after.lvl} de experiencia</h2>`:''}${extraHTML}<button class="btn alt wide" data-act="closeModal">¡Vamos!</button></div></div>`:'';
   if(Q.length){ui.celebQ=Q;ui.celebAfter=rest;ui.celebAfterSnd=lvlUp?fanfare:chime;celebShow()}
@@ -3783,12 +4111,12 @@ function afterRender(){
 function ladderHTML(st){const L=ladderState(st),p=st.profile;
   return`<section class="card"><h3>Escalera de distancias</h3><p class="hint">Sube por escalones: cada distancia completada abre la siguiente. Tu salida más larga: ${fmtKm(L.L)} km.</p>
    <ol class="steps2">${LADDER.map(d=>{const ok=L.done.includes(d),cur=p.goal.type==='complete'&&p.goal.dist===d;return`<li class="${ok?'beat':cur?'next':''}"><span class="num">${DIST_N[d]}</span><span class="sp">${ok?'Completado'+(L.dates[d]?' el '+dm(L.dates[d]):''):cur?'Tu meta actual':d===L.next?'Siguiente':''}</span>${ok?'<span class="done-ic">✓</span>':''}</li>`}).join('')}</ol></section>`}
-function racesHTML(st){const R=(st.logs||[]).filter(l=>l.kind==='race').sort((a,b)=>a.date<b.date?1:-1),rec=records(st);
+function racesHTML(st){const R=(st.logs||[]).filter(l=>l.kind==='race').sort((a,b)=>a.date<b.date?1:-1),rec=records(st),trb=trailBests(st);
   const recs=Object.entries(rec).sort((a,b)=>+a[0]-+b[0]);
   return`<section class="card"><h3>Mis carreras</h3>
    ${recs.length?`<div class="grid3" style="margin:10px 0">${recs.map(([b,l])=>`<div class="stat"><span class="num">${fmt(l.timeSec)}</span><small>Récord ${DIST_N[b]||String(b).replace('.',',')+' km'}</small></div>`).join('')}</div>`:''}
-   ${R.length?`<ul class="races">${R.map(l=>{const pr=rec[raceBucket(+l.distKm)]===l;return`<li>${l.photo&&/^data:image\/jpeg;base64,/.test(l.photo)?`<img class="rphoto" src="${l.photo}" alt="Foto de ${esc(l.name||'la carrera')}">`:`<label class="rphoto add" title="Agregar foto">+ Foto<input type="file" accept="image/*" data-act="racePhoto" data-arg="${l.id}" hidden></label>`}
-     <div class="sp"><b>${esc(l.name||'Carrera')}</b>${pr?' <span class="tag z2">Récord</span>':''}<br><small>${dm(l.date)} · ${DIST_N[raceBucket(+l.distKm)]||fmtKm(l.distKm)+' km'} · ${fmt(l.timeSec)} · ${fmt(l.timeSec/(+(l.measKm||l.distKm)))} /km</small><br><button class="lnk sm" data-act="cardOpen" data-arg="${l.id}">Crear mi tarjeta</button></div></li>`}).join('')}</ul>`:'<p class="mut">Aún no registras carreras. Cuando lo hagas, aquí verás tus récords y tus fotos con medalla.</p>'}</section>`}
+   ${trailRecsHTML(trb)}${R.length?`<ul class="races">${R.map(l=>{const pr=rec[raceBucket(+l.distKm)]===l;return`<li>${l.photo&&/^data:image\/jpeg;base64,/.test(l.photo)?`<img class="rphoto" src="${l.photo}" alt="Foto de ${esc(l.name||'la carrera')}">`:`<label class="rphoto add" title="Agregar foto">+ Foto<input type="file" accept="image/*" data-act="racePhoto" data-arg="${l.id}" hidden></label>`}
+     ${l.raceType==='trail'?trailRowHTML(l,trb):`<div class="sp"><b>${esc(l.name||'Carrera')}</b>${pr?' <span class="tag z2">Récord</span>':''}<br><small>${dm(l.date)} · ${DIST_N[raceBucket(+l.distKm)]||fmtKm(l.distKm)+' km'} · ${fmt(l.timeSec)} · ${fmt(l.timeSec/(+(l.measKm||l.distKm)))} /km</small>`}<br><button class="lnk sm" data-act="cardOpen" data-arg="${l.id}">Crear mi tarjeta</button></div></li>`}).join('')}</ul>`:'<p class="mut">Aún no registras carreras. Cuando lo hagas, aquí verás tus récords y tus fotos con medalla.</p>'}</section>`}
 
 function exThumb(ex){if(ex.anim)return animStatic(ex.anim,1);const f=ex.fig&&ex.fig[1];if(!f)return'';return`<svg viewBox="0 0 110 80" class="fg" aria-hidden="true"><line class="fl" x1="0" y1="${FIG.FL+.8}" x2="200" y2="${FIG.FL+.8}"/>${figSVG(f.p,ex.hl,f.props||ex.props||[])}</svg>`}
 
@@ -3797,7 +4125,7 @@ function woAuto(){const w=ui.wo;if(!w||w.final)return;const st=S(),R=routineFor(
 
 function metalBadge(c,sz){return`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><rect x="27" y="1" width="10" height="6" rx="2" fill="${c}"/><rect x="30" y="5" width="4" height="5" fill="${c}"/><circle cx="32" cy="36" r="26" fill="${c}"/><circle cx="32" cy="36" r="19.5" fill="none" stroke="#fff" stroke-width="2.4" opacity=".55"/><g transform="translate(32 37) scale(.32) translate(-55 -50)"><path d="M44 90 C27 88 20 74 26 61 C31 50 42 46 46 35 C51 42 51 49 49 55 C57 48 63 38 63 25 C63 19 61 14 58 9 C76 19 87 37 85 56 C83 75 67 92 44 90 Z" fill="#fff"/><path d="M47 86 C37 85 33 77 36 70 C39 64 45 62 47 56 C50 60 50 64 49 67 C54 63 58 57 59 50 C66 57 68 67 64 75 C61 82 55 86 47 86 Z" fill="${c}"/></g></svg>`}
 const LOCK_SVG='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="margin-right:4px;flex:none"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
-function metalsHTML(st){const p=st.profile,V=RV(st),rk=rankOf(V,p),hasV=!!raceV(st).v;
+function metalsHTMLOld(st){const p=st.profile,V=RV(st),rk=rankOf(V,p),hasV=!!raceV(st).v;
   const DD=[5,10,15,21,42];if(!DD.includes(+ui.insD))ui.insD=DD.includes(estDist(st))?estDist(st):5;const dd=+ui.insD;
   const rec=records(st)[String(dd)],recRk=rec?rankOf(vdot(DIST[dd],rec.timeSec),p):null;
   const next=rk.next?METALS[rk.idx+1]:null,need=next?timeForGrade(p,next[0],DIST[dd]):null,base=rec?rec.timeSec:predict(V,DIST[dd]);

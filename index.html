@@ -2113,14 +2113,14 @@ const CROSS_TIPS={
 };
 function crossInfoHTML(k,o={}){const c=CROSS[k];if(!c)return'';const g=CROSS_GUIDED.includes(k);
  return`<div class="xinfo"><p class="xh">Qué hacer · ${esc(c.dur)}</p><p>${esc(c.d)}</p><ul>${(CROSS_TIPS[k]||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-  ${g||o.reg?`<div class="row" style="margin-top:8px">${g?`<button class="btn alt sm" data-act="mob" data-arg="${k}">Empezar guiado</button>`:''}${o.reg?`<button class="btn ghost sm" data-act="regCross" data-arg="${k}">Ya lo hice: registrar</button>`:''}</div>`:''}
+  ${g||o.reg?`<div class="row" style="margin-top:8px">${g?`<button class="btn alt sm" data-act="mob" data-arg="${k}"${o.inReg?' data-v="reg"':''}>Empezar guiado</button>`:''}${o.reg?`<button class="btn ghost sm" data-act="regCross" data-arg="${k}">Ya lo hice: registrar</button>`:''}</div>`:''}
   ${o.inReg&&g?'<p class="hint" style="margin:6px 0 0">Si ya lo hiciste, pon la duración abajo y guarda.</p>':''}</div>`}
 function crossSectionHTML(){
  return`<section style="margin-top:20px"><h2 style="margin:0 0 4px">Sin impacto</h2><p class="hint">Para días de descanso activo, molestias o cuando no puedes correr. Mantienen tu resistencia, suman XP y no cuentan en tus km de carrera.</p>
   <div class="exlist">${CROSS_ORDER.map(k=>`<details class="exrow card"><summary><span class="sp"><b>${esc(CROSS[k].n)}</b><span class="mut">${esc(CROSS[k].dur)}${CROSS_GUIDED.includes(k)?' · guiado con temporizador':''}</span></span><span class="chev" aria-hidden="true">›</span></summary><div class="exbody">${crossInfoHTML(k,{reg:true})}</div></details>`).join('')}</div></section>`}
 function regStrengthHTML(st,key){const R=routineFor(st,key);
  return`<div class="xinfo"><p class="xh">La rutina ${key} incluye</p><ol class="steps">${R.items.map(x=>`<li>${esc(x.ex.name)}</li>`).join('')}</ol>
-  <div class="row" style="margin-top:8px"><button class="btn alt sm" data-act="workout" data-arg="${key}">Hacerla guiada</button></div><p class="hint" style="margin:6px 0 0">Te guiamos ejercicio por ejercicio, con series y descansos, y al terminar se registra sola. Si ya la hiciste, solo guarda abajo.</p></div>`}
+  <div class="row" style="margin-top:8px"><button class="btn alt sm" data-act="workout" data-arg="${key}" data-v="reg">Hacerla guiada</button></div><p class="hint" style="margin:6px 0 0">Te guiamos ejercicio por ejercicio, con series y descansos, y al terminar se registra sola con la fecha de arriba. Si ya la hiciste, solo guarda abajo.</p></div>`}
 
 /* ===== salir de pantallas de ejercicio: confirmar y botón Atrás ===== */
 function ovStarted(){const w=ui.wo,m=ui.mob;
@@ -3502,7 +3502,7 @@ function vReg(){
    <p id="rerr" class="hint" style="color:var(--r)"></p>
    ${r.kind==='race'&&r.raceType==='trail'?`<div class="trbox trres"><h3>Tu esfuerzo real (trail)</h3><div id="trres">${trResHTML(st,r)}</div></div>`:''}
    <button class="btn alt wide" data-act="saveLog">Guardar</button></section>
-   <section class="card"><h3>Últimos registros</h3><ul class="loglist">${recent.length?recent.map(l=>`<li><span class="dot ${l.kind==='strength'?'n':'z'+(TYPEZ[l.type]||5)}"></span><div class="sp"><b>${l.kind==='strength'?'Ejercicios '+esc(l.routine):l.kind==='race'?'Carrera '+fmtKm(l.distKm)+' km':l.kind==='test'?'Prueba 12 min':esc(intLabel[l.type]||'Carrera')}</b>${l.distKm&&l.kind!=='strength'?` · ${fmtKm(l.distKm)} km`:''}${l.timeSec&&l.kind!=='test'?` · ${fmt(l.timeSec)}`:''}<br><small>${dm(l.date)}${l.timeSec&&l.distKm&&l.kind!=='test'?' · '+fmt(l.timeSec/l.distKm)+' /km':''}${l.hrAvg?' · ♥ '+l.hrAvg+' (Z'+zoneOfHR(effP(st),l.hrAvg)+')':''}${l.painScore?' · dolor '+l.painScore+'/10'+(l.zone?' en '+esc(l.zone.toLowerCase()):''):l.pain?' · molestia '+(l.pain>1?'fuerte':'leve')+(l.zone?' en '+esc(l.zone.toLowerCase()):''):''}</small></div>${starsHTML(starsFor(st,l))}<button class="lnk" data-act="delLog" data-arg="${l.id}">${ui.confirm===l.id?'¿Seguro?':'Borrar'}</button></li>`).join(''):'<li class="mut">Aún no hay registros.</li>'}</ul></section>`;
+   <section class="card"><h3>Últimos registros</h3><ul class="loglist">${recent.length?recent.map(l=>`<li><span class="dot ${l.kind==='strength'?'n':'z'+(TYPEZ[l.type]||5)}"></span><div class="sp"><b>${l.kind==='strength'?'Ejercicios '+esc(l.routine):l.kind==='race'?'Carrera '+fmtKm(l.distKm)+' km':l.kind==='test'?'Prueba 12 min':esc(intLabel[l.type]||'Carrera')}</b>${l.distKm&&l.kind!=='strength'?` · ${fmtKm(l.distKm)} km`:''}${l.timeSec&&l.kind!=='test'?` · ${fmt(l.timeSec)}`:''}<br><small>${dm(l.date)}${l.timeSec&&l.distKm&&l.kind!=='test'?' · '+fmt(l.timeSec/l.distKm)+' /km':''}${l.hrAvg?' · ♥ '+l.hrAvg+' (Z'+zoneOfHR(effP(st),l.hrAvg)+')':''}${l.painScore?' · dolor '+l.painScore+'/10'+(l.zone?' en '+esc(l.zone.toLowerCase()):''):l.pain?' · molestia '+(l.pain>1?'fuerte':'leve')+(l.zone?' en '+esc(l.zone.toLowerCase()):''):''}</small><br><button class="lnk sm" style="padding-left:0" data-act="logDate" data-arg="${l.id}">Cambiar fecha</button></div>${starsHTML(starsFor(st,l))}<button class="lnk" data-act="delLog" data-arg="${l.id}">${ui.confirm===l.id?'¿Seguro?':'Borrar'}</button></li>`).join(''):'<li class="mut">Aún no hay registros.</li>'}</ul></section>`;
 }
 
 const starsHTML=n=>n?`<span class="stars" aria-label="${n} de 3 estrellas">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`:'';
@@ -3632,6 +3632,7 @@ function renderWorkout(){
   if(w.final){const anyPain=Object.values(w.cur).some(c=>c.pain);if(w.pain==null&&anyPain)w.pain=3;
     return`<div class="modal" role="dialog" aria-modal="true" aria-label="Terminar rutina"><div class="sheet full"><div class="wrap" style="padding:0">
      <h2>Rutina ${w.key} terminada</h2><p class="mut">${Object.values(w.sets).filter(n=>n>0).length} ejercicios con series marcadas.</p>
+     <label class="f" for="wodate">Fecha</label><input id="wodate" class="in" type="date" max="${today()}" value="${esc(w.date||today())}">
      <label class="f">¿Sentiste alguna molestia o tirón? (0 a 10)</label>${painChips('woPainLvl',w.pain??0)}
      ${w.pain>0?`<div class="chips" style="margin-top:8px">${PZONES.map(z=>`<button class="chip" data-act="woZone" data-v="${z}" aria-pressed="${w.zone===z}">${z}</button>`).join('')}</div><p class="hint">Los próximos días cambian los ejercicios que cargan esa zona${w.pain>1?' y se evita el impacto':''}. Ante dolor punzante, hinchazón o un moretón, consulta a un profesional.</p>`:''}
      <button class="btn alt wide" style="margin-top:16px" data-act="woSave">Guardar rutina</button><button class="btn ghost wide" style="margin-top:8px" data-act="woBack">Volver</button></div></div></div>`}
@@ -3670,8 +3671,11 @@ function renderWorkout(){
    ${w.i<list.length-1?`<button class="btn alt" data-act="woNav" data-arg="1">Siguiente</button>`:`<button class="btn alt" data-act="woFinal">Terminar rutina</button>`}</div>
   </div></div></div>`;
 }
+/* fecha elegida por el usuario: nunca vacía ni futura */
+const pastDate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&d<=today()?d:today();
+const sortHist=e=>e.hist.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 function saveWorkout(){
-  const st=S(),w=ui.wo,before=game(st),t=today(),prs=[],lvls=[];
+  const st=S(),w=ui.wo,before=game(st),t=pastDate(w.date),prs=[],lvls=[];
   for(const[id,c] of Object.entries(w.cur)){
     const idx=routineFor(st,w.key).items.findIndex(x=>x.id===id),sets=idx>=0?(w.sets[idx]||0):0;
     if(!sets&&!c.fb)continue;
@@ -3679,7 +3683,7 @@ function saveWorkout(){
     e.mode=c.mode;if(isFinite(kg))e.kg=kg;if(isFinite(vkg))e.vkg=vkg;
     const it=idx>=0?routineFor(st,w.key).items[idx]:null,rr=it?repRange(setsFor(st,it.ex,routineFor(st,w.key).light)):null,reps=rr&&w.reps&&w.reps[idx]?w.reps[idx].slice(0,sets).map(n=>+n||0):null;
     const hadReps=(e.hist||[]).some(x=>Array.isArray(x.reps)),pb=bestScore(e.hist||[],c.mode);
-    (e.hist=e.hist||[]).push({date:t,mode:c.mode,kg:isFinite(kg)?kg:null,vkg:isFinite(vkg)?vkg:null,fb:c.fb,sets,pain:!!c.pain,ext:c.ext||0,...(reps&&reps.length?{reps}:{})});
+    (e.hist=e.hist||[]).push({date:t,mode:c.mode,kg:isFinite(kg)?kg:null,vkg:isFinite(vkg)?vkg:null,fb:c.fb,sets,pain:!!c.pain,ext:c.ext||0,...(reps&&reps.length?{reps}:{})});sortHist(e);
     if(reps&&reps.length){const wt=isWeighted(mainMode(c.mode)),sc=Math.max(...reps.map(r=>wt?e1(isFinite(kg)?kg:0,r):r));if(hadReps&&sc>pb+1e-9)prs.push(EX[id].name);
       if(reps.length>=setsFor(st,EX[id],routineFor(st,w.key).light).sets&&reps.every(r=>r>=rr.hi))lvls.push(EX[id].name)}
   }
@@ -3688,8 +3692,23 @@ function saveWorkout(){
   const slog={id:uid(),date:t,kind:'strength',routine:w.key,pain,painScore:pscore,zone,complete};(st.logs=st.logs||[]).push(slog);
   if(rehabOn(st))rehabOnLog(st,slog);else if(pain){addInj(st,zone,pain,t,'strength');maybeAskRehab(st,slog)}
   const xh=(lvls.length||prs.length)?`<div class="lvlbox">${lvls.map(n=>`<p><b class="lvlt">¡Nivel superado!</b> ${esc(n)}: la próxima vez sube el peso.</p>`).join('')}${prs.map(n=>`<p><b class="prt">★ Récord</b> ${esc(n)}</p>`).join('')}</div>`:'';
-  ui.wo=null;save();celebrate(before,'+20 XP · ¡Rutina completada!'+(pain?' Los próximos días se adaptan.':''),xh);
+  if(w.fromReg)ui.reg=null;ui.wo=null;save();celebrate(before,'+20 XP · ¡Rutina completada!'+(pain?' Los próximos días se adaptan.':''),xh);
 }
+
+/* ---- cambiar la fecha de un registro guardado ---- */
+function logDateHTML(){const l=(S().logs||[]).find(x=>x.id===ui.ld.id);if(!l)return'';
+  return`<div class="modal" role="dialog" aria-modal="true" aria-label="Cambiar fecha" data-act="bgClose"><div class="sheet"><h2>Cambiar fecha</h2><p class="hint">La llama pasa al día que elijas. Lo demás del registro queda igual.</p>
+  <label class="f" for="ldate">Fecha</label><input id="ldate" class="in" type="date" max="${today()}" value="${esc(ui.ld.date)}">
+  <div class="row" style="margin-top:12px;flex-wrap:nowrap"><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn alt" style="flex:1" data-act="logDateSave">Guardar</button></div></div></div>`}
+function moveLog(st,l,d){const old=l.date;if(d===old)return;
+  // los pesos no guardan a qué sesión pertenecen: solo se mueven si ese día hubo una única sesión de ejercicios
+  if(l.kind==='strength'&&st.logs.filter(x=>x.kind==='strength'&&x.date===old).length===1)
+    for(const e of Object.values(st.ex||{})){if(!e||!Array.isArray(e.hist))continue;for(const h of e.hist)if(h.date===old)h.date=d;sortHist(e)}
+  l.date=d;
+  if(l.kind==='run'){const ps=weekPlan(st,mondayOf(d)).sessions[dayIdx(d)];l.planned=!!(ps&&ps.type===l.type)}
+  for(const h of st.vhist||[])if(h.id===l.id)h.date=d;
+  if(st.vadj&&st.vadj.id===l.id)st.vadj.date=d;
+  recomputeV(st)}
 
 /* ---------- MOVILIDAD ---------- */
 function mobSteps(R){const out=[];R.moves.forEach((mv,mi)=>{const sec=mv.sec||R.sec;if(mv.sides){out.push({mv,mi,side:'der',sec});out.push({mv,mi,side:'izq',sec})}else out.push({mv,mi,sec})});return out}
@@ -4057,7 +4076,7 @@ document.addEventListener('click',e=>{
       save();render();return}
     case 'injOff':{const t=today();for(const i of st.inj||[])if(!i.resolved&&i.until>=addDays(t,-2))i.resolved=true;save();render();toast('Volviste a tu plan original');return}
     case 'saveRhr':{const x=+document.getElementById('rhr').value;if(!(x>=30&&x<=120)){toast('Escribe tu pulso entre 30 y 120');return}st.rhr=(st.rhr||[]).filter(r=>r.date!==today());st.rhr.push({date:today(),bpm:x});st.rhr=st.rhr.slice(-60);save();render();toast('Pulso al despertar guardado');return}
-    case 'mob':{if(arg==='cardio')buildCardio(st);const steps=mobSteps(MOB[arg]);ui.mob={k:arg,i:0,run:false,left:steps[0].sec,steps,t0:Date.now()};ui.modal='';render();return}
+    case 'mob':{if(arg==='cardio')buildCardio(st);const steps=mobSteps(MOB[arg]);ui.mob={date:v==='reg'&&ui.reg?ui.reg.date:'',fromReg:v==='reg',k:arg,i:0,run:false,left:steps[0].sec,steps,t0:Date.now()};ui.modal='';render();return}
     case 'mobStart':{const m=ui.mob;try{speechSynthesis.cancel()}catch(e){}actx();m.run=true;m._sp=m.i;m.end=Date.now()+(m.left??m.steps[m.i].sec)*1000;speak('Empieza.');render();return}
     case 'rdist':ui.rdist=arg;render();return;
     case 'insD':ui.insD=String(ui.insD)===String(arg)?null:String(arg);render();return;
@@ -4068,8 +4087,8 @@ document.addEventListener('click',e=>{
     case 'mobNav':{const m=ui.mob,n=m.steps.length,ni=m.i+ +arg;if(ni>=n){m.fin=true;m.run=false}else{m.i=Math.max(0,ni);m.left=m.steps[m.i].sec;m.run=false;m._sp=-1}render();return}
     case 'exitNo':ui.exitAsk=null;render();return;
     case 'mobClose':if(arg!=='y'&&ovStarted()){ui.exitAsk='mobClose';render();return}ui.exitAsk=null;if(REPT){clearInterval(REPT);REPT=null}try{speechSynthesis.cancel()}catch(e){}ui.mob=null;render();return;
-    case 'mobDone':{const before=game(st);if(MOB[ui.mob.k].cross){const k=ui.mob.k,R=MOB[k],secs=ui.mob.steps.reduce((s,x)=>s+x.sec,0);const lg={id:uid(),date:today(),kind:'cross',type:'cross',act:k,timeSec:secs,rpe:5,pain:0,painScore:0};(st.logs=st.logs||[]).push(lg);ui.mob=null;save();celebrate(before,R.name+' registrado · '+Math.round(secs/60)+' min');return}(st.logs=st.logs||[]).push({id:uid(),date:today(),kind:'mobility',sub:ui.mob.k});ui.mob=null;save();celebrate(before,'+10 XP · '+(MOB[st.logs[st.logs.length-1].sub].name));return}
-    case 'workout':ui.wo={key:arg,i:0,sets:{},cur:{},restEnd:0,final:false};render();return;
+    case 'mobDone':{const before=game(st);if(MOB[ui.mob.k].cross){const k=ui.mob.k,R=MOB[k],secs=ui.mob.steps.reduce((s,x)=>s+x.sec,0);const lg={id:uid(),date:pastDate(ui.mob.date),kind:'cross',type:'cross',act:k,timeSec:secs,rpe:5,pain:0,painScore:0};(st.logs=st.logs||[]).push(lg);if(ui.mob.fromReg)ui.reg=null;ui.mob=null;save();celebrate(before,R.name+' registrado · '+Math.round(secs/60)+' min');return}(st.logs=st.logs||[]).push({id:uid(),date:today(),kind:'mobility',sub:ui.mob.k});ui.mob=null;save();celebrate(before,'+10 XP · '+(MOB[st.logs[st.logs.length-1].sub].name));return}
+    case 'workout':ui.wo={date:v==='reg'&&ui.reg?ui.reg.date:'',fromReg:v==='reg',key:arg,i:0,sets:{},cur:{},restEnd:0,final:false};render();return;
     case 'woClose':if(arg!=='y'&&ovStarted()){ui.exitAsk='woClose';render();return}ui.exitAsk=null;if(REPT){clearInterval(REPT);REPT=null}try{speechSynthesis.cancel()}catch(e){}ui.wo=null;render();return;
     case 'woNav':ui.wo.i=Math.max(0,ui.wo.i+ +arg);ui.wo.restEnd=0;if(REPT){clearInterval(REPT);REPT=null}render();document.querySelector('.sheet')&&(document.querySelector('.sheet').scrollTop=0);return;
     case 'woRep':{const w=ui.wo,it=routineFor(st,w.key).items[w.i],c=w.cur[it.id];c.next=Math.max(0,Math.min(99,(+c.next||0)+(+v)));render();return}
@@ -4107,6 +4126,8 @@ document.addEventListener('click',e=>{
     case 'trTer':{const t=trTer(ui.reg);t[k]=Math.max(0,Math.min(100,t[k]+ +v));render();return}
     case 'rset':{const r=ui.reg;r[k]=['pain','raceDist'].includes(k)&&v!=='o'?+v:v;render();return}
     case 'saveLog':return saveLog();
+    case 'logDate':{const l=(st.logs||[]).find(x=>x.id===arg);if(!l)return;ui.ld={id:l.id,date:l.date};ui.sheetFn=logDateHTML;render();return}
+    case 'logDateSave':{const l=(st.logs||[]).find(x=>x.id===ui.ld.id),d=ui.ld.date;if(!d||d>today()){toast('Elige hoy o un día anterior');return}if(l)moveLog(st,l,d);ui.sheetFn=null;save();render();toast('Fecha cambiada al '+dm(d));return}
     case 'delLog':if(ui.confirm!==arg){ui.confirm=arg;render();return}st.logs=st.logs.filter(l=>l.id!==arg);st.vhist=(st.vhist||[]).filter(h=>h.id!==arg);recomputeV(st);ui.confirm=null;save();render();return;
     case 'editProfile':wz=newWizard(true);render();window.scrollTo(0,0);return;
     case 'newProfile':DB.active=null;wz=newWizard(false);render();return;
@@ -4120,6 +4141,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t.id==='wodate'&&ui.wo){ui.wo.date=t.value;return}
+  if(t.id==='ldate'&&ui.ld){ui.ld.date=t.value;return}
   if(t.dataset.time!=null){const f=fixTime(t.value);if(f!==t.value)t.value=f}
   if(t.dataset.w!=null&&wz){wz.d[t.dataset.w]=t.value;
     if(t.dataset.w==='goalTime'){const g=document.getElementById('wgv');if(g)g.innerHTML=wzGoal()}

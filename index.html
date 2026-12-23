@@ -2564,12 +2564,17 @@ function speak(text,cancel=true){
 }
 function voiceBtn(){return window.speechSynthesis?`<button class="lnk sndbtn" data-act="voiceToggle" aria-pressed="${voiceOn()}" aria-label="${voiceOn()?'Desactivar la voz':'Activar la voz'}">${voiceOn()?'🗣':'🤐'}</button>`:''}
 function firstSentence(s){s=String(s||'');const i=s.search(/[.;]/);return i>0?s.slice(0,i):s}
+/* meta del día y descanso: la pantalla y la voz usan siempre estas mismas funciones */
+function goalFor(sr,rc){const q=repRange(sr);if(!q)return{n:null,txt:`${sr.sets} × ${sr.reps}`,say:`${sr.sets} series de ${String(sr.reps).replace('–',' a ').replace(/\bs\b/,'segundos')}`};
+  const n=rc.target||q.lo,ps=q.side?' por lado':'';return{n,txt:`Hoy: ${sr.sets} series × ${n} repeticiones${ps}`,short:`${sr.sets} × ${n}${ps}`,say:`${sr.sets} series de ${n} repeticiones${ps}`}}
+function restTxt(sec){return sec<60?sec+' s':fmt(sec)+' min'}
+function restSay(sec){const m=Math.floor(sec/60),s=sec%60,a=m?(m===1?'1 minuto':m+' minutos'):'',b=s?s+' segundos':'';return a&&b?a+' y '+b:a||b}
 function woIntro(st,w){
   const R=routineFor(st,w.key),x=R.items[w.i];if(!x)return'';const ex=x.ex,sr=setsFor(st,ex,R.light),rc=recFor(st,x.id,ex,R.light);
-  const reps=String(sr.reps).replace('–',' a ').replace(/\bs\b/,'segundos');
-  const kg=rc.kg?`, con ${String(rc.kg).replace('.',' coma ')} kilos`:'';
+  const c=w.cur[x.id],k=c&&isWeighted(mainMode(c.mode))?numDist(c.kg):0;
+  const kg=k?`, con ${fmtKg(k).replace(',',' coma ')} kilos`:'';
   const cue=ex.cue||firstSentence((ex.steps||[])[1]||(ex.steps||[])[0]);
-  return`${ex.name}. ${sr.sets} series de ${reps}${kg}. ${cue}.`;
+  return`${ex.name}. ${goalFor(sr,rc).say}${kg}. Descanso de ${restSay(ex.rest)}. ${cue}.`;
 }
 function voiceTick(){
   const st=S();
@@ -2584,13 +2589,13 @@ function mobIntro(st,m){const R=MOB[m.k],sp=(m.steps||[])[m.i];if(!sp)return'';c
   if(!mv.how)return name+'.';const side=sp.side==='der'?' Empieza con la pierna derecha.':sp.side==='izq'?' Pierna izquierda.':'';
   if(mobShort(st,mv))return`${name}.${mv.tag?' '+mv.tag+'.':''}${side} Toca Empezar.`;
   return`${name}.${mv.tag?' '+mv.tag+'.':''} ${mv.how.join(' ')}${side} Toca Empezar cuando estés listo.`}
-function voiceRestStart(sec){speak(`Descansa ${sec} segundos.`)}
+function voiceRestStart(sec){speak(`Descansa ${restSay(sec)}.`)}
 function voiceRestEnd(){const st=S(),w=ui.wo;if(!w||w.final)return;const R=routineFor(st,w.key),x=R.items[w.i];if(!x)return;const sr=setsFor(st,x.ex,R.light),done=w.sets[w.i]||0;
   if(done<sr.sets)speak(`Serie ${done+1}. ¡Vamos!`);else speak('Pasa al siguiente ejercicio.')}
 let REPT=null;
 function repCount(){
   const st=S(),w=ui.wo;if(!w)return;if(REPT){clearInterval(REPT);REPT=null;render();return}
-  const R=routineFor(st,w.key),x=R.items[w.i];if(!x)return;const n=parseInt(String(setsFor(st,x.ex,R.light).reps),10)||10;
+  const R=routineFor(st,w.key),x=R.items[w.i];if(!x)return;const n=goalFor(setsFor(st,x.ex,R.light),recFor(st,x.id,x.ex,R.light)).n||10;
   let i=0;speak('Empieza.');REPT=setInterval(()=>{i++;speak(String(i),false);if(i>=n){clearInterval(REPT);REPT=null;setTimeout(()=>speak('Serie terminada.',false),900);render()}},3000);render();
 }
 function voiceClick(act){
@@ -3602,9 +3607,9 @@ function vFuerza(){
    <p class="hint">Elige un peso con el que termines cada serie sintiendo que podrías hacer 2–3 repeticiones más con buena técnica. No llegues al fallo.${(st.logs||[]).filter(l=>l.kind==='strength').length<4?' Tus primeras 4 sesiones van con 2 series por ejercicio.':''}</p>
    <button class="btn alt wide" data-act="workout" data-arg="${key}">Entrenar ahora</button></div>
    <div class="exlist">${R.items.map((x,i)=>{const ex=x.ex,sr=setsFor(st,ex,R.light),rc=recFor(st,x.id,ex,R.light),e=st.ex&&st.ex[x.id],last=e&&e.hist&&e.hist[e.hist.length-1];return`<details class="exrow card">
-     <summary><span class="exthumb">${exThumb(ex)}</span><span class="sp"><small class="slotl">${i+1}. ${esc(x.label)}${x.kind==='extra'?' · opcional':''}${x.adapted?' · adaptado':''}</small><b>${esc(ex.name)}</b><span class="mut">${sr.sets} × ${esc(sr.reps)}${last?' · '+esc(loadTxt(last)):''}</span></span><span class="chev" aria-hidden="true">›</span></summary>
+     <summary><span class="exthumb">${exThumb(ex)}</span><span class="sp"><small class="slotl">${i+1}. ${esc(x.label)}${x.kind==='extra'?' · opcional':''}${x.adapted?' · adaptado':''}</small><b>${esc(ex.name)}</b><span class="mut">${esc(goalFor(sr,rc).short||goalFor(sr,rc).txt)}${last?' · '+esc(loadTxt(last)):''}</span></span><span class="chev" aria-hidden="true">›</span></summary>
      <div class="exbody">${exFigure(ex)}
-     <div class="row" style="margin-top:10px"><span class="tag r">${(()=>{const q=repRange(sr);return q?`Hoy: ${sr.sets} series × ${rc.target||q.lo} repeticiones${q.side?' por lado':''}`:`${sr.sets} × ${esc(sr.reps)}`})()}</span><span class="tag">descanso ${ex.rest>=60?Math.round(ex.rest/60*10)/10+' min':ex.rest+' s'}</span>${ex.leg&&R.light?'<span class="tag y">piernas suaves</span>':''}</div>
+     <div class="row" style="margin-top:10px"><span class="tag r">${esc(goalFor(sr,rc).txt)}</span><span class="tag">descanso ${restTxt(ex.rest)}</span>${ex.leg&&R.light?'<span class="tag y">piernas suaves</span>':''}</div>
      <p><b>Trabaja:</b> ${esc(ex.muscles)}</p>
      <p class="hint"><b>Con qué:</b> ${modesFor(p,x.id).map(m=>MODES[m]).join(' · ')}<br>${esc(rc.text)}</p>
      ${ex.note?`<div class="notice">${esc(ex.note)}</div>`:''}
@@ -3635,7 +3640,7 @@ function renderWorkout(){
    <div class="woprog"><i style="width:${(w.i+(done>=sr.sets?1:0))/list.length*100}%"></i></div>
    <div class="slotl">${esc(x.label)}${x.kind==='extra'?' · opcional':''}</div><h2>${esc(ex.name)}</h2>
    ${exFigure(ex)}
-   <div class="row" style="margin-top:10px"><span class="tag r">${rr?`Hoy: ${sr.sets} series × ${rc.target||rr.lo} repeticiones${rr.side?' por lado':''}`:`${sr.sets} × ${esc(sr.reps)}`}</span><span class="tag">descanso ${ex.rest} s</span></div>
+   <div class="row" style="margin-top:10px"><span class="tag r">${esc(goalFor(sr,rc).txt)}</span><span class="tag">descanso ${restTxt(ex.rest)}</span></div>
    ${voiceOn()&&window.speechSynthesis&&/^\d/.test(String(sr.reps))&&!/s\b|seg|min/.test(String(sr.reps))?`<button class="btn ghost sm" style="margin-top:8px" data-act="repCount">${REPT?'Detener conteo':'🔢 Contar repeticiones en voz alta'}</button>`:''}
    <details class="more"><summary>Cómo hacerlo</summary><ol class="steps">${ex.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>
    <div class="card" style="margin:10px 0"><b>¿Con qué lo haces?</b>
@@ -3653,7 +3658,7 @@ function renderWorkout(){
      ${rr?`<p class="sfq">Haz la serie. ¿Cuántas lograste?</p><div class="sfstp"><button class="btn ghost" data-act="woRep" data-v="-1" aria-label="Una repetición menos">−</button><b class="num">${c.next}</b><button class="btn ghost" data-act="woRep" data-v="1" aria-label="Una repetición más">+</button></div>`:''}
      <button class="btn alt wide" data-act="woSet" data-arg="${done}">Terminé la serie ${cur}</button>`
     :`<p class="sfh ok">¡Ejercicio listo!</p>${rr?`<p class="sfm">${R.map((r,k)=>`Serie ${k+1}: <b>${r}</b>`).join(' · ')}</p>`:''}<p class="sfq">Toca <b>${w.i<list.length-1?'Siguiente':'Terminar rutina'}</b> para continuar.</p>`}
-    ${dots}${done<N?`<p style="text-align:center;margin:4px 0 0"><button class="lnk sm" data-act="woRest" data-arg="${ex.rest}">Iniciar descanso (${ex.rest} s)</button></p>`:''}${rr?`<p class="sflvl">Para subir de nivel: ${rr.hi} repeticiones${rr.side?' por lado':''} en las ${N} series.</p>`:''}</div>`})()}
+    ${dots}${done<N?`<p style="text-align:center;margin:4px 0 0"><button class="lnk sm" data-act="woRest" data-arg="${ex.rest}">Iniciar descanso (${restTxt(ex.rest)})</button></p>`:''}${rr?`<p class="sflvl">Para subir de nivel: ${rr.hi} repeticiones${rr.side?' por lado':''} en las ${N} series.</p>`:''}</div>`})()}
    ${rr?`<div class="chips" style="margin-top:4px"><button class="chip" data-act="woPain" aria-pressed="${!!c.pain}">Me dolió / tirón</button></div>`:`<label class="f">¿Cómo te fue con este ejercicio?</label>
    <div class="chips">${Object.entries(FB).map(([k,l])=>`<button class="chip" data-act="woFb" data-v="${k}" aria-pressed="${c.fb===k}">${l}</button>`).join('')}<button class="chip" data-act="woPain" aria-pressed="${!!c.pain}">Me dolió / tirón</button></div>
    <p class="hint">Fácil: me sobraban 4 o más repeticiones · Justo: sobraban 2–3 con buena técnica · Muy duro: sobraban 0–1 o perdí técnica.</p>`}
@@ -4062,12 +4067,12 @@ document.addEventListener('click',e=>{
     case 'mobDone':{const before=game(st);if(MOB[ui.mob.k].cross){const k=ui.mob.k,R=MOB[k],secs=ui.mob.steps.reduce((s,x)=>s+x.sec,0);const lg={id:uid(),date:today(),kind:'cross',type:'cross',act:k,timeSec:secs,rpe:5,pain:0,painScore:0};(st.logs=st.logs||[]).push(lg);ui.mob=null;save();celebrate(before,R.name+' registrado · '+Math.round(secs/60)+' min');return}(st.logs=st.logs||[]).push({id:uid(),date:today(),kind:'mobility',sub:ui.mob.k});ui.mob=null;save();celebrate(before,'+10 XP · '+(MOB[st.logs[st.logs.length-1].sub].name));return}
     case 'workout':ui.wo={key:arg,i:0,sets:{},cur:{},restEnd:0,final:false};render();return;
     case 'woClose':if(arg!=='y'&&ovStarted()){ui.exitAsk='woClose';render();return}ui.exitAsk=null;if(REPT){clearInterval(REPT);REPT=null}try{speechSynthesis.cancel()}catch(e){}ui.wo=null;render();return;
-    case 'woNav':ui.wo.i=Math.max(0,ui.wo.i+ +arg);render();document.querySelector('.sheet')&&(document.querySelector('.sheet').scrollTop=0);return;
+    case 'woNav':ui.wo.i=Math.max(0,ui.wo.i+ +arg);ui.wo.restEnd=0;if(REPT){clearInterval(REPT);REPT=null}render();document.querySelector('.sheet')&&(document.querySelector('.sheet').scrollTop=0);return;
     case 'woRep':{const w=ui.wo,it=routineFor(st,w.key).items[w.i],c=w.cur[it.id];c.next=Math.max(0,Math.min(99,(+c.next||0)+(+v)));render();return}
-    case 'woSet':{const w=ui.wo,n=+arg+1,prevN=w.sets[w.i]||0;w.sets[w.i]=prevN>=n?n-1:n;const it=routineFor(st,w.key).items[w.i];
+    case 'woSet':{const w=ui.wo,n=+arg+1,prevN=w.sets[w.i]||0;w.sets[w.i]=prevN>=n?n-1:n;if(w.sets[w.i]<prevN)w.restEnd=0;const it=routineFor(st,w.key).items[w.i];
       if(it&&repRange(setsFor(st,it.ex,routineFor(st,w.key).light))){const c=w.cur[it.id],R=(w.reps=w.reps||{})[w.i]=(w.reps[w.i]||[]);if(w.sets[w.i]>prevN){for(let k=prevN;k<w.sets[w.i];k++)R[k]=+c.next||0}else R.length=w.sets[w.i]}if(w.sets[w.i]===n&&it&&n<setsFor(st,it.ex,routineFor(st,w.key).light).sets){w.restEnd=Date.now()+it.ex.rest*1000;voiceRestStart(it.ex.rest)}else if(it&&w.sets[w.i]>=setsFor(st,it.ex,routineFor(st,w.key).light).sets)w.restEnd=0;render();woAuto();return}
     case 'woRest':ui.wo.restEnd=Date.now()+(+arg)*1000;voiceRestStart(+arg);render();return;
-    case 'woRestAdd':{const w=ui.wo,it=routineFor(st,w.key).items[w.i];w.restEnd=Math.max(Date.now(),w.restEnd)+30000;if(it){const c=w.cur[it.id]=w.cur[it.id]||{};c.ext=(c.ext||0)+1}render();return}
+    case 'woRestAdd':{const w=ui.wo,it=routineFor(st,w.key).items[w.i];w.restEnd=Math.max(Date.now(),w.restEnd)+30000;if(it){const c=w.cur[it.id]=w.cur[it.id]||{};c.ext=(c.ext||0)+1}speak(`Descanso: ${restSay(Math.round((w.restEnd-Date.now())/1000))}.`);render();return}
     case 'woRestSkip':ui.wo.restEnd=0;render();return;
     case 'sndToggle':DB.sound=!soundOn();save();if(soundOn())chime();render();return;
     case 'woMode':{const it=routineFor(st,ui.wo.key).items[ui.wo.i];const c=ui.wo.cur[it.id];c.mode=v;render();return}

@@ -3094,15 +3094,15 @@ function raceListHTML(R,rec,trb){const f=ui.raceF||'all',isRec=l=>l.raceType==='
  ${F.length>N?`<button class="btn ghost wide rrmore" data-act="raceAll">${ui.raceAll?'Mostrar menos':'Ver todas mis carreras ('+F.length+')'}</button>`:''}`}
 
 /* peso sugerido según ejercicio, nivel, pausas, lesión y carreras */
-/* fracción del peso corporal para un hombre principiante (db = por mancuerna; bar = total; machine = placa) */
+/* fracción del peso corporal para un hombre que empieza con pesas; correr mucho no la sube (db = por mancuerna; bar = total; machine = placa) */
 const START={squat_bar:{bar:.27},goblet:{db:.13},rdl_db:{db:.11},rdl_bar:{bar:.4},bridge1:{db:.07},dbpress:{db:.09},benchpress:{bar:.4},row_db:{db:.11},row_bar:{bar:.33},
- row_cable:{machine:.35},calf_step:{db:.08},calf_floor:{db:.08},hipthrust:{bar:.55},hipthrust_db:{db:.2},bridge:{db:.15},bulgarian_db:{db:.06},lunge_db:{db:.08},ohp_db:{db:.06},
+ row_cable:{machine:.35},calf_step:{db:.08},calf_floor:{db:.08},hipthrust:{bar:.3},hipthrust_db:{db:.2},bridge:{db:.15},bulgarian_db:{db:.06},lunge_db:{db:.08},ohp_db:{db:.06},
  latpull:{machine:.45},row_chest:{db:.09},curl_db:{db:.05},curl_w:{bar:.15},hammer:{db:.06},tri_ext:{db:.07,bar:.13},lateral:{db:.03},reardelt:{db:.03},incline_db:{db:.08},
  farmer:{db:.2},wrist_curl:{bar:.13,db:.05},soleus:{db:.15}};
 const BAR_MIN={squat_bar:20,rdl_bar:20,benchpress:20,row_bar:20,hipthrust:20};
 function roundLoad(kg,m,leg,id){const st=m==='db'?(kg<10?1:2):m==='bar'?2.5:5;let r=Math.floor(kg/st)*st;const mn=m==='db'?1:m==='bar'?(BAR_MIN[id]||5):5;return Math.max(mn,+r.toFixed(1))}
 function startLoad(p,id,ex,m){const f=(START[id]||{})[m];if(!f)return null;const bw=+p.weight>30?+p.weight:(p.sex==='f'?60:70);
- let k=bw*f*({never:1,some:1.3,often:1.6}[p.exp]||1);if(p.sex==='f')k*=ex.leg?.75:.6;if(+p.age>=50)k*=.85;if(!(+p.weight>30))k*=.9;return roundLoad(k,m,!!ex.leg,id)}
+ let k=bw*f;if(p.sex==='f')k*=ex.leg?.75:.6;if(+p.age>=50)k*=.85;if(!(+p.weight>30))k*=.9;return roundLoad(k,m,!!ex.leg,id)}
 /* ejercicios que se hacen con una sola mancuerna; en los demás el peso guardado es el de cada una de las dos */
 const ONE_DB=new Set(['goblet','hipthrust_db','bridge1','bridge','tri_ext','soleus','row_db','wrist_curl']);
 const twoDb=(m,id)=>mainMode(m)==='db'&&!ONE_DB.has(id);
@@ -3118,8 +3118,8 @@ function recFor(st,id,ex,light){const r=recFor0(st,id,ex,light);const p=st.profi
  const rr=repRange(setsFor(st,ex,light));
  if(!last){const md=(LOADS[id]||[]).map(mainMode).find(isWeighted);const k=md?startLoad(p,id,ex,md):null;
   if(k!=null){let adj=loadAdj(st,ex),kk=k;for(const a of adj)kk=roundLoad(kk*a.f,md,!!ex.leg,id);
-   r.kg=kk;r.act='first';r.text=`Primera vez: prueba con ${fmtKg(kk)} kg${kgUnit(md,id)}, calculado para tu nivel${+p.weight>30?' y tu peso':''}${adj.length?' ('+adj.map(a=>a.why.toLowerCase()).join('; ')+')':''}. Si en la primera serie te sobran más de 3 repeticiones, sube un poco; si no llegas a ${rr?rr.lo:'las indicadas'}, baja.`}
-  else if((LOADS[id]||[]).includes('vest')){const bw=+p.weight>30?+p.weight:(p.sex==='f'?60:70);const vk=Math.max(2,Math.round(bw*({never:.06,some:.08,often:.1}[p.exp]||.06)*(p.sex==='f'?.75:1)));r.vkg=vk;r.text=`Primera vez: hazlo sin peso para dominar la técnica. Si eliges chaleco, empieza con unos ${vk} kg. Si en la primera serie te sobran más de 3 repeticiones, sube un poco; si no llegas a ${rr?rr.lo:'las indicadas'}, baja.`}
+   r.kg=kk;r.act='first';r.text=`Primera vez: prueba con ${fmtKg(kk)} kg${kgUnit(md,id)}, un comienzo suave${+p.weight>30?' según tu peso':''}${adj.length?' ('+adj.map(a=>a.why.toLowerCase()).join('; ')+')':''}. Si en la primera serie te sobran más de 3 repeticiones, sube un poco; si no llegas a ${rr?rr.lo:'las indicadas'}, baja.`}
+  else if((LOADS[id]||[]).includes('vest')){const bw=+p.weight>30?+p.weight:(p.sex==='f'?60:70);const vk=Math.max(2,Math.round(bw*.06*(p.sex==='f'?.75:1)));r.vkg=vk;r.text=`Primera vez: hazlo sin peso para dominar la técnica. Si eliges chaleco, empieza con unos ${vk} kg. Si en la primera serie te sobran más de 3 repeticiones, sube un poco; si no llegas a ${rr?rr.lo:'las indicadas'}, baja.`}
   return r}
  const mm=mainMode(last.mode),w=isWeighted(mm),gap=daysSince(last.date),adj=loadAdj(st,ex);
  if(gap>=14)adj.unshift({f:gap>=28?.8:.9,why:`Llevas ${gap>=28?Math.floor(gap/7)+' semanas':'más de 2 semanas'} sin hacer este ejercicio`,lo:true});

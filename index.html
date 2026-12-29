@@ -2961,8 +2961,13 @@ const fondoById=id=>(S().logs||[]).find(x=>x.id===id&&isFondo(x));
 const fondoPlaces=st=>[...new Set((st.logs||[]).filter(isFondo).map(l=>l.city).filter(Boolean))].slice(-12);
 const placeList=st=>`<datalist id="fplaces">${fondoPlaces(st).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
 const fondoBtns=l=>`<button class="lnk sm" style="padding-left:0" data-act="fcOpen" data-arg="${l.id}">Crear tarjeta</button> <button class="lnk sm" data-act="feOpen" data-arg="${l.id}">Editar</button>`;
+/* gráfica: últimos 12 fondos en orden de fecha; la meta es una línea si cabe sin aplastar las barras */
+const fondosCh=st=>(st.logs||[]).filter(isFondo).sort((a,b)=>a.date<b.date?-1:1).slice(-12);
+function fondoMeta(st){const g=st.profile.goal||{};return DIST_N[g.dist]&&DIST[g.dist]&&(g.type==='complete'||g.type==='improve'&&g.dist>=21)?+(DIST[g.dist]/1000).toFixed(1):null}
+function fondosFig(st){const F=fondosCh(st);if(F.length<2)return'';const all=(st.logs||[]).filter(isFondo),mx=Math.max(...all.map(l=>+l.distKm||0)),l=F.find(x=>x.id===ui.fb)||F[F.length-1],g=st.profile.goal||{};
+ return`<p style="margin:10px 0 0">Tu fondo más largo: <b>${fmtKm(mx)} km</b>${fondoMeta(st)?` · Tu meta: <b>${DIST_N[g.dist]}</b>`:''}</p><div class="fig" data-ch="fondos" style="min-height:190px"><svg role="img" aria-label="Kilómetros de tus últimos ${F.length} fondos. El más largo: ${fmtKm(mx)} km"></svg></div><p class="hint" style="margin:2px 0 0" aria-live="polite"><b>${rrDate(l.date)}:</b> ${fmtKm(l.distKm)} km en ${fmt(l.timeSec)}${l.city?' · '+esc(l.city):''}</p><p class="hint" style="margin:2px 0 6px">${all.length>12?'Se ven los últimos 12 fondos. ':''}Toca una barra para ver ese día.</p>`}
 function fondosHTML(st){const F=(st.logs||[]).filter(isFondo).sort((a,b)=>a.date<b.date?1:-1);if(!F.length)return'';const N=5,show=ui.fondosAll?F:F.slice(0,N);
- return`<section class="card"><h3>Mis fondos</h3><p class="hint" style="margin-top:4px">Tus salidas largas. Toca «Editar» para poner el lugar o corregir un dato.</p><ul class="loglist">${show.map(l=>`<li><span class="dot z2"></span><div class="sp"><b>${fmtKm(l.distKm)} km</b> · ${fmt(l.timeSec)}<br><small>${rrDate(l.date)} · ${fmt(l.timeSec/l.distKm)} /km${l.city?' · '+esc(l.city):''}</small><br>${fondoBtns(l)}</div></li>`).join('')}</ul>${F.length>N?`<button class="lnk" data-act="fondosAll">${ui.fondosAll?'Ver menos':'Ver los '+F.length}</button>`:''}</section>`}
+ return`<section class="card"><h3>Mis fondos</h3><p class="hint" style="margin-top:4px">Tus salidas largas. Toca «Editar» para poner el lugar o corregir un dato.</p>${fondosFig(st)}<ul class="loglist">${show.map(l=>`<li><span class="dot z2"></span><div class="sp"><b>${fmtKm(l.distKm)} km</b> · ${fmt(l.timeSec)}<br><small>${rrDate(l.date)} · ${fmt(l.timeSec/l.distKm)} /km${l.city?' · '+esc(l.city):''}</small><br>${fondoBtns(l)}</div></li>`).join('')}</ul>${F.length>N?`<button class="lnk" data-act="fondosAll">${ui.fondosAll?'Ver menos':'Ver los '+F.length}</button>`:''}</section>`}
 function fondoEditHTML(){const f=ui.fe;
  return`<div class="modal" role="dialog" aria-modal="true" aria-label="Editar fondo" data-act="bgClose"><div class="sheet"><h2>Editar fondo</h2><p class="hint">${rrDate(f.date)}. Para cambiar el día usa «Cambiar fecha» en Registrar.</p>
   <label class="f" for="fecity">Lugar donde corriste (opcional)</label><input id="fecity" class="in" maxlength="40" list="fplaces" placeholder="Ej.: parque o ciudad" value="${esc(f.city)}" data-fe="city">${placeList(S())}
@@ -2979,7 +2984,7 @@ function fondoSave(){const f=ui.fe,l=fondoById(f.id),er=document.getElementById(
 let FC=null;const FCW=900,FCS=462;
 const FC_T={d:{n:'Oscura',bg:'18,23,26',ink:'#fff',acc:'#f08a4b',foot:'rgba(13,17,20,.95)',land:[25,32,37],green:[24,38,34],water:[24,44,58],road:[80,90,98],line:['#ffb066','#ff7a3d','#e8452a']},
  l:{n:'Blanca',bg:'255,255,255',ink:'#1c2226',acc:'#d24a2b',foot:'#1c2226',land:[247,247,245],green:[225,240,229],water:[211,230,241],road:[-62,-56,-50],line:['#f58a3c','#e8602f','#cf3f24']}};
-const fcTh=()=>DB.fcTheme==='l'?'l':'d';
+const fcTh=()=>DB.fcTheme==='l'?'l':'d',fcFmt=()=>DB.fcFmt==='h'?'h':'v';
 const fcCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const fcNavy=(R,G,B)=>B-R>32&&B-G>20&&B<155&&R+G+B<345;
 const fcCls=col=>!col||fcNavy(...col)?fcNavy:(R,G,B)=>Math.abs(R-col[0])+Math.abs(G-col[1])+Math.abs(B-col[2])<85;
@@ -3030,29 +3035,29 @@ function fcHide(){const l=fondoById(FC.id),Z=FC.full,V=fcCv(Z.width,Z.height),v=
 const fcReady=()=>!!(FC&&FC.route&&FC.bb&&(!FC.hide||FC.ini.length));
 function fcTitles(st,l){const mx=Math.max(+st.profile.longest||0,...(st.logs||[]).filter(x=>x!==l&&x.date<=l.date&&(x.kind==='run'&&x.type!=='walkrun'||x.kind==='race')).map(x=>+x.distKm||0)),g=st.profile.goal||{},T={sem:['FONDO','DE LA','SEMANA']};if(l.distKm>mx)T.max=['MI FONDO','MÁS','LARGO'];if(g.type==='complete'&&DIST_N[g.dist]&&g.dist>=10)T.meta=['RUMBO','A MIS',DIST_N[g.dist].toUpperCase()];return T}
 const FC_CR={g:'Google',a:'Apple',o:'OpenStreetMap'};
-function fcCard(cv){const st=S(),l=fondoById(FC.id);if(!l||!fcReady())return;const CW=1080,CH=1440,c=cv.getContext('2d');cv.width=CW;cv.height=CH;const C='#e0552f',Q=FC_T[fcTh()],C2=Q.acc,D=`rgb(${Q.bg})`,INK=Q.ink,[x0,y0,x1,y1]=FC.bb,bw=Math.max(40,x1-x0),bh=Math.max(40,y1-y0),tall=bh/bw>1.15,B=tall?[430,110,580,1170]:[90,350,900,610],k=Math.min(B[2]/bw,B[3]/bh,2.4),ox=B[0]+(B[2]-bw*k)/2-x0*k,oy=B[1]+(B[3]-bh*k)/2-y0*k,W=FC.cv.width,H=FC.cv.height;
+function fcCard(cv){const st=S(),l=fondoById(FC.id);if(!l||!fcReady())return;const hs=fcFmt()==='h',CW=1080,CH=hs?1920:1440,T0=hs?170:0,E0=hs?230:0,c=cv.getContext('2d');cv.width=CW;cv.height=CH;const C='#e0552f',Q=FC_T[fcTh()],C2=Q.acc,D=`rgb(${Q.bg})`,INK=Q.ink,[x0,y0,x1,y1]=FC.bb,bw=Math.max(40,x1-x0),bh=Math.max(40,y1-y0),tall=bh/bw>1.15,B=hs?(tall?[430,270,580,1240]:[90,540,900,650]):tall?[430,110,580,1170]:[90,350,900,610],k=Math.min(B[2]/bw,B[3]/bh,2.4),ox=B[0]+(B[2]-bw*k)/2-x0*k,oy=B[1]+(B[3]-bh*k)/2-y0*k,W=FC.cv.width,H=FC.cv.height;
  const TT=fcTitles(st,l),ti=TT[FC.ttl]||TT.max||TT.sem,dt=cardDate(l.date);
  const layer=src=>{const t=fcCv(CW,CH);t.getContext('2d').drawImage(src,ox,oy,W*k,H*k);return t},mp=layer(FC.maps[fcTh()]),q=mp.getContext('2d'),tp=H>W*1.5?H*.125:0,bt=H>W*1.5?H*.945:H;
  q.globalCompositeOperation='destination-out';[[ox,0,1,0],[ox+W*k,0,-1,0],[0,oy+tp*k,0,1],[0,oy+bt*k,0,-1]].forEach(([x,y,a,b])=>{const g=q.createLinearGradient(x,y,x+a*110,y+b*110);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,CW,CH)});
  // la zona oculta se oscurece entera: el mapa borrado bajo la línea también delataría la salida
  FC.hid.forEach(([x,y,r])=>{const X=ox+x*k,Y=oy+y*k,Q=r*k*1.25,g=q.createRadialGradient(X,Y,0,X,Y,Q);g.addColorStop(0,'#000');g.addColorStop(.78,'#000');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.beginPath();q.arc(X,Y,Q,0,7);q.fill()});
- c.fillStyle=C;rr(c,0,0,CW,CH,60);c.fill();c.save();rr(c,16,16,CW-32,CH-32,44);c.clip();c.fillStyle=D;c.fillRect(0,0,CW,CH);c.drawImage(mp,0,0);
+ c.save();if(!hs){c.fillStyle=C;rr(c,0,0,CW,CH,60);c.fill();rr(c,16,16,CW-32,CH-32,44);c.clip()}c.fillStyle=D;c.fillRect(0,0,CW,CH);c.drawImage(mp,0,0);
  const shade=(a,b,e,g,s)=>{const G=c.createLinearGradient(a,b,e,g);s.forEach(([o,v])=>G.addColorStop(o,`rgba(${Q.bg},${v})`));c.fillStyle=G;c.fillRect(0,0,CW,CH)};
- if(tall)shade(330,0,640,0,[[0,1],[1,0]]);else{shade(0,190,0,400,[[0,1],[1,0]]);shade(0,930,0,1120,[[0,0],[1,1]])}
+ if(tall)shade(330,0,640,0,[[0,1],[1,0]]);else{shade(0,190+T0,0,400+T0,[[0,1],[1,0]]);shade(0,930+E0,0,1120+E0,[[0,0],[1,1]])}
  const body=layer(FC.route),x=body.getContext('2d'),g=x.createLinearGradient(0,B[1],0,B[1]+B[3]);Q.line.forEach((v,i)=>g.addColorStop(i/2,v));x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,CW,CH);
  if(fcTh()==='d'){c.shadowColor='#ff7a3d';c.shadowBlur=55;c.drawImage(body,0,0);c.shadowBlur=18}else{c.shadowColor='rgba(120,40,15,.4)';c.shadowBlur=16;c.shadowOffsetY=4}c.drawImage(body,0,0);c.shadowOffsetY=0;c.shadowBlur=0;c.shadowColor='transparent';
  if(!FC.hide)FC.ini.forEach(p=>{const a=p.at||p,X=ox+a[0]*k,Y=oy+a[1]*k;c.fillStyle='#fff';c.beginPath();c.arc(X,Y,17,0,7);c.fill();c.fillStyle=C;c.beginPath();c.arc(X,Y,9,0,7);c.fill()});
  const sp=v=>{try{c.letterSpacing=v}catch(e){}},fit=(t,f,n,mw)=>{do{c.font=f(n);n-=2}while(c.measureText(t).width>mw&&n>20);return c.measureText(t).width};c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=INK;
  let y;const F1=n=>`700 ${n}px 'Barlow Condensed', sans-serif`,F2=n=>`700 ${n}px Oswald, sans-serif`;
- if(tall){ti.forEach((t,i)=>{fit(t,F1,104,330);c.fillText(t,58,140+i*94)});y=386}else{fit(ti.join(' '),F1,100,CW-120);c.fillText(ti.join(' '),58,142);y=196}
+ if(tall){ti.forEach((t,i)=>{fit(t,F1,104,330);c.fillText(t,58,140+T0+i*94)});y=386+T0}else{fit(ti.join(' '),F1,100,CW-120);c.fillText(ti.join(' '),58,142+T0);y=196+T0}
  c.font='600 34px Barlow, sans-serif';if(l.city)wrapLines(c,l.city,tall?330:CW-120,2).forEach(t=>{c.fillText(t,60,y);y+=42});c.font='600 30px Barlow, sans-serif';c.globalAlpha=.8;c.fillText(dt,60,y);c.globalAlpha=1;
  const km=fmtKm(l.distKm),S2=[['TIEMPO',fmt(l.timeSec),'']];if(FC.pace)S2.push(['RITMO',fmt(l.timeSec/l.distKm),' /km']);
  const lab=(t,x,y)=>{c.globalAlpha=.75;c.fillStyle=INK;c.font='700 24px Barlow, sans-serif';sp('3px');c.fillText(t,x,y);sp('0px');c.globalAlpha=1};
  const val=(v,u,x,y)=>{c.fillStyle=INK;c.font=F2(64);c.fillText(v,x-2,y);const w=c.measureText(v).width;c.font='600 28px Barlow, sans-serif';c.fillText(u,x+w,y)};
- if(tall){const base=FC.pace?1010:1135;c.fillStyle=C2;const w=fit(km,F2,210,250);c.fillText(km,52,base);c.fillStyle=INK;c.font=F1(70);c.fillText('KM',64+w,base);S2.forEach(([t,v,u],i)=>{const Y=base+90+i*125;lab(t,60,Y);val(v,u,60,Y+72)})}
- else{c.fillStyle=C2;const w=fit(km,F2,190,400);c.fillText(km,52,1290);c.fillStyle=INK;c.font=F1(70);c.fillText('KM',64+w,1290);S2.forEach(([t,v,u],i)=>{const X=FC.pace?540+i*260:760;lab(t,X,1216);val(v,u,X,1290)})}
- c.fillStyle=INK;c.globalAlpha=.6;c.font='600 20px Barlow, sans-serif';c.textAlign='right';c.fillText('Mapa © '+FC_CR[FC.cr],CW-44,56);c.textAlign='left';c.globalAlpha=1;
- c.fillStyle=Q.foot;c.fillRect(16,CH-94,CW-32,78);c.font=F1(38);sp('3px');const p=c.measureText('RUNNER').width,r=c.measureText('FORGE').width,X=(CW-p-r-60)/2,lg=cardLogo();if(lg.complete&&lg.naturalWidth)c.drawImage(lg,X,CH-79,48,48);else lg.onload=()=>{const e=document.getElementById('fccard');if(e&&FC)fcCard(e)};c.fillStyle='#fff';c.fillText('RUNNER',X+60,CH-42);c.fillStyle='#f08a4b';c.fillText('FORGE',X+60+p,CH-42);sp('0px');c.restore()}
+ if(tall){const base=(FC.pace?1010:1135)+E0;c.fillStyle=C2;const w=fit(km,F2,210,250);c.fillText(km,52,base);c.fillStyle=INK;c.font=F1(70);c.fillText('KM',64+w,base);S2.forEach(([t,v,u],i)=>{const Y=base+90+i*125;lab(t,60,Y);val(v,u,60,Y+72)})}
+ else{c.fillStyle=C2;const w=fit(km,F2,190,400);c.fillText(km,52,1290+E0);c.fillStyle=INK;c.font=F1(70);c.fillText('KM',64+w,1290+E0);S2.forEach(([t,v,u],i)=>{const X=FC.pace?540+i*260:760;lab(t,X,1216+E0);val(v,u,X,1290+E0)})}
+ c.fillStyle=INK;c.globalAlpha=.6;c.font='600 20px Barlow, sans-serif';if(hs){c.textAlign='center';c.fillText('Mapa © '+FC_CR[FC.cr],CW/2,CH-222)}else{c.textAlign='right';c.fillText('Mapa © '+FC_CR[FC.cr],CW-44,56)}c.textAlign='left';c.globalAlpha=1;
+ const by=hs?CH-265:CH-42;if(!hs){c.fillStyle=Q.foot;c.fillRect(16,CH-94,CW-32,78)}c.font=F1(38);sp('3px');const p=c.measureText('RUNNER').width,r=c.measureText('FORGE').width,X=(CW-p-r-60)/2,lg=cardLogo();if(lg.complete&&lg.naturalWidth)c.drawImage(lg,X,by-37,48,48);else lg.onload=()=>{const e=document.getElementById('fccard');if(e&&FC)fcCard(e)};c.fillStyle=hs?INK:'#fff';c.fillText('RUNNER',X+60,by);c.fillStyle=hs?C2:'#f08a4b';c.fillText('FORGE',X+60+p,by);sp('0px');c.restore()}
 const FC_M={ini:['Salida','Toca dónde empieza tu ruta. Si termina en otro lugar, tócalo también.'],col:['Color de la línea','Toca la línea de tu ruta para que la app reconozca su color.'],add:['Dibujar','Pasa el dedo por la parte que falta.'],del:['Borrar','Pasa el dedo por lo que sobra.']};
 function fcHTML(){const st=S(),l=fondoById(FC&&FC.id);if(!l)return'';const chip=(a,v,on,t)=>`<button class="chip" data-act="${a}" data-arg="${v}" aria-pressed="${on}">${t}</button>`,T=fcTitles(st,l),tk=T[FC.ttl]?FC.ttl:T.max?'max':'sem',up=t=>`<label class="btn ${FC.cv?'ghost sm':'alt wide'}" style="margin-top:12px">${t}<input type="file" accept="image/*" data-act="fcImg" hidden></label>`;
  return`<div class="modal tlibm" role="dialog" aria-modal="true" aria-label="Tarjeta de mi fondo"><div class="sheet full"><div class="wrap" style="padding:0"><h2 style="margin:6px 0 2px">Tarjeta de mi fondo</h2><p class="hint" style="margin:0">${fmtKm(l.distKm)} km · ${cardDate(l.date)}</p>
@@ -3063,6 +3068,7 @@ function fcHTML(){const st=S(),l=fondoById(FC&&FC.id);if(!l)return'';const chip=
    <div class="row" style="gap:8px;align-items:center">${up('Otra captura')}${FC.strokes.length||FC.ini.length?'<button class="btn ghost sm" style="margin-top:12px" data-act="fcUndo">Deshacer</button>':''}</div>
    <label class="row" style="margin-top:14px;font-weight:600;gap:8px;flex-wrap:nowrap;align-items:center"><input type="checkbox" data-act="fcHide" ${FC.hide?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--tar)"> Ocultar salida y llegada</label><p class="hint">Quita la línea y oscurece el mapa unos 200 metros alrededor de esos puntos, para no mostrar dónde vives. El resto de las calles se sigue viendo.</p>
    <h3 style="margin-top:18px">2. Tu tarjeta</h3>${fcReady()?`<div class="cardwrap"><canvas id="fccard" class="cardcv" style="cursor:default;touch-action:auto" aria-label="Vista previa de tu tarjeta"></canvas></div>
+   <label class="f">Formato</label><div class="chips">${chip('fcFmt','v',fcFmt()==='v','Vertical')}${chip('fcFmt','h',fcFmt()==='h','Historia')}</div><p class="hint">${fcFmt()==='h'?'Llena la pantalla en historias de Instagram y estados de WhatsApp.':'Para publicaciones y chats.'}</p>
    <label class="f">Estilo</label><div class="chips">${Object.entries(FC_T).map(([k,v])=>chip('fcTheme',k,fcTh()===k,v.n)).join('')}</div>
    <label class="f">Título</label><div class="chips">${Object.entries(T).map(([k,t])=>chip('fcTtl',k,tk===k,t.join(' ').charAt(0)+t.join(' ').slice(1).toLowerCase().replace(/(\d+)k/,'$1K'))).join('')}</div>
    <label class="row" style="margin-top:14px;font-weight:600;gap:8px;flex-wrap:nowrap;align-items:center"><input type="checkbox" data-act="fcPace" ${FC.pace?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--tar)"> Mostrar mi ritmo</label>
@@ -3090,6 +3096,8 @@ function fondoClick(a,arg){switch(a){
   case 'fcMode':FC.mode=arg;render();return true;
   case 'fcTtl':FC.ttl=arg;render();return true;
   case 'fcCr':FC.cr=arg;render();return true;
+  case 'fcFmt':DB.fcFmt=arg;save();render();return true;
+  case 'fbSel':ui.fb=ui.fb===arg?null:arg;render();return true;
   case 'fcTheme':DB.fcTheme=arg;save();render();return true;
   case 'fcUndo':if(FC.strokes.length){FC.strokes.pop();fcRoute();render()}else{FC.ini.pop();fcWork()}return true;
   case 'fcShare':fcOut(true);return true;case 'fcDown':fcOut(false);return true}
@@ -3948,6 +3956,12 @@ function charts(){
 const none=(W,H,t)=>`<text x="${W/2}" y="${H/2}" text-anchor="middle">${t}</text>`;
 function axisY(mx,pl,pt,ih,W,u,lo=0){let o='';for(let k=0;k<=4;k++){const v=lo+(mx-lo)*k/4,y=pt+ih-(v-lo)/(mx-lo)*ih;o+=`<line x1="${pl}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${Math.round(v)}${k===4?u:''}</text>`}return o}
 const CH={
+  fondos(st,W,H){const F=fondosCh(st),pl=44,pb=24,pt=20,iw=W-pl-8,ih=H-pb-pt,top=Math.max(...F.map(l=>+l.distKm||0)),mt=fondoMeta(st),lin=mt&&mt<=top*3.5?mt:0,mx=Math.max(4,Math.ceil(Math.max(top,lin)*1.05/4)*4),bw=iw/F.length,w=Math.min(24,bw*.62),Y=v=>pt+ih-v/mx*ih,ev=Math.ceil(36/bw),n=F.length,iT=F.findIndex(l=>+l.distKm===top),sel=F.some(l=>l.id===ui.fb)?ui.fb:F[n-1].id;let o=axisY(mx,pl,pt,ih,W,' km');
+    if(lin)o+=`<line x1="${pl}" x2="${W-8}" y1="${Y(lin)}" y2="${Y(lin)}" stroke="var(--z2)" stroke-width="2" stroke-dasharray="6 5"/><text x="${pl+4}" y="${Y(lin)-6}">meta ${fmtKm(lin)} km</text>`;
+    F.forEach((l,i)=>{const x=pl+i*bw+(bw-w)/2,h=Math.max(4,pt+ih-Y(+l.distKm||0)),y=pt+ih-h,on=l.id===sel;o+=`<path d="M${x} ${pt+ih}V${y+4}q0-4 4-4h${w-8}q4 0 4 4V${pt+ih}z" fill="var(--tar)" opacity="${on?1:.5}"/>`;
+      if(on||i===iT&&Math.abs(i-F.findIndex(q=>q.id===sel))*bw>30)o+=`<text x="${x+w/2}" y="${y-5}" text-anchor="middle" style="font-weight:700;fill:var(--ink)">${fmtKm(l.distKm)}</text>`;
+      if((n-1-i)%ev===0)o+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${dm(l.date)}</text>`;
+      o+=`<rect x="${pl+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" style="cursor:pointer" data-act="fbSel" data-arg="${l.id}"/>`});return o},
   km(st,W,H){const ws=weekSeries(st,12),pl=34,pb=24,pt=10,iw=W-pl-8,ih=H-pb-pt;
     const mx=Math.max(10,...ws.map(w=>Math.max(w.km,w.plan||0)))*1.1,bw=iw/ws.length;let o=axisY(mx,pl,pt,ih,W,'km');
     ws.forEach((w,i)=>{const x=pl+i*bw;

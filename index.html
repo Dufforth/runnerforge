@@ -616,7 +616,7 @@ function pickDays(chosen,longDay,n){
 
 /* ---- semana de plan ---- */
 const r05=x=>Math.max(0,Math.round(x*2)/2);
-function easyBlock(km,pc,label){return{z:2,t:label||'Suave',d:km+' km a '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km',min:Math.round(km*(pc.E[0]+pc.E[1])/2/60)}}
+function easyBlock(km,pc,label){return{z:2,t:label||'Trota suave '+String(km).replace('.',',')+' km',d:'Ritmo '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km. Debes poder conversar.',min:Math.round(km*(pc.E[0]+pc.E[1])/2/60)}}
 
 function weekPlan(st,monday){
   const p=st.profile,D=derived(p),V=st.vdot||30,pc=paces(V);
@@ -707,18 +707,20 @@ function weekPlan(st,monday){
     focus:Object.keys(recov).length&&!raceWeek?'Recuperación: volver suave después de tu carrera':raceWeek?'Semana de carrera: llegar fresco':ctrlDay!=null?'Prueba de control: actualizar tus ritmos':deload?'Descarga: asimilar lo entrenado':needTest?'Prueba inicial para conocer tu nivel':
       ({base:'Base aeróbica: sumar días y km en Z2',desarrollo:'Desarrollo: una sesión de calidad por semana',especifica:'Específica: ritmo de carrera para tu '+(DIST_N[g]||'')})[phase]};
 }
+function easyGuide(km,pc,o={}){const k=String(km).replace('.',','),m=Math.round(km*(pc.E[0]+pc.E[1])/2/60);
+  return{n:km,easy:true,say:(o.walk?'Trota '+k+' km muy suave; camina cuando lo necesites.':'Trota '+k+' km sin parar, tan lento que puedas conversar.')+' Te tomará unos '+(m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min':''):m+' min').trim()+'.'+(o.acc?' Al terminar, 6 aceleraciones cortas.':''),pace:fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km',
+    tips:['Empieza más lento de lo que crees: los primeros 5 minutos son para calentar.','Si no puedes decir una frase completa, baja el ritmo o camina un minuto.',o.long?'Si pasa de una hora, lleva agua.':'¿Te sientes bien? Puedes sumar hasta 1 km, siempre al mismo ritmo suave.']}}
 function easySession(km,pc,strides,walk){
   if(walk===-1)return{type:'walkrun',z:2,title:'Caminata rápida',km:3,blocks:[{z:2,t:'Caminata rápida',d:'30 min a paso rápido, que respires más fuerte pero puedas conversar. Prepara tu cuerpo para empezar a trotar.',min:30}]};
   if(walk!=null){const W=[[1,2,8],[2,2,7],[3,2,6],[4,1.5,5],[5,1,5],[7,1,4],[9,1,3],[12,1,2]][Math.min(7,walk)];
     return{type:'walkrun',z:2,title:'Trote y caminata',guide:{n:W[2],say:'Trota suave '+tw(W[0]*60)+', camina '+tw(W[1]*60)+' y repite. En total, {n} veces.',eff:'3–4 de 10',tips:['Trota tan lento que puedas conversar. Si te falta el aire, camina antes.','Registra la distancia y el tiempo totales, con lo que caminaste.']},km:r05(W[0]*W[2]*0.14+W[1]*W[2]*0.1+1),blocks:[{z:1,t:'Calentamiento',d:'5 min caminando rápido',min:5},{z:2,t:W[2]+' veces',d:W[0]+' min trotando + '+fmt(W[1]*60)+' min caminando',rep:{w:'Trota suave '+W[0]+(W[0]===1?' minuto':' minutos'),r:'',rl:'Camina '+tw(W[1]*60),ws:W[0]*60,rs:W[1]*60},min:W[2]*(W[0]+W[1])},{z:1,t:'Cierre',d:'5 min caminando',min:5}]}}
-  const b=[easyBlock(km,pc,'Rodaje suave')];
-  b[0].d+=' · debes poder conversar';
-  if(strides)b.push({z:1,acc:true,t:'Al terminar: 6 aceleraciones',d:'6 veces: corre rápido 20 segundos (sin ir a tope) y camina 1 minuto. Sirven para soltar las piernas y mejorar tu técnica.',min:8});
-  return{type:'easy',z:2,title:strides?'Suave + aceleraciones':'Rodaje suave',km,blocks:b};
+  const b=[easyBlock(km,pc)];
+  if(strides)b.push({z:1,acc:true,t:'Al terminar: 6 aceleraciones',d:'6 veces: corre rápido 20 segundos (sin ir a tope) y camina 1 minuto. Sirven para soltar las piernas y mejorar tu técnica.',rep:{n:6,z:4,w:'Corre rápido 20 segundos',q:'sin ir a tope',rl:'Camina 1 minuto',ws:20,rs:60},min:8});
+  return{type:'easy',z:2,title:strides?'Suave + aceleraciones':'Trote suave',km,guide:easyGuide(km,pc,{acc:strides}),blocks:b};
 }
 function longSession(km,pc,mFinish,test){
   if(mFinish){const mk=r05(km*(km>=24?0.35:0.25)),ek=r05(km-mk);return{type:'LM',z:3,tt:'Fondo con final más rápido',title:'Fondo con final más rápido',km,guide:{n:mk,say:'Corre los primeros '+fillN('{n}',ek)+' km suave y los últimos {n} km un poco más rápido, sin parar entre uno y otro.',sayS:'Trota suave 8 minutos y corre {n} km un poco más rápido.',pace:fmt(pc.M)+' /km',eff:'5–6 de 10',tips:['El final no es a tope: respiras más fuerte, pero todavía dices frases largas.','Sirve para practicar el ritmo de carrera con las piernas cansadas.','Registra la distancia y el tiempo totales.']},blocks:[Object.assign(easyBlock(ek,pc,'Corre suave '+fillN('{n}',ek)+' km'),{d:'A '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km. Debes poder conversar.'}),{z:3,t:'Termina más rápido',d:'{n} km',one:'Corre {n} km más rápido',min:Math.round(mk*pc.M/60)}]}}
-  return{type:'long',z:2,title:'Fondo largo',km,blocks:[Object.assign(easyBlock(km,pc,'Fondo suave'),{d:km+' km a '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km · ritmo parejo, sin buscar velocidad'})]};
+  return{type:'long',z:2,title:'Fondo largo',km,guide:easyGuide(km,pc,{long:true}),blocks:[easyBlock(km,pc)]};
 }
 function testSession(pc){return{type:'test',z:5,title:'Prueba de 12 minutos',km:3,guide:{n:12,say:'Corre 12 minutos y mira cuántos kilómetros haces. Con eso calculamos tus ritmos.',eff:'9 de 10',tips:[]},blocks:[{z:1,t:'Calienta',d:'10 min de trote suave. Después, 3 veces: 15 segundos rápido y 45 caminando.',min:10},{z:5,t:'Prueba',one:'Corre 12 minutos',d:'Minutos 1 a 3: fuerte, sin salir a tope. Minutos 4 a 9: mantén ese ritmo. Minutos 10 a 12: acelera hasta terminar lo más fuerte que puedas. Anota la distancia y, si usas reloj, tu pulso promedio y máximo.',min:12},{z:1,t:'Cierra suave',d:'5 a 10 min caminando o trotando muy suave.',min:8}],test12:true}}
 /* guide: say (resumen en una frase), eff (esfuerzo), pace (ritmo exacto) y tips. rep: n veces trabajo + descanso */
@@ -935,7 +937,7 @@ function applyRecovery(st,sessions,monday,pc){const out={};
   if(x.dd<=x.R.rest){sessions[d]={type:'rest',z:0,title:x.t==='42'&&x.dd>1?'Recuperación: solo caminata suave':'Descanso tras '+recovLabel(x),km:0,blocks:[],recov:true};out[d]=x;continue}
   if(!cur||cur.type==='rest')continue;
   if(x.dd<=x.R.rest+x.R.easy||['I','T','ST','LM','test','long'].includes(cur.type)){const k=Math.max(3,r05((cur.km||5)*x.R.cap));const e=easySession(Math.min(k,cur.type==='long'?k:k),pc,false);
-   e.title='Recuperación: trote suave';e.recov=true;e.blocks=[{z:1,t:'Trote muy suave',d:`Recuperándote de ${recovLabel(x)}: ${k} km en Z1–Z2, sin cambios de ritmo. Si sientes las piernas pesadas, camina.`,min:Math.round(k*7.5)}];sessions[d]=e;out[d]=x}}
+   e.title='Recuperación: trote suave';e.recov=true;e.guide=null;e.blocks=[{z:1,t:'Trote muy suave',d:`Recuperándote de ${recovLabel(x)}: ${k} km en Z1–Z2, sin cambios de ritmo. Si sientes las piernas pesadas, camina.`,min:Math.round(k*7.5)}];sessions[d]=e;out[d]=x}}
  return out}
 function recovPlanText(t){return{
  '5':'Mañana descanso o caminata. Pasado mañana, trote suave. Desde el día 3 vuelven las series y los ritmos fuertes.',
@@ -1918,7 +1920,7 @@ function rehabSession(st,orig){
   const r=st.rehab,cfg=RZ[r.zone],pc=paces(st.vdot||30);
   if(r.stage===1){const ep=(pc.E[0]+pc.E[1])/2,mn=orig&&orig.km?Math.round(Math.min(60,Math.max(20,orig.km*ep/60))/5)*5:30;return{type:'cross',z:1,rehab:true,title:'Actividad sin impacto',km:0,min:mn,blocks:[]}}
   if(r.stage===2){const s=easySession(0,pc,false,Math.min(7,r.wr||0));s.title='Trote y caminata (recuperación)';s.rehab=true;s.blocks=[...s.blocks,{z:1,t:'Cuida la zona',d:'En superficie blanda si puedes (tierra, pasto, pista). Si el dolor pasa de 3 de 10, camina y termina la sesión.'}];return s}
-  const km=Math.min(6,3+0.5*(r.e||0),orig&&orig.km?orig.km:6);const s=easyFrom(st,km,'Rodaje suave (recuperación)');s.rehab=true;
+  const km=Math.min(6,3+0.5*(r.e||0),orig&&orig.km?orig.km:6);const s=easyFrom(st,km,'Trote suave (recuperación)');s.rehab=true;
   s.blocks=[...s.blocks,{z:1,t:'Cuida la zona',d:'Sin series ni cambios de ritmo. Si el dolor pasa de 3 de 10, para y camina.'}];return s;
 }
 /* ¿propone avanzar? */
@@ -2322,7 +2324,7 @@ function misionHTML(st,ses,str,done,sdone,mdone){
   else{ok=mdone.length>0;ic='rest';t='Hoy toca descansar';d='Misión opcional: estirar 5 min';xp=10;btn=`<button class="btn ghost sm" data-act="mob" data-arg="cool">Estirar</button>`}
   const icon=ic==='run'?'<path d="M13 4a2 2 0 1 0 0 .01M7 21l3-4 2.5 1.5L14 13l3 2 2-2M9.5 9.5L13 8l2 3"/>':ic==='str'?'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>':'<path d="M6 13a6 6 0 0 0 12 0M12 4v3M5.6 6.6l1.6 1.6M18.4 6.6l-1.6 1.6"/>';
   return`<section class="card mision${ok?' ok':''}"><div class="misic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':icon}</svg></div>
-   <div class="misin"><small>${ok?'Misión cumplida':'Misión de hoy'}</small><b>${esc(t)}</b>${d?`<span class="${run?'misd':'mut'}">${esc(d)}</span>`:''}${run&&!ok&&ses.z&&ses.type!=='race'&&zoneInfo(st,ses.z)?`<span class="mzr"><span><b>${zoneInfo(st,ses.z).pace}</b> /km</span><span><b>♥ ${zoneInfo(st,ses.z).hr}</b> lpm</span></span>`:''}</div>
+   <div class="misin"><small>${ok?'Misión cumplida':'Misión de hoy'}</small><b>${esc(t)}</b>${d?`<span class="${run?'misd':'mut'}">${esc(d)}</span>`:''}${run&&!ok&&ses.guide&&!ses.recov?`<span class="mzr">${ses.guide.pace?`<span>${ses.type==='LM'?'final ':''}<b>${ses.guide.pace.replace(' /km','')}</b> /km</span>`:''}${(ses.guide.easy||ses.type==='walkrun')&&zoneInfo(st,2)?`<span><b>♥ ${zoneInfo(st,2).hr}</b> lpm</span>`:`<span>esfuerzo <b>${ses.guide.eff}</b></span>`}</span>`:run&&!ok&&ses.z&&ses.type!=='race'&&zoneInfo(st,ses.z)?`<span class="mzr"><span><b>${zoneInfo(st,ses.z).pace}</b> /km</span><span><b>♥ ${zoneInfo(st,ses.z).hr}</b> lpm</span></span>`:''}</div>
    <div class="misr">${ok?`<span class="misxp ok">+${xp} XP</span>`:`<span class="misxp">+${xp} XP</span>${btn}`}</div></section>`;
 }
 
@@ -3396,7 +3398,7 @@ function addInj(st,zone,level,date,src){
   else{(st.inj=st.inj||[]).push({id:uid(),zone,group,level,date,until,src})}
 }
 const isHard=s=>s&&['I','T','LM','ST'].includes(s.type);
-function easyFrom(st,km,title){const pc=paces(st.vdot||30);km=Math.max(3,r05(km));return{type:'easy',z:2,title,km,blocks:[Object.assign(easyBlock(km,pc,'Rodaje suave'),{d:km+' km a '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km · debes poder conversar'})]}}
+function easyFrom(st,km,title){const pc=paces(st.vdot||30);km=Math.max(3,r05(km));return{type:'easy',z:2,title,km,guide:easyGuide(km,pc),blocks:[easyBlock(km,pc)]}}
 function shortVersion(st,s){
   const pc=paces(st.vdot||30);
   if(['easy','long','walkrun'].includes(s.type)){const km=Math.min(s.km,r05(25*60/((pc.E[0]+pc.E[1])/2)));return Object.assign(easyFrom(st,km,'Versión corta: '+s.title),{short:true})}
@@ -3412,7 +3414,7 @@ function dayView(st,date){
     if(o.a==='skip'){ses={type:'rest',z:0,title:'Saltada: '+ses.title,km:0,blocks:[]};notes.push({k:'ov',src:date,m:'Sesión saltada. No rompe tu racha si cumples el 75% de la semana.'})}
     else if(o.a==='move'){ses={type:'rest',z:0,title:'Movida al '+DAYS_L[dayIdx(o.to)].toLowerCase(),km:0,blocks:[]};notes.push({k:'ov',src:date,m:'La moviste al '+DAYS_L[dayIdx(o.to)].toLowerCase()+'.'})}
     else if(o.a==='short'){ses=shortVersion(st,ses);notes.push({k:'ov',src:date,m:'Versión corta elegida para hoy.'})}
-    else if(o.a==='easy'){ses=easyFrom(st,ses.km*0.7,'Rodaje suave (cambiado por cansancio)');notes.push({k:'ov',src:date,m:'Pasada a Z2 por tu pulso al despertar.'})}
+    else if(o.a==='easy'){ses=easyFrom(st,ses.km*0.7,'Trote suave (cambiado por cansancio)');notes.push({k:'ov',src:date,m:'Pasada a Z2 por tu pulso al despertar.'})}
   }
   for(const[k,x] of Object.entries(ov)){if(x.a==='move'&&x.to===date&&mondayOf(k)===mon){const src=wp.sessions[dayIdx(k)];if(src){ses={...src,movedFrom:k};notes.push({k:'ov',src:k,m:'Movida desde el '+DAYS_L[dayIdx(k)].toLowerCase()+'.'})}}}
   // molestias
@@ -3422,8 +3424,8 @@ function dayView(st,date){
     if(imp.length){const lv=Math.max(...imp.map(i=>i.level)),zn=imp.map(i=>i.zone).join(', ');
       if(ses.type==='race')notes.push({k:'inj',m:`Tienes molestia en ${zn}. Si el dolor aumenta al calentar o te cambia la pisada, no corras la carrera.`});
       else if(lv>=2){ses={type:'rest',z:0,title:'Sin impacto: camina o pedalea suave 20–30 min, o descansa',km:0,blocks:[],adapted:true};notes.push({k:'inj',m:`Adaptado por molestia fuerte en ${zn}.`})}
-      else{ses=easyFrom(st,(orig.km||4)*(isHard(orig)?0.6:0.7),'Rodaje suave corto (adaptado)');ses.adapted=true;notes.push({k:'inj',m:`Adaptado por molestia en ${zn}: hoy solo Z2 y más corto.`})}
-    }else if(ret.length&&(isHard(ses)||ses.type==='long')){ses=easyFrom(st,Math.min(ses.km,5),'Rodaje suave de vuelta');ses.adapted=true;notes.push({k:'inj',m:`Vuelta progresiva tras la molestia en ${ret[0].zone}.`})}
+      else{ses=easyFrom(st,(orig.km||4)*(isHard(orig)?0.6:0.7),'Trote suave corto (adaptado)');ses.adapted=true;notes.push({k:'inj',m:`Adaptado por molestia en ${zn}: hoy solo Z2 y más corto.`})}
+    }else if(ret.length&&(isHard(ses)||ses.type==='long')){ses=easyFrom(st,Math.min(ses.km,5),'Trote suave de vuelta');ses.adapted=true;notes.push({k:'inj',m:`Vuelta progresiva tras la molestia en ${ret[0].zone}.`})}
   }
   if(rehabOn(st)&&date>=st.rehab.start){const g=ZGROUP[st.rehab.zone]||'otra';
     if(rehabRuns(st)&&ses&&ses.type!=='rest'){if(ses.type==='race')notes.push({k:'inj',m:'Estás en recuperación: no corras esta carrera. Si igual vas, camina o trota muy suave y para si el dolor pasa de 3 de 10.'});else{ses=rehabSession(st,orig);ses.date=date}}
@@ -3436,13 +3438,13 @@ function dayView(st,date){
 const lane=bs=>{const tot=bs.reduce((a,b)=>a+(b.min||1),0)||1;return`<div class="lane" aria-hidden="true">${bs.map(b=>`<i class="z${b.z}" style="width:${(b.min||1)/tot*100}%"></i>`).join('')}</div>`};
 const totMin=ses=>(ses.blocks||[]).reduce((a,b)=>a+(b.min||0),0);
 /* sesión explicada por pasos: qué haces, a qué ritmo, cuánto descansas y cuántas veces */
-function laneSteps(ses){const G=ses.guide,B=[];for(const b of ses.blocks){if(b.rep)for(let i=0;i<G.n;i++){B.push({z:b.z,min:b.rep.ws/60});B.push({z:1,min:b.rep.rs/60})}else B.push(b)}return B}
+function laneSteps(ses){const G=ses.guide,B=[];for(const b of ses.blocks){if(b.rep)for(let i=0;i<(b.rep.n||G.n);i++){B.push({z:b.rep.z||b.z,min:b.rep.ws/60});B.push({z:1,min:b.rep.rs/60})}else B.push(b)}return B}
 function guideHTML(ses,full){const G=ses.guide,F=t=>fillN(t,G.n),soft=ses.type==='walkrun';let k=0;
   return`<h2>${esc(ses.title)}</h2><p class="gsay">${esc(F(G.say))}</p>
-   <div class="zgoal">${G.pace?`<div><small>${ses.type==='LM'?'Ritmo del final':'Ritmo al correr'}</small><span><b class="num">${G.pace.replace(' /km','')}</b> <small>/km</small></span></div>`:soft&&zoneInfo(S(),2)?`<div><small>Pulso al trotar</small><span><b class="num">♥ ${zoneInfo(S(),2).hr}</b> <small>lpm</small></span></div>`:`<div><small>Ritmo</small><span><b class="num">El tuyo</b></span></div>`}<div><small>Esfuerzo</small><span><b class="num">${G.eff}</b></span></div></div>
+   <div class="zgoal">${G.easy?`<div><small>Ritmo</small><span><b class="num">${G.pace.replace(' /km','')}</b> <small>/km</small></span></div>`:G.pace?`<div><small>${ses.type==='LM'?'Ritmo del final':'Ritmo al correr'}</small><span><b class="num">${G.pace.replace(' /km','')}</b> <small>/km</small></span></div>`:soft&&zoneInfo(S(),2)?`<div><small>Pulso al trotar</small><span><b class="num">♥ ${zoneInfo(S(),2).hr}</b> <small>lpm</small></span></div>`:`<div><small>Ritmo</small><span><b class="num">El tuyo</b></span></div>`}${G.easy?(zoneInfo(S(),2)?`<div><small>Pulso</small><span><b class="num">♥ ${zoneInfo(S(),2).hr}</b> <small>lpm</small></span></div>`:''):`<div><small>Esfuerzo</small><span><b class="num">${G.eff}</b></span></div>`}</div>
    ${lane(laneSteps(ses))}
    ${full?`<ol class="gst">${ses.blocks.map(b=>{k++;const nr=`<span class="gn z${b.z}">${k}</span>`;
-     if(b.rep)return`<li>${nr}<div><b class="grp">Repite ${G.n} ${G.n===1?'vez':'veces'}</b><small class="mut"> · ${Math.round(b.min)} min con ${soft?'la caminata':'los descansos'}</small><div class="gbox"><div class="gw z${b.z}"><b>${esc(b.rep.w)}</b>${soft?'':`<span>${b.rep.q?esc(b.rep.q)+' min':''}${b.rep.q&&G.pace===b.rep.q.replace('en ','')+' /km'?'':(b.rep.q?' · ':'')+'ritmo '+G.pace}</span>`}</div><div class="gw z1"><b>${b.rep.rl?esc(b.rep.rl):'Descansa '+tw(b.rep.rs)}</b>${b.rep.r?`<span>${esc(b.rep.r)}</span>`:''}</div></div></div></li>`;
+     if(b.rep){const rn=b.rep.n||G.n;return`<li>${nr}<div><b class="grp">${b.rep.n?'Al terminar, repite':'Repite'} ${rn} ${rn===1?'vez':'veces'}</b><small class="mut"> · ${Math.round(b.min)} min con ${soft?'la caminata':'los descansos'}</small><div class="gbox"><div class="gw z${b.rep.z||b.z}"><b>${esc(b.rep.w)}</b>${soft?'':b.rep.n?`<span>${esc(b.rep.q)}</span>`:`<span>${b.rep.q?esc(b.rep.q)+' min':''}${b.rep.q&&G.pace===b.rep.q.replace('en ','')+' /km'?'':(b.rep.q?' · ':'')+'ritmo '+G.pace}</span>`}</div><div class="gw z1"><b>${b.rep.rl?esc(b.rep.rl):'Descansa '+tw(b.rep.rs)}</b>${b.rep.r?`<span>${esc(b.rep.r)}</span>`:''}</div></div></div></li>`}
      const d=b.one&&ses.type!=='test'?(G.pace?'Ritmo '+G.pace+'.':''):F(b.d);
      return`<li>${nr}<div><b>${esc(b.one?F(b.one):b.t)}</b>${b.min?`<small class="mut"> · ${b.min} min</small>`:''}<span>${esc(d)}</span></div></li>`}).join('')}</ol>${G.tips.length?`<details class="more"><summary>Consejos para hacerlo bien</summary><ul class="gtip">${G.tips.map(t=>`<li>${t}</li>`).join('')}</ul></details>`:''}${ses.type==='test'?test12HTML(false):''}`:''}`}
 function sessHTML(ses,full=true){
@@ -3644,6 +3646,26 @@ function regDefault(st){/*rt*/
   const r=(st.races||[]).find(x=>x.date===today())||(st.races||[]).find(x=>x.date===addDays(today(),-1));
   return{kind,type:t&&['easy','long','I','T','LM','ST','walkrun'].includes(t)?t:'easy',date:today(),dist:'',time:'',rpe:5,pain:0,zone:'',hot:false,note:'',raceDist:r?(DIST[r.dist]?r.dist:'o'):(st.profile.goal.dist||5),raceOther:r&&!DIST[r.dist]?String(r.dist):'',raceName:r?r.name||'':'',photo:null,routine:'A',planned:t,hrAvg:'',hrMax:'',act:'bici'};
 }
+/* prellenado: lo que tocaba ese día. Solo toca los campos que la persona no cambió (r.auto) */
+const REG_RPE={easy:3,long:4,walkrun:3,LM:6,ST:6,T:7,I:8};
+const inKm=v=>String(+(+v).toFixed(2)).replace('.',',');
+function regPlan(st,r){
+  if(!r.date||r.date>today())return null;if((st.logs||[]).some(l=>l.date===r.date&&['run','race','test','cross'].includes(l.kind)))return null;
+  const ses=dayView(st,r.date).ses;if(!ses||ses.type==='rest')return null;
+  if(r.kind==='cross')return ses.type==='cross'?{ses,sec:(ses.min||30)*60,rpe:3}:null;
+  if(r.kind!=='run'||ses.type!==r.type||!ses.km)return null;
+  return{ses,km:ses.km,sec:Math.round(totMin(ses))*60,rpe:REG_RPE[ses.type]||5};
+}
+function regFill(st,r){
+  const key=[r.kind,r.type,r.date].join('|');if(r.fk===key)return;r.fk=key;const a=r.auto=r.auto||{},P=regPlan(st,r);r.fill=P&&P.sec?{km:P.km||0,sec:P.sec,title:P.ses.title}:null;
+  if(a.dist!==false)r.dist=P&&P.km?inKm(P.km):'';if(a.time!==false)r.time=P&&P.sec?fmt(P.sec):'';if(a.rpe!==false)r.rpe=P?P.rpe:5;if(a.dist===false)regScale(r);
+}
+/* si cambias la distancia y no el tiempo, el tiempo estimado acompaña */
+function regScale(r){const d=numDist(r.dist);if(r.fill&&r.fill.km&&r.auto.time!==false&&d>0)r.time=fmt(Math.round(r.fill.sec*d/r.fill.km/10)*10)}
+function regDate(st,r){const s=dayView(st,r.date||today()).ses,t=s&&s.type!=='rest'?s.type:null;r.planned=t;if(r.kind==='run'&&!r.typed&&['easy','long','I','T','LM','ST','walkrun'].includes(t))r.type=t}
+const fillSum=r=>esc(String(r.dist||'–'))+' km en '+esc(r.time||'–');
+function fillHTML(r){if(!r.fill)return'';const d=r.kind==='run';
+  return`<div class="notice ok" id="rfill"><b>Ya está llenado con tu plan: ${esc(r.fill.title)}${d?', '+inKm(r.fill.km)+' km':''}</b><br>¿Hiciste más o menos? Cámbialo aquí o en las casillas.${d?`<div class="chips" style="margin-top:8px">${[[-0.5,'−0,5 km'],[0.5,'+0,5 km'],[1,'+1 km']].map(([v,l])=>`<button class="chip" data-act="regAdd" data-arg="${v}">${l}</button>`).join('')}</div>`:''}<button class="btn alt wide" style="margin-top:10px" data-act="saveLog">${d?`Guardar <span id="rfs">${fillSum(r)}</span>`:'Lo hice así: guardar'}</button></div>`}
 function typeInfo(st,k){
   const pc=paces(st.vdot||30),E=fmt(pc.E[0])+' – '+fmt(pc.E[1])+' /km',hz=hrZones(effP(st)).z;
   const T={
@@ -3672,7 +3694,7 @@ function hrLine(st,r){const a=+r.hrAvg;if(!(a>=40&&a<=230))return'';const z=zone
 function regMeas(r){const o=regDist(r),m=numDist(r.raceMeas);return r.kind==='race'&&r.raceDist!=='o'&&m>0?m:o}
 function regDist(r){return r.kind==='race'?(r.raceDist==='o'?numDist(r.raceOther):kmOf(r.raceDist)):numDist(r.dist)}
 function vReg(){
-  const st=S();if(!ui.reg)ui.reg=regDefault(st);const r=ui.reg;if(!r.raceType)r.raceType='urban';
+  const st=S();if(!ui.reg)ui.reg=regDefault(st);const r=ui.reg;if(!r.raceType)r.raceType='urban';regFill(st,r);
   const pace=(()=>{const tt=parseTime(r.time),d=r.kind==='race'?regMeas(r):regDist(r);return tt&&d>0?fmt(tt/d)+' /km':'–'})();
   const recent=[...(st.logs||[])].filter(l=>l.kind!=='mobility').sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
   const ch=(k,v,l)=>`<button class="chip" data-act="rset" data-k="${k}" data-v="${v}" aria-pressed="${String(r[k])===String(v)}">${l}</button>`;
@@ -3683,10 +3705,10 @@ function vReg(){
    <label class="f">¿Qué hiciste?</label><div class="chips">${ch('kind','run','Entrenamiento')}${ch('kind','race','Carrera')}${ch('kind','test','Prueba 12 min')}${ch('kind','strength','Ejercicios')}${ch('kind','cross','Caminata u otra sin impacto')}</div>${kindInfo(r.kind)}
    <label class="f" for="rdate">Fecha</label><input id="rdate" class="in" type="date" max="${today()}" value="${esc(r.date)}" data-r="date">${r.pastRace&&r.kind==='race'?'<p class="hint">Pon la fecha en que corriste esa carrera.</p>':''}
    ${r.kind==='run'?`<label class="f">Tipo de sesión</label><div class="chips">${['easy','long','I','T',...(st.profile.style==='norw'?['ST']:[]),'LM','walkrun','other'].map(k=>ch('type',k,intLabel[k])).join('')}</div>
-     ${r.planned&&r.planned!==r.type&&['easy','long','I','T','LM','ST','walkrun'].includes(r.planned)?`<p class="hint">Hoy tu plan era: <b>${intLabel[r.planned]}</b>.</p>`:''}${typeInfo(st,r.type)}
+     ${r.planned&&r.planned!==r.type&&['easy','long','I','T','LM','ST','walkrun'].includes(r.planned)?`<p class="hint">${r.date===today()?'Hoy':'Ese día'} tu plan era: <b>${intLabel[r.planned]}</b>.</p>`:''}${r.fill?fillHTML(r)+`<details class="more"><summary>¿Qué es esta sesión?</summary>${typeInfo(st,r.type)}</details>`:typeInfo(st,r.type)}
      <div class="inrow"><div><label class="f" for="rdist">Distancia</label><input id="rdist" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.dist)}" data-r="dist" data-dist data-wheel="km" readonly></div>
      <div><label class="f" for="rtime">Tiempo</label><input id="rtime" class="in" inputmode="decimal" placeholder="Minutos:segundos" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly></div></div>
-     <p class="hint">Copia distancia y tiempo de tu app o reloj. Si escribes punto o coma en el tiempo, se convierte en dos puntos. Ritmo: <b id="pace">${pace}</b></p>${r.type==='long'||r.type==='LM'?`<label class="f" for="rplace">Lugar donde corriste (opcional)</label><input id="rplace" class="in" maxlength="40" list="fplaces" placeholder="Ej.: parque o ciudad" value="${esc(r.place||'')}" data-r="place">${placeList(st)}`:''}${hrF}`:''}
+     <p class="hint">${r.fill&&r.auto.time!==false?'<span id="rest">El tiempo es un estimado: si usaste app o reloj, pon el tuyo.</span> ':'Copia distancia y tiempo de tu app o reloj. '}Ritmo: <b id="pace">${pace}</b></p>${r.type==='long'||r.type==='LM'?`<label class="f" for="rplace">Lugar donde corriste (opcional)</label><input id="rplace" class="in" maxlength="40" list="fplaces" placeholder="Ej.: parque o ciudad" value="${esc(r.place||'')}" data-r="place">${placeList(st)}`:''}${hrF}`:''}
    ${r.kind==='race'?`<label class="f">Tipo de carrera</label><div class="chips">${ch('raceType','urban','Carrera urbana')}${ch('raceType','trail','Trail')}</div><p class="hint">${r.raceType==='trail'?'Trail: caminos naturales fuera del asfalto (montaña, bosque, llanura o arena).':'Carrera urbana: asfalto y ciudad.'}</p><label class="f">Distancia</label><div class="chips">${[5,6,7,10,15,21,42].map(d=>ch('raceDist',d,DIST_N[d])).join('')}${ch('raceDist','o','Otra')}</div>
      ${r.raceDist==='o'?`<label class="f" for="rod">Distancia</label><input id="rod" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.raceOther)}" data-r="raceOther" data-dist data-wheel="km" readonly>`:''}
      ${r.raceDist!=='o'&&regDist(r)>0?`<label class="f" for="rmeas">Distancia medida (opcional)</label><input id="rmeas" class="in" inputmode="decimal" placeholder="${fmtKm(regDist(r))} km" value="${esc(r.raceMeas||'')}" data-r="raceMeas" data-dist data-wheel="km" data-def="${regDist(r)}" readonly><p class="hint">Si tu reloj marcó otra distancia (por ejemplo 5,3 km), ponla aquí para que el ritmo sea exacto. La carrera sigue contando como ${DIST_N[r.raceDist]||''}.${(()=>{const m=numDist(r.raceMeas),o=regDist(r);return m>0&&Math.abs(m-o)/o>0.15?' <b style="color:var(--tar)">Ojo: es muy distinta de la oficial; revisa el dato.</b>':''})()}</p>`:''}
@@ -3698,7 +3720,7 @@ function vReg(){
      <label class="row" style="margin-top:12px;font-weight:600;gap:8px;flex-wrap:nowrap;align-items:center"><input type="checkbox" data-r="firstDist" ${r.firstDist?'checked':''} style="width:22px;height:22px;accent-color:var(--tar)"> Es la primera vez que corro esta distancia</label>
      <label class="f">Foto de la carrera (opcional)</label><div class="row">${r.photo?`<img class="rphoto" src="${r.photo}" alt="">`:''}<label class="btn ghost sm">${r.photo?'Cambiar foto':'Subir foto con tu medalla'}<input type="file" accept="image/*" data-act="regPhoto" hidden></label></div><p class="hint">Con la foto podrás crear tu tarjeta para compartir.</p>${hrF}`:''}
    ${r.kind==='test'?`<label class="f" for="rdist">Distancia recorrida en 12 minutos</label><input id="rdist" data-def="2" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.dist)}" data-r="dist" data-dist data-wheel="km" readonly>${hrF}${test12HTML(false)}<p class="hint">¿Quieres actualizar tus zonas con esta prueba? <button class="lnk" data-act="zadjOpen">Ajustar mis zonas</button></p>`:''}
-   ${r.kind==='cross'?`<label class="f">Actividad</label><div class="chips">${CROSS_ORDER.map(k=>ch('act',k,CROSS[k].n)).join('')}</div>${crossInfoHTML(r.act,{inReg:true})}
+   ${r.kind==='cross'?`<label class="f">Actividad</label><div class="chips">${CROSS_ORDER.map(k=>ch('act',k,CROSS[k].n)).join('')}</div>${crossInfoHTML(r.act,{inReg:true})}${fillHTML(r)}
      <label class="f" for="rtime">Duración</label><input id="rtime" class="in" inputmode="decimal" placeholder="Minutos:segundos" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly>
      ${r.act==='camina'?`<label class="f" for="rwd">Distancia (opcional)</label><input id="rwd" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.wdist||'')}" data-r="wdist" data-dist data-wheel="km" readonly><p class="hint">Con la distancia verás tu ritmo de caminata y sumarás km para las medallas de caminata. No se suma a tus km de carrera.</p>${hrF}`:''}`:''}
    ${r.kind==='strength'?`<label class="f">Rutina</label><div class="chips">${ch('routine','A','Rutina A')}${ch('routine','B','Rutina B')}</div>${regStrengthHTML(S(),r.routine||'A')}`:''}
@@ -4339,8 +4361,9 @@ document.addEventListener('click',e=>{
     case 'raceF':ui.raceF=arg;ui.raceAll=false;render();return;
     case 'raceAll':ui.raceAll=!ui.raceAll;render();return;
     case 'trTer':{const t=trTer(ui.reg);t[k]=Math.max(0,Math.min(100,t[k]+ +v));render();return}
-    case 'rset':{const r=ui.reg;r[k]=['pain','raceDist'].includes(k)&&v!=='o'?+v:v;render();return}
-    case 'saveLog':return saveLog();
+    case 'regAdd':{const r=ui.reg,d=numDist(r.dist)||0;r.dist=inKm(Math.max(0.5,d+ +arg));(r.auto=r.auto||{}).dist=false;regScale(r);const D=document.getElementById('rdist'),T=document.getElementById('rtime'),P=document.getElementById('pace'),tt=parseTime(r.time);if(D)D.value=r.dist;if(T)T.value=r.time;if(P&&tt)P.textContent=fmt(tt/numDist(r.dist))+' /km';const q=document.getElementById('rfs');if(q)q.textContent=r.dist+' km en '+(r.time||'–');return}
+    case 'rset':{const r=ui.reg;if(k==='type')r.typed=true;r[k]=['pain','raceDist'].includes(k)&&v!=='o'?+v:v;render();return}
+    case 'saveLog':{saveLog();const e=document.getElementById('rerr');if(e&&e.textContent)e.scrollIntoView({block:'center'});return}
     case 'logDate':{const l=(st.logs||[]).find(x=>x.id===arg);if(!l)return;ui.ld={id:l.id,date:l.date};ui.sheetFn=logDateHTML;render();return}
     case 'logDateSave':{const l=(st.logs||[]).find(x=>x.id===ui.ld.id),d=ui.ld.date;if(!d||d>today()){toast('Elige hoy o un día anterior');return}if(l)moveLog(st,l,d);ui.sheetFn=null;save();render();toast('Fecha cambiada al '+dm(d));return}
     case 'delLog':if(ui.confirm!==arg){ui.confirm=arg;render();return}st.logs=st.logs.filter(l=>l.id!==arg);st.vhist=(st.vhist||[]).filter(h=>h.id!==arg);recomputeV(st);if(FM.have.has(FM.key(arg)))FM.del(FM.key(arg));ui.confirm=null;save();render();return;
@@ -4367,6 +4390,7 @@ document.addEventListener('input',e=>{
     if(t.dataset.w==='markTime'){const h=document.getElementById('wmh');const x=parseTime(t.value);if(h)h.textContent=x&&wz.d.markDist?'Ritmo '+fmt(x/(DIST[wz.d.markDist]/1000))+' /km':''}
     return}
   if(t.dataset.r!=null&&ui.reg){const r=ui.reg;r[t.dataset.r]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;
+    if(['dist','time','rpe'].includes(t.dataset.r)){(r.auto=r.auto||{})[t.dataset.r]=false;const e=document.getElementById('rtime');if(t.dataset.r==='dist'&&r.kind==='run'){regScale(r);if(e)e.value=r.time}if(t.dataset.r==='time'){const n=document.getElementById('rest');if(n)n.textContent=''}const q=document.getElementById('rfs');if(q)q.textContent=(r.dist||'–')+' km en '+(r.time||'–')}
     if(t.dataset.r==='rpe'){document.getElementById('rpev').textContent=t.value;document.getElementById('rpel').textContent=rpeL(+t.value)}
     const pe=document.getElementById('pace');if(pe){const tt=parseTime(r.time),d=regDist(r);pe.textContent=tt&&d>0?fmt(tt/d)+' /km':'–'}
     const hl=document.getElementById('hrl');if(hl)hl.innerHTML=hrLine(S(),r);
@@ -4378,6 +4402,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='rdate'&&ui.reg){ui.reg.date=t.value;regDate(S(),ui.reg);render();return}
   if(t.dataset.act==='hot'){ui.hot=t.checked;render();return}
   if(t.dataset.act==='voiceChk'){DB.voice=t.checked;save();if(t.checked)speak('Voz activada.');return}
   if(t.dataset.act==='sndChk'){DB.sound=t.checked;save();if(t.checked)chime();return}

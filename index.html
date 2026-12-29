@@ -104,6 +104,7 @@ input[type=range]{width:100%;accent-color:var(--tar);height:44px}
 .blocks .bar{border-radius:6px;width:6px;margin-left:3px}
 .blocks .bar.g{background:var(--g)}.blocks .bar.y{background:var(--y)}.blocks .bar.r{background:var(--r)}
 .blocks b{display:block}
+.gwhy{margin:12px 0 4px;font-size:15px}.trs{padding-left:22px;margin:6px 0;display:grid;gap:8px}.trk{display:grid;gap:6px;margin:8px 0}.trk>div{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:10px;padding:8px 12px}.trk>div>span{text-align:right}.trk b{display:inline}.tclk{width:100%;border-collapse:collapse}.tclk th,.tclk td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.tclk th{font-size:13px;color:var(--mut)}
 .gsay{font-size:17px;line-height:1.4;margin:6px 0 10px}.gst{list-style:none;padding:0;margin:12px 0 4px;display:grid;gap:14px}.gst>li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}.gst>li>div>span{display:block;color:var(--mut);font-size:15px}.gn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--z1)}.gn.z2{background:var(--z2)}.gn.z3{background:var(--z3);color:#3b2a00}.gn.z4{background:var(--z4)}.gn.z5{background:var(--z5)}.gbox{display:grid;gap:6px;margin-top:8px}.gw{border-left:6px solid var(--z1);background:var(--bg);border-radius:10px;padding:8px 12px}.gw.z2{border-color:var(--z2)}.gw.z3{border-color:var(--z3)}.gw.z4{border-color:var(--z4)}.gw.z5{border-color:var(--z5)}.gw b,.gw span{display:block}.gw span{font-size:15px;color:var(--mut)}.gtip{padding-left:18px;margin:6px 0}.gtip li{margin:6px 0}
 .week{display:grid;gap:10px}
 .dayc{background:var(--card);border:1px solid var(--line);border-radius:16px}
@@ -719,7 +720,7 @@ function easySession(km,pc,strides,walk){
   return{type:'easy',z:2,title:strides?'Suave + aceleraciones':'Trote suave',km,guide:easyGuide(km,pc,{acc:strides}),blocks:b};
 }
 function longSession(km,pc,mFinish,test){
-  if(mFinish){const mk=r05(km*(km>=24?0.35:0.25)),ek=r05(km-mk);return{type:'LM',z:3,tt:'Fondo con final más rápido',title:'Fondo con final más rápido',km,guide:{n:mk,say:'Corre los primeros '+fillN('{n}',ek)+' km suave y los últimos {n} km un poco más rápido, sin parar entre uno y otro.',sayS:'Trota suave 8 minutos y corre {n} km un poco más rápido.',pace:fmt(pc.M)+' /km',eff:'5–6 de 10',tips:['El final no es a tope: respiras más fuerte, pero todavía dices frases largas.','Sirve para practicar el ritmo de carrera con las piernas cansadas.','Registra la distancia y el tiempo totales.']},blocks:[Object.assign(easyBlock(ek,pc,'Corre suave '+fillN('{n}',ek)+' km'),{d:'A '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km. Debes poder conversar.'}),{z:3,t:'Termina más rápido',d:'{n} km',one:'Corre {n} km más rápido',min:Math.round(mk*pc.M/60)}]}}
+  if(mFinish){const mk=r05(km*(km>=24?0.35:0.25)),ek=r05(km-mk);return{type:'LM',z:3,tt:'Fondo con final más rápido',title:'Fondo con final más rápido',km,guide:{n:mk,say:'Corre los primeros '+fillN('{n}',ek)+' km suave y los últimos {n} km un poco más rápido, sin parar entre uno y otro.',sayS:'Trota suave 8 minutos y corre {n} km un poco más rápido.',pace:fmt(pc.M)+' /km',eff:'5–6 de 10',tips:['El final no es a tope: respiras más fuerte, pero todavía dices frases largas.','Registra la distancia y el tiempo totales.']},blocks:[Object.assign(easyBlock(ek,pc,'Corre suave '+fillN('{n}',ek)+' km'),{d:'A '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km. Debes poder conversar.'}),{z:3,t:'Termina más rápido',d:'{n} km',one:'Corre {n} km más rápido',min:Math.round(mk*pc.M/60)}]}}
   return{type:'long',z:2,title:'Fondo largo',km,guide:easyGuide(km,pc,{long:true}),blocks:[easyBlock(km,pc)]};
 }
 function testSession(pc){return{type:'test',z:5,title:'Prueba de 12 minutos',km:3,guide:{n:12,say:'Corre 12 minutos y mira cuántos kilómetros haces. Con eso calculamos tus ritmos.',eff:'9 de 10',tips:[]},blocks:[{z:1,t:'Calienta',d:'10 min de trote suave. Después, 3 veces: 15 segundos rápido y 45 caminando.',min:10},{z:5,t:'Prueba',one:'Corre 12 minutos',d:'Minutos 1 a 3: fuerte, sin salir a tope. Minutos 4 a 9: mantén ese ritmo. Minutos 10 a 12: acelera hasta terminar lo más fuerte que puedas. Anota la distancia y, si usas reloj, tu pulso promedio y máximo.',min:12},{z:1,t:'Cierra suave',d:'5 a 10 min caminando o trotando muy suave.',min:8}],test12:true}}
@@ -727,7 +728,7 @@ function testSession(pc){return{type:'test',z:5,title:'Prueba de 12 minutos',km:
 const fillN=(t,n)=>String(t).replace(/\{n\}/g,String(n).replace('.',','));
 const tw=x=>{const m=Math.floor(x/60),h=x%60===30;return m+(m===1?' minuto':' minutos')+(h?' y medio':'')};
 const TIP_LOG='Al terminar registra todo junto: la distancia y el tiempo totales, con calentamiento y cierre.';
-function hardSession(o){const wu={z:1,t:'Calienta',d:'12 min de trote muy suave. Después, 4 veces: 15 segundos rápido y 45 caminando.',min:14},cd={z:1,t:'Cierra suave',d:'10 min de trote muy suave o caminando.',min:10};
+function hardSession(o){const wu={z:1,t:'Calienta',d:'10 min de trote muy suave. Después, 4 veces: 15 segundos rápido y 45 caminando.',min:14},cd={z:1,t:'Cierra suave',d:'10 min de trote muy suave o caminando.',min:10};
   return{type:o.type,z:o.z,nor:o.nor,tt:o.tt,title:fillN(o.tt,o.n),km:o.km,guide:{n:o.n,say:o.say,pace:o.pace,eff:o.eff,tips:o.tips},blocks:[wu,{z:o.z,t:fillN(o.tt,o.n),d:fillN(o.say,o.n),min:o.min,rep:o.rep||null,one:o.one||null},cd]}}
 function qualitySession(t,km,pc,s,D,g,qi){
   const wuKm=(14+10)*60/((pc.E[0]+pc.E[1])/2),P=x=>fmt(x)+' /km',SLOW='Si no llegas al ritmo, baja un poco la velocidad. Es mejor hacerlas todas parejas que empezar rápido y no terminar.';
@@ -742,7 +743,7 @@ function qualitySession(t,km,pc,s,D,g,qi){
     if(!early&&!(g===5&&k>=10)&&(k<6?Math.floor(k/2):k)%2===1){const rk=(pc.I+pc.T)/2;
       return hardSession({type:'I',z:5,nor:true,tt:'Series: {n} veces 4 minutos',n:4,km:+(16*60/rk+12*60/((pc.E[0]+pc.E[1])/2)*0.6+wuKm).toFixed(1),min:28,pace:P(rk),eff:'7–8 de 10',
         say:'Corre fuerte 4 minutos, trota muy suave 3 minutos y repite. En total, {n} veces.',rep:{w:'Corre fuerte 4 minutos',r:'trotando muy suave',ws:240,rs:180},
-        tips:['Es el «4 × 4 noruego»: sube tu capacidad máxima.','No salgas a tope: la última debe salir igual que la primera.',SLOW,TIP_LOG]})}
+        tips:['Es el entrenamiento conocido como «4 × 4 noruego».','No salgas a tope: la última debe salir igual que la primera.',SLOW,TIP_LOG]})}
     const rep=early?400:(g===5&&k>=10?1000:800);
     const cap=rep===400?8:rep===800?6:5;
     const n=Math.min(cap,Math.max(4,Math.min(Math.round(work*1000/rep)+2,4+Math.floor((early?k:k-3)/2))+(rep===400?2:0)));
@@ -3439,6 +3440,39 @@ const lane=bs=>{const tot=bs.reduce((a,b)=>a+(b.min||1),0)||1;return`<div class=
 const totMin=ses=>(ses.blocks||[]).reduce((a,b)=>a+(b.min||0),0);
 /* sesión explicada por pasos: qué haces, a qué ritmo, cuánto descansas y cuántas veces */
 function laneSteps(ses){const G=ses.guide,B=[];for(const b of ses.blocks){if(b.rep)for(let i=0;i<(b.rep.n||G.n);i++){B.push({z:b.rep.z||b.z,min:b.rep.ws/60});B.push({z:1,min:b.rep.rs/60})}else B.push(b)}return B}
+/* ---- cómo preparar el reloj o la app para ESTA sesión (pasos según la ayuda oficial de cada una) ---- */
+const TRK={rk:'Runkeeper',st:'Strava',mi:'Mi Fitness (Xiaomi)',ot:'Otro reloj'};
+const SES_WHY={easy:'Construye tu resistencia sin cansarte de más.',long:'Te acostumbra a estar más tiempo corriendo: es la base para distancias largas.',walkrun:'Prepara piernas y tendones para correr seguido sin lesionarte.',LM:'Te enseña a mantener el ritmo con las piernas cansadas.',ST:'Suma mucho trabajo a buen ritmo con poco desgaste.',T:'Te enseña a sostener un ritmo rápido por más tiempo.',I:'Sube tu capacidad máxima: es lo que más ayuda a correr más rápido.',test:'Mide tu nivel para que tus ritmos sean los correctos.'};
+const r5=x=>Math.round(x/5)*5;
+/* tramos para programar: por tiempo si son cortos (el GPS falla en 400 u 800 m), por distancia si son de 1 km o más */
+function trkRows(ses){const G=ses.guide,K=v=>String(v).replace('.',',')+' km',R=[];
+  for(const b of ses.blocks){
+    if(b.rep){const rn=b.rep.n||G.n,q=/1 km/.test(b.rep.w);R.push({n:rn,on:q?'1 km':fmt(r5(b.rep.ws))+' min',off:fmt(b.rep.rs)+' min',soft:ses.type==='walkrun',m:/metros/.test(b.rep.w)?b.rep.w.replace(/^\D+/,''):'',ws:r5(b.rep.ws),rs:b.rep.rs,acc:!!b.rep.n})}
+    else if(b.one&&ses.type==='LM')R.push({l:'Más rápido',v:K(G.n)});
+    else if(b.z===2&&(ses.type==='easy'||ses.type==='long'||ses.type==='LM'))R.push({l:'Suave',v:K(ses.type==='LM'?+(ses.km-G.n).toFixed(1):ses.km)});
+    else if(b.one)R.push({l:ses.type==='test'?'Prueba':'Fuerte',v:b.min+' min'});
+    else if(b.min&&!/Cuida/.test(b.t))R.push({l:R.length?'Cierre':'Calentamiento',v:b.min+' min'})}
+  return R}
+const trkList=R=>`<div class="trk">${R.map(x=>x.n?`<div><b>Repetir ${x.n} ${x.n===1?'vez':'veces'}</b><span>${x.soft?'Trotar':'Rápido'} <b>${x.on}</b>${x.m?' (unos '+x.m+')':''}<br>${x.soft||x.acc?'Caminar':'Descanso'} <b>${x.off}</b></span></div>`:`<div><b>${x.l}</b><span><b>${x.v}</b></span></div>`).join('')}</div>`;
+/* sin repeticiones programadas: a qué minuto del cronómetro empieza y termina cada tramo */
+function trkClock(ses){let t=0;const o=[];for(const b of ses.blocks){if(b.rep&&!b.rep.n){for(let i=0;i<ses.guide.n;i++){const w=r5(b.rep.ws);o.push([i+1,fmt(t),fmt(t+w)]);t+=w+b.rep.rs}}else if(b.one&&ses.type==='T'){o.push([1,fmt(t),fmt(t+b.min*60)]);t+=b.min*60}else t+=(b.min||0)*60}
+  if(!o.length)return'';const w=ses.type==='walkrun';return`<p style="margin:10px 0 4px"><b>Sigue el tiempo de la pantalla</b></p><table class="tclk"><thead><tr><th>${o.length>1?'Vez':''}</th><th>${w?'Empieza a trotar':'Empieza rápido'}</th><th>${w?'Camina':'Afloja'}</th></tr></thead><tbody>${o.map(x=>`<tr><td>${o.length>1?x[0]:''}</td><td><b>${x[1]}</b></td><td>${x[2]}</td></tr>`).join('')}</tbody></table>`}
+function trkSteps(ses,app){
+  const G=ses.guide,R=trkRows(ses),plain=ses.type==='easy'||ses.type==='long',acc=R.some(x=>x.acc),test=ses.type==='test',LM=ses.type==='LM',z=zoneInfo(S(),2),k=String(ses.km).replace('.',','),int=Number.isInteger(ses.km),L=a=>`<ol class="trs">${a.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  const end='Al terminar, copia en <b>Registrar</b> la distancia y el tiempo totales.',tEnd='Anota en <b>Registrar</b> solo la distancia de esos 12 minutos.',see=(plain||LM)&&z?`Mira tu pulso: en lo suave, entre <b>${z.hr}</b>.`:'',accT=acc?'Al llegar a los '+k+' km, haz las 6 aceleraciones contando 20 segundos rápido y 1 minuto caminando.':'';
+  if(test)return L([app==='st'?'Toca <b>Grabar</b> y elige <b>Correr</b>.':app==='mi'?'En el reloj abre <b>Entrenamiento</b> y elige <b>Correr al aire libre</b>.':app==='rk'?'En la pestaña <b>Inicio</b> (Start) elige <b>Correr</b>.':'Elige el modo <b>Correr al aire libre</b>.','Apaga la <b>pausa automática</b>.','Calienta <b>sin grabar</b>. Empieza a grabar justo al iniciar la prueba.','Termina la grabación a los <b>12:00</b>. Así la distancia sale exacta.',tEnd]);
+  if(app==='rk'){
+    if(plain&&!acc)return L(['En la pestaña <b>Inicio</b> (Start) elige <b>Correr</b>. No hace falta programar nada.','En <b>Ajustes → Ajustes de actividad</b> (Activity Settings) activa los avisos de voz cada <b>1 km</b>, con distancia y ritmo.',`Corre hasta que diga <b>${k} km</b>. Tu ritmo: <b>${G.pace}</b>.`,end]);
+    return`<p>Créalo una vez y queda guardado en tu teléfono:</p>`+L(['<b>iPhone:</b> Inicio (Start) → Workout → Custom.<br><b>Android:</b> Inicio (Start) → Workout → One Offs → Create New Workout.','Ponle nombre: <b>'+esc(ses.title.replace('Versión corta: ',''))+'</b>.','Agrega esto, en este orden:'+trkList(R),R.some(x=>x.n)?'Para no escribir cada vuelta, usa la opción <b>Repeat</b> con el número de veces.':'','Toca <b>Save</b>, elige ese entrenamiento y empieza. La voz te avisa cuándo cambiar.',end])}
+  if(app==='st'){
+    if(plain||LM)return L(['Toca <b>Grabar</b> (Record) y elige <b>Correr</b>.','Desliza hacia arriba el panel de abajo y activa los <b>avisos de voz</b> (Audio Cues) de parciales: te dirá tu ritmo.',LM?`Corre suave los primeros <b>${R[0].v}</b> y luego a <b>${G.pace}</b> hasta los <b>${k} km</b>.`:`Corre hasta <b>${k} km</b>. Tu ritmo: <b>${G.pace}</b>.`,accT,end]);
+    return`<p>Strava graba la salida, pero su ayuda no explica cómo programar repeticiones. Hazlo así:</p>`+L(['Toca <b>Grabar</b> (Record) y elige <b>Correr</b>.','Desliza hacia arriba el panel de abajo y apaga la <b>pausa automática</b> (Auto-pause), para que el tiempo no se detenga.','Empieza a grabar al iniciar el calentamiento.',end])+trkClock(ses)}
+  if(app==='mi'){
+    if(plain||LM)return L(['En el reloj abre <b>Entrenamiento</b> y busca <b>Correr al aire libre</b>. Toca el icono de ajustes.','En <b>Recordatorios</b> activa <b>Distancia: 1 km</b>.',int?`Pon como objetivo <b>Distancia: ${k} km</b>, si tu reloj lo permite.`:'',LM?`Corre suave los primeros <b>${R[0].v}</b> y luego a <b>${G.pace}</b> hasta los <b>${k} km</b>.`:`Corre hasta <b>${k} km</b>. Tu ritmo: <b>${G.pace}</b>.`,see,accT,end]);
+    return`<p>El reloj trae cursos de intervalos ya hechos, pero no son los de tu plan. Para hacer los tuyos:</p>`+L(['Abre <b>Entrenamiento</b> y busca <b>Correr al aire libre</b>. Toca el icono de ajustes.','Apaga la <b>pausa automática</b>, para que el tiempo no se detenga.','Apaga el recordatorio de <b>Ritmo</b>: te avisaría también en los descansos.','Empieza a grabar al iniciar el calentamiento.',end])+trkClock(ses)}
+  if(plain||LM)return L(['Elige <b>Correr al aire libre</b> y espera a que encuentre el GPS.','Activa el aviso de vuelta cada <b>1 km</b>.',LM?`Corre suave los primeros <b>${R[0].v}</b> y luego a <b>${G.pace}</b> hasta los <b>${k} km</b>.`:`Corre hasta <b>${k} km</b>. Tu ritmo: <b>${G.pace}</b>.`,see,accT,end]);
+  return L(['Busca <b>Intervalos</b> o <b>Entrenamientos</b> en tu reloj o en su app.','Copia estos datos:'+trkList(R),'¿No tiene intervalos? Apaga la pausa automática y usa la tabla de abajo.',end])+trkClock(ses)}
+function trkHTML(ses){const a=TRK[DB.trk]?DB.trk:'rk';return`<details class="more" ${ui.trkOpen?'open':''}><summary data-act="trkTog">Configura tu reloj o app</summary><div class="chips" style="margin:4px 0 10px">${Object.entries(TRK).map(([k,n])=>`<button class="chip" data-act="trk" data-arg="${k}" aria-pressed="${a===k}">${n}</button>`).join('')}</div>${trkSteps(ses,a)}<p class="hint">Los nombres de los botones pueden cambiar según tu versión${a==='mi'?' o modelo. Son los de los Redmi Watch 4, 5 y 6':''}.</p></details>`}
 function guideHTML(ses,full){const G=ses.guide,F=t=>fillN(t,G.n),soft=ses.type==='walkrun';let k=0;
   return`<h2>${esc(ses.title)}</h2><p class="gsay">${esc(F(G.say))}</p>
    <div class="zgoal">${G.easy?`<div><small>Ritmo</small><span><b class="num">${G.pace.replace(' /km','')}</b> <small>/km</small></span></div>`:G.pace?`<div><small>${ses.type==='LM'?'Ritmo del final':'Ritmo al correr'}</small><span><b class="num">${G.pace.replace(' /km','')}</b> <small>/km</small></span></div>`:soft&&zoneInfo(S(),2)?`<div><small>Pulso al trotar</small><span><b class="num">♥ ${zoneInfo(S(),2).hr}</b> <small>lpm</small></span></div>`:`<div><small>Ritmo</small><span><b class="num">El tuyo</b></span></div>`}${G.easy?(zoneInfo(S(),2)?`<div><small>Pulso</small><span><b class="num">♥ ${zoneInfo(S(),2).hr}</b> <small>lpm</small></span></div>`:''):`<div><small>Esfuerzo</small><span><b class="num">${G.eff}</b></span></div>`}</div>
@@ -3446,7 +3480,7 @@ function guideHTML(ses,full){const G=ses.guide,F=t=>fillN(t,G.n),soft=ses.type==
    ${full?`<ol class="gst">${ses.blocks.map(b=>{k++;const nr=`<span class="gn z${b.z}">${k}</span>`;
      if(b.rep){const rn=b.rep.n||G.n;return`<li>${nr}<div><b class="grp">${b.rep.n?'Al terminar, repite':'Repite'} ${rn} ${rn===1?'vez':'veces'}</b><small class="mut"> · ${Math.round(b.min)} min con ${soft?'la caminata':'los descansos'}</small><div class="gbox"><div class="gw z${b.rep.z||b.z}"><b>${esc(b.rep.w)}</b>${soft?'':b.rep.n?`<span>${esc(b.rep.q)}</span>`:`<span>${b.rep.q?esc(b.rep.q)+' min':''}${b.rep.q&&G.pace===b.rep.q.replace('en ','')+' /km'?'':(b.rep.q?' · ':'')+'ritmo '+G.pace}</span>`}</div><div class="gw z1"><b>${b.rep.rl?esc(b.rep.rl):'Descansa '+tw(b.rep.rs)}</b>${b.rep.r?`<span>${esc(b.rep.r)}</span>`:''}</div></div></div></li>`}
      const d=b.one&&ses.type!=='test'?(G.pace?'Ritmo '+G.pace+'.':''):F(b.d);
-     return`<li>${nr}<div><b>${esc(b.one?F(b.one):b.t)}</b>${b.min?`<small class="mut"> · ${b.min} min</small>`:''}<span>${esc(d)}</span></div></li>`}).join('')}</ol>${G.tips.length?`<details class="more"><summary>Consejos para hacerlo bien</summary><ul class="gtip">${G.tips.map(t=>`<li>${t}</li>`).join('')}</ul></details>`:''}${ses.type==='test'?test12HTML(false):''}`:''}`}
+     return`<li>${nr}<div><b>${esc(b.one?F(b.one):b.t)}</b>${b.min?`<small class="mut"> · ${b.min} min</small>`:''}<span>${esc(d)}</span></div></li>`}).join('')}</ol>${SES_WHY[ses.type]?`<p class="gwhy"><b>Para qué sirve:</b> ${SES_WHY[ses.type]}</p>`:''}${trkHTML(ses)}${G.tips.length?`<details class="more"><summary>Consejos para hacerlo bien</summary><ul class="gtip">${G.tips.map(t=>`<li>${t}</li>`).join('')}</ul></details>`:''}${ses.type==='test'?test12HTML(false):''}`:''}`}
 function sessHTML(ses,full=true){
   if(ses&&ses.type==='cross')return crossHTML(ses);
   if(!ses)return'';
@@ -4279,6 +4313,8 @@ document.addEventListener('click',e=>{
     case 'wflag':wz.d[k]=!wz.d[k];if(k==='beginner'&&wz.d.beginner)wz.d.noMark=true;render();return;
     case 'wzPhotoDel':wz.d.photo=null;render();return;
     case 'zones':zonesSheet();return;
+    case 'trkTog':ui.trkOpen=!ui.trkOpen;return;
+    case 'trk':DB.trk=arg;ui.trkOpen=true;save();render();return;
     case 'celebNext':(ui.celebQ||[]).shift();celebShow();render();return;
     case 'celebGo':ui.celebQ=[];ui.celebAfter='';ui.modal='';go(arg);return;
     case 'closeModal':ui.modal='';ui.sheetFn=null;render();return;

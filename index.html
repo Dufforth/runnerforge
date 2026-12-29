@@ -2992,10 +2992,10 @@ const FM={have:new Set(),key:id=>DB.active+'/'+id,
 FM.init();
 /* guarda la captura y lo elegido; la imagen se convierte una sola vez */
 async function fcKeep(){const F=FC;if(!F||!F.cv||!F.ok)return;const k=F.key,cv=F.cv;try{if(!F.blob||F.blobOf!==cv){const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.92));if(!b)throw 0;F.blob=b;F.blobOf=cv}if(F.cv!==cv||F.gone)return;
-  await FM.put(k,{v:1,img:F.blob,col:F.col,ini:F.ini.map(p=>({x:p[0],y:p[1],a:p.a})),auto:F.auto,both:F.both,hide:F.hide,pace:F.pace,ttl:F.ttl,cr:F.cr});if(!F.saved){F.saved=true;if(FC===F)render()}}catch(e){if(FC===F&&!F.warn){F.warn=true;toast('No pude guardar la captura en este teléfono. Descarga tu tarjeta.')}}}
+  await FM.put(k,{v:2,img:F.blob,col:F.col,ini:F.ini.map(p=>({x:p[0],y:p[1],a:p.a})),auto:F.auto,both:F.both,hide:F.hide,pace:F.pace,ttl:F.ttl,cr:F.cr});if(!F.saved){F.saved=true;if(FC===F)render()}}catch(e){if(FC===F&&!F.warn){F.warn=true;toast('No pude guardar la captura en este teléfono. Descarga tu tarjeta.')}}}
 async function fcOpenSaved(){const F=FC;let r=null;try{r=await Promise.race([FM.get(F.key),new Promise((_,no)=>setTimeout(no,5000))])}catch(e){}if(FC!==F||F.cv)return;F.load=false;if(!r||!r.img){render();return}
  const url=URL.createObjectURL(r.img),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);if(FC!==F||F.cv)return;const c=fcCv(im.width,im.height);c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0);
-  Object.assign(F,{cv:c,blob:r.img,blobOf:c,col:r.col||null,ini:(r.ini||[]).map(p=>Object.assign([p.x,p.y],{a:p.a})),auto:!!r.auto,both:!!r.both,kept:true,seen:1,hide:r.hide!==false,pace:r.pace!==false,ttl:r.ttl||'',cr:r.cr||'g',saved:true});fcWork()};im.onerror=()=>{URL.revokeObjectURL(url);if(FC===F)render()};im.src=url}
+  Object.assign(F,{cv:c,blob:r.img,blobOf:c,col:r.col||null,ini:(r.ini||[]).map(p=>Object.assign([p.x,p.y],{a:p.a})),auto:!!r.auto,both:!!r.both,kept:true,seen:1,hide:r.v>=2&&r.hide===true,pace:r.pace!==false,ttl:r.ttl||'',cr:r.cr||'g',saved:true});fcWork()};im.onerror=()=>{URL.revokeObjectURL(url);if(FC===F)render()};im.src=url}
 /* --- tarjeta: la captura se procesa en el teléfono --- */
 let FC=null;const FCW=900,FCS=462;
 const FC_T={d:{n:'Oscura',bg:'18,23,26',ink:'#fff',acc:'#f08a4b',foot:'rgba(13,17,20,.95)',land:[25,32,37],green:[24,38,34],water:[24,44,58],road:[80,90,98],line:['#ffb066','#ff7a3d','#e8452a']},
@@ -3096,7 +3096,7 @@ function fcHTML(){const st=S(),l=fondoById(FC&&FC.id);if(!l)return'';const chip=
    <div class="cardwrap"><canvas id="fcmap" class="cardcv" style="cursor:crosshair;touch-action:manipulation" aria-label="Tu captura con la ruta marcada"></canvas></div>
    <div class="row" style="gap:8px;align-items:center">${up('Otra captura')}${FC.ok&&!FC.pick?'<button class="lnk sm" style="margin-top:12px" data-act="fcPick">La línea roja no es mi ruta</button>':''}</div>${FC.saved?'<p class="hint">Guardada solo en este teléfono. <button class="lnk sm" data-act="fcDrop">Quitar</button></p>':''}
    <h3 style="margin-top:18px">2. Tu tarjeta</h3>${fcReady()?`<div class="cardwrap"><canvas id="fccard" class="cardcv" style="cursor:default;touch-action:auto" aria-label="Vista previa de tu tarjeta"></canvas></div>
-   <label class="row" style="margin-top:14px;font-weight:600;gap:8px;align-items:center"><input type="checkbox" data-act="fcHide" ${FC.hide?'checked':''} style="width:22px;height:22px;accent-color:var(--tar)"> Ocultar salida y llegada</label>${FC.hide&&!FC.ini.length?'<div class="notice bad">Todavía se ve dónde empiezas. Toca tu salida en el mapa de arriba para ocultarla.</div>':'<p class="hint">Tapa unos 200 metros alrededor, para no mostrar dónde vives.</p>'}
+   <label class="row" style="margin-top:14px;font-weight:600;gap:8px;align-items:center"><input type="checkbox" data-act="fcHide" ${FC.hide?'checked':''} style="width:22px;height:22px;accent-color:var(--tar)"> Ocultar salida y llegada</label>${FC.hide&&!FC.ini.length?'<div class="notice bad">Todavía se ve dónde empiezas. Toca tu salida en el mapa de arriba para ocultarla.</div>':'<p class="hint">Actívalo si sales de tu casa: tapa unos 200 metros alrededor.</p>'}
    <label class="f">Formato</label><div class="chips">${chip('fcFmt','v',fcFmt()==='v','Vertical')}${chip('fcFmt','h',fcFmt()==='h','Historia')}</div><p class="hint">${fcFmt()==='h'?'Llena la pantalla en historias de Instagram y estados de WhatsApp.':'Para publicaciones y chats.'}</p>
    <label class="f">Estilo</label><div class="chips">${Object.entries(FC_T).map(([k,v])=>chip('fcTheme',k,fcTh()===k,v.n)).join('')}</div>
    <label class="f">Título</label><div class="chips">${Object.entries(T).map(([k,t])=>chip('fcTtl',k,tk===k,t.join(' ').charAt(0)+t.join(' ').slice(1).toLowerCase().replace(/(\d+)k/,'$1K'))).join('')}</div>
@@ -3118,7 +3118,7 @@ function fondoClick(a,arg){switch(a){
   case 'fondosAll':ui.fondosAll=!ui.fondosAll;render();return true;
   case 'feOpen':{const l=fondoById(arg);if(!l)return true;ui.fe={id:l.id,date:l.date,city:l.city||'',dist:fmtKm(l.distKm),time:fmt(l.timeSec)};ui.modal='';ui.sheetFn=fondoEditHTML;render();return true}
   case 'feSave':fondoSave();return true;
-  case 'fcOpen':if(!fondoById(arg))return true;FC={id:arg,key:FM.key(arg),load:true,cv:null,col:null,ini:[],hid:[],hide:true,pace:true,ttl:'',cr:'g'};ui.modal='';ui.sheetFn=fcHTML;render();fcOpenSaved();return true;
+  case 'fcOpen':if(!fondoById(arg))return true;FC={id:arg,key:FM.key(arg),load:true,cv:null,col:null,ini:[],hid:[],hide:DB.fcHide===true,pace:true,ttl:'',cr:'g'};ui.modal='';ui.sheetFn=fcHTML;render();fcOpenSaved();return true;
   case 'fcDrop':FC.gone=true;FM.del(FC.key).then(()=>FM.mark());Object.assign(FC,{cv:null,blob:null,saved:false,ok:false,full:null,route:null,bb:null,ini:[],hid:[]});render();toast('Captura quitada');return true;
   case 'fcClose':FC=null;ui.sheetFn=null;render();return true;
   case 'fcPick':FC.pick=true;render();return true;
@@ -4364,7 +4364,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.act==='cardPhoto'&&t.files&&t.files[0]){const id=t.dataset.arg;readPhoto(t.files[0],d=>{const l=(S().logs||[]).find(x=>x.id===id);if(l){l.photo=d;delete l.cardPos;Object.assign(ui.card,cardPosOf(l,ui.card.fmt));if(!save2())return;render()}},1280,false);return}
   if(t.id==='fccity'){save();return}
   if(t.dataset.act==='fcImg'&&t.files&&t.files[0]){fcLoad(t.files[0]);return}
-  if(t.dataset.act==='fcHide'&&FC){FC.hide=t.checked;if(FC.full)fcHide();render();fcKeep();return}
+  if(t.dataset.act==='fcHide'&&FC){FC.hide=DB.fcHide=t.checked;save();if(FC.full)fcHide();render();fcKeep();return}
   if(t.dataset.act==='fcPace'&&FC){FC.pace=t.checked;render();fcKeep();return}
   if(t.dataset.act==='cardTag'){ui.card.tag=t.checked;cardDraw();return}
   if(t.dataset.act==='racePhoto'&&t.files&&t.files[0]){const id=t.dataset.arg;readPhoto(t.files[0],d=>{const l=(S().logs||[]).find(x=>x.id===id);if(l){l.photo=d;if(!save2())return;render();toast('Foto guardada')}},1280,false);return}

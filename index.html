@@ -3584,7 +3584,7 @@ function vHoy(){
     <div class="lvrow">
      <div class="lvinfo"><div class="row" style="flex-wrap:nowrap"><b class="lvn">Nivel ${g.lvl}</b><span class="sp"></span>${g.streak?`<span class="lvstreak">${flameSVG(1,15)}${g.streak} ${g.streak===1?'semana':'semanas'}</span>`:''}</div>
       <div class="xpbar" aria-label="Experiencia hacia el siguiente nivel"><i style="width:${g.lvlXp/250*100}%"></i></div><small class="lvxp">${g.lvlXp} / 250 XP para el nivel ${g.lvl+1}</small></div></div>
-    <div class="row lvsub">${raceV(st).v?metalTag(rk,st)+`<span class="tag" style="background:#ffffff1f;color:#fff">${esc(estLabel(st))}</span>`:'<span class="tag" style="background:#ffffff1f;color:#fff">Tu insignia (Bronce, Plata, Oro…) aparecerá con tu primera carrera</span>'}</div>
+    <div class="row lvsub">${raceV(st).v?metalTag(rk,st):'<span class="tag" style="background:#ffffff1f;color:#fff">Tu insignia (Bronce, Plata, Oro…) aparecerá con tu primera carrera</span>'}</div>
     ${weekDaysHTML(st)}
   </section>
   ${misionHTML(st,ses,str,done,sdone,mdone)}
@@ -3687,7 +3687,7 @@ function vPlan(){
   <section class="card">
     <div class="row"><h3>Carreras</h3><span class="sp"></span><button class="btn sm" data-act="raceSheet">+ Agregar</button></div>
     <p class="hint">Agrega tus carreras y elige cuál prepara tu plan. Toca el día de la carrera para ver el cuadro de parciales.</p>
-    ${goalTip(st)}<ul class="loglist" style="margin-top:8px">${races.length?races.map(r=>{const lv=raceCheck(st,r).lvl;return`<li><span class="dot z5"></span><div class="sp"><b>${r.goal?'<span class="keys">★</span> ':''}${esc(r.name||'Carrera')}</b> · ${distName(r.dist)}${r.trail?' trail':''}<br><small>${DAYS_L[dayIdx(r.date)]} ${dm(r.date)} · ${r.goal?'tu meta':goalAhead(p)&&r.date<p.goal.raceDate?'preparación':'no es tu meta'}${r.trail?' · '+TERR[r.terr||'sendero'].toLowerCase():' · estimado '+fmt(predict(st.vdot||30,kmOf(r.dist)*1000))}</small>${lv==='no'?'<br><small style="color:var(--r)"><b>Muy pronto para ti.</b> Toca Editar para ver mi consejo.</small>':lv==='justo'?'<br><small>Llegas justo: córrela suave.</small>':''}<div class="row" style="gap:4px 14px"><button class="lnk sm" style="padding-left:0" data-act="editRace" data-arg="${r.id}">Editar</button>${!r.goal&&MAINS.includes(+r.dist)?`<button class="lnk sm" data-act="goalRace" data-arg="${r.id}">Hacer mi meta</button>`:''}<button class="lnk sm" data-act="${r.goal?'delGoalRace':'delRace'}" data-arg="${r.id}">${ui.confirm===r.id?'¿Seguro?':'Quitar'}</button></div></div></li>`}).join(''):'<li class="mut">Sin carreras próximas.</li>'}</ul>
+    ${goalTip(st)}<ul class="loglist" style="margin-top:8px">${races.length?races.map(r=>{const lv=raceCheck(st,r).lvl;return`<li><span class="dot z5"></span><div class="sp"><b>${r.goal?'<span class="keys">★</span> ':''}${esc(r.name||'Carrera')}</b> · ${distName(r.dist)}${r.trail?' trail':''}<br><small>${DAYS_L[dayIdx(r.date)]} ${dm(r.date)} · ${r.goal?'tu meta':goalAhead(p)&&r.date<p.goal.raceDate?'preparación':'no es tu meta'}${r.trail?' · '+TERR[r.terr||'sendero'].toLowerCase():(lv==='ok'?' · estimado '+fmt(predict(st.vdot||30,kmOf(r.dist)*1000)):'')}</small>${lv==='no'?'<br><small style="color:var(--r)"><b>Muy pronto para ti.</b> Toca Editar para ver mi consejo.</small>':lv==='justo'?'<br><small>Llegas justo: córrela suave.</small>':''}<div class="row" style="gap:4px 14px"><button class="lnk sm" style="padding-left:0" data-act="editRace" data-arg="${r.id}">Editar</button>${!r.goal&&MAINS.includes(+r.dist)?`<button class="lnk sm" data-act="goalRace" data-arg="${r.id}">Hacer mi meta</button>`:''}<button class="lnk sm" data-act="${r.goal?'delGoalRace':'delRace'}" data-arg="${r.id}">${ui.confirm===r.id?'¿Seguro?':'Quitar'}</button></div></div></li>`}).join(''):'<li class="mut">Sin carreras próximas.</li>'}</ul>
   </section>
   <section class="card"><h3>Tus zonas</h3><p class="hint">${esc(markSource(st))}. Se actualizan al registrar una carrera más rápida o con «Ajustar mis zonas».</p>${zonesTable(st)}<button class="btn ghost sm" style="margin-top:8px" data-act="zadjOpen">Ajustar mis zonas (prueba 12 min)</button></section>
   <details class="card more"><summary>Cómo se ajusta tu plan</summary>
@@ -3821,7 +3821,9 @@ function nextGoalCard(st){
    <p class="hint">Se cumple cuando una carrera o prueba muestre que ya puedes lograrlo.</p></section>`;
 }
 
-const estDist=st=>DIST[st.profile.goal.dist]?st.profile.goal.dist:5;
+/* distancia de la insignia y del tiempo estimado: la que de verdad corrió (mejor carrera o marca del perfil), nunca la de una meta pendiente */
+const nearD=km=>Object.keys(DIST).map(Number).sort((a,b)=>Math.abs(kmOf(a)-km)-Math.abs(kmOf(b)-km))[0];
+const estDist=st=>{const rv=raceV(st),m=st.profile.mark;return rv.src==='race'?nearD(+rv.log.distKm):m&&DIST[m.dist]?+m.dist:5};
 function raceSrcText(st){const rv=raceV(st);if(rv.src==='race')return'Según tu mejor carrera: '+fmt(rv.log.timeSec)+' en '+bucketName(raceBucket(+rv.log.distKm))+', '+dm(rv.log.date)+'. Solo cuentan carreras.';return'Según la marca de tu perfil. Se actualiza con tus carreras.'}
 function estLabel(st,short){const d=estDist(st);return(short?'':'Tu ')+DIST_N[d]+' estimado: '+fmt(predict(RV(st),DIST[d]))}
 function markSource(st){
@@ -3835,7 +3837,7 @@ function markSource(st){
   if(!c.length)return'Calculado con tu prueba inicial';
   c.sort((x,y)=>y.v-x.v||(x.date<y.date?1:-1));return'Calculado con tu mejor marca: '+c[0].txt+', '+dm(c[0].date)}
 
-const metalTag=(rk,st)=>{const d=estDist(st);return`<a class="metal" href="#logros" style="--mc:${rk.color}"><svg class="mfl" viewBox="0 0 100 100" width="16" height="16" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#fff"/><g transform="translate(50 52) scale(.62) translate(-55 -50)"><path d="M44 90 C27 88 20 74 26 61 C31 50 42 46 46 35 C51 42 51 49 49 55 C57 48 63 38 63 25 C63 19 61 14 58 9 C76 19 87 37 85 56 C83 75 67 92 44 90 Z" fill="${rk.color}"/></g></svg>${esc(rk.name)}${rk.next?` · próximo: ${esc(rk.next)} en ${fmt(timeForGrade(st.profile,rk.to,DIST[d]))}`:' · insignia máxima'}</a>`};
+const metalTag=(rk,st)=>{const bb=bestBadge(st),d=estDist(st),dn=bb?bdName(bb.b):DIST_N[d],nx=bb?badgeNext(st,bb):null;if(bb)rk=bb.rk;const need=nx?nx.need:rk.next?timeForGrade(st.profile,rk.to,DIST[d]):0;return`<a class="metal" href="#logros" style="--mc:${rk.color}"><svg class="mfl" viewBox="0 0 100 100" width="16" height="16" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#fff"/><g transform="translate(50 52) scale(.62) translate(-55 -50)"><path d="M44 90 C27 88 20 74 26 61 C31 50 42 46 46 35 C51 42 51 49 49 55 C57 48 63 38 63 25 C63 19 61 14 58 9 C76 19 87 37 85 56 C83 75 67 92 44 90 Z" fill="${rk.color}"/></g></svg>${esc(rk.name)} en ${dn}: ${fmt(bb?bb.l.timeSec:predict(RV(st),DIST[d]))}</a><span class="tag" style="background:#ffffff1f;color:#fff">${rk.next?`Para ${esc(rk.next)}: ${dn} en menos de ${fmt(need)}`:'Llegaste a la insignia máxima'}</span>`};
 
 const MAINS=[5,10,15,21,42],TERR={sendero:'Sendero o tierra',cerro:'Cerro o montaña',arena:'Arena'};
 const goalAhead=p=>!!(p.goal.raceDate&&p.goal.raceDate>=today());
@@ -4147,7 +4149,7 @@ const CH={
       if(w.plan!=null)o+=`<rect x="${x+bw*.12}" y="${pt+ih-w.plan/mx*ih}" width="${bw*.76}" height="${w.plan/mx*ih}" rx="3" fill="var(--n)" opacity=".55"/>`;
       o+=`<rect x="${x+bw*.28}" y="${pt+ih-w.km/mx*ih}" width="${bw*.44}" height="${w.km/mx*ih}" rx="3" fill="var(--tar)"/>`;
       if(W>520||i%2===ws.length%2)o+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${w.label}</text>`});return o},
-  vdot(st,W,H){const pts=[...(st.vhist||[])].sort((a,b)=>a.date<b.date?-1:1);const p=st.profile,d=estDist(st),M=DIST[d],T=v=>predict(v,M);
+  vdot(st,W,H){const pts=[...(st.vhist||[])].sort((a,b)=>a.date<b.date?-1:1);const p=st.profile,d=p.goal.type==='improve'&&p.goal.targetSec&&DIST[p.goal.dist]?p.goal.dist:estDist(st),M=DIST[d],T=v=>predict(v,M);
     const tgt=p.goal.type==='improve'&&p.goal.targetSec&&p.goal.dist===d?p.goal.targetSec:null;
     const first={date:p.created,v:st.vinit||st.vdot||30};const all=[first,...pts];
     let best=first.v;const line=[[first.date,first.v]];for(const x of pts){best=Math.max(best,x.v);line.push([x.date,best])}line.push([today(),best]);
@@ -4323,9 +4325,9 @@ function renderWizard(){
     <label class="f">Altura sobre el nivel del mar</label><div class="chips">${wch('altitude','low','Bajo 1500 m')}${wch('altitude','high','Sobre 1500 m')}</div>`;
   if(s===7){const pd=buildProfile(),V=pd.mark?vdot(DIST[pd.mark.dist],pd.mark.sec):null;
     b=`<h2>Listo, ${esc(d.name.split(' ')[0])}</h2>
-    ${V?`<div class="card bib"><small>Tu ${DIST_N[DIST[pd.goal.dist]?pd.goal.dist:5]} estimado</small><h1>${fmt(predict(V,DIST[DIST[pd.goal.dist]?pd.goal.dist:5]))}</h1><p class="mut">Insignia ${esc(rankOf(V,pd).name)} · calculado con tu marca de ${fmt(pd.mark.sec)} en ${DIST_N[pd.mark.dist]}</p>
+    ${V?`<div class="card bib"><small>Tu marca en ${DIST_N[pd.mark.dist]}</small><h1>${fmt(pd.mark.sec)}</h1><p class="mut">Insignia ${esc(rankOf(V,pd).name)} en ${DIST_N[pd.mark.dist]}. Tus ritmos salen de esta marca:</p>
      <table><tbody>${[2,4,5].map(z=>{const zp=zonePaces(V)[z];return`<tr><td><span class="tag z${z}"><span class="dot z${z}"></span>Z${z} · ${ZN[z]}</span></td><td class="n">${fmt(zp[0])}–${fmt(zp[1])} /km</td></tr>`}).join('')}
-     ${[5,10,15,21].map(x=>`<tr><td>${DIST_N[x]} estimado</td><td class="n">${fmt(predict(V,DIST[x]))}</td></tr>`).join('')}</tbody></table></div>`:pd.exp==='never'?`<div class="notice">${pd.walkFirst?'Empezaremos con 2 semanas de caminata rápida para preparar tu cuerpo. Después pasarás a trote y caminata, sin prisa.':'Empezarás alternando trote y caminata. Poco a poco los tramos de trote se alargan.'}</div>`:'<div class="notice">Tu primera semana incluye una prueba de 12 minutos para calcular tus ritmos.</div>'}
+     ${[5,10,15,21].map(x=>`<tr><td>${DIST_N[x]}${+x===+pd.mark.dist?'':x>pd.mark.dist?' si entrenas para ella':' estimado'}</td><td class="n">${fmt(predict(V,DIST[x]))}</td></tr>`).join('')}</tbody></table></div>`:pd.exp==='never'?`<div class="notice">${pd.walkFirst?'Empezaremos con 2 semanas de caminata rápida para preparar tu cuerpo. Después pasarás a trote y caminata, sin prisa.':'Empezarás alternando trote y caminata. Poco a poco los tramos de trote se alargan.'}</div>`:'<div class="notice">Tu primera semana incluye una prueba de 12 minutos para calcular tus ritmos.</div>'}
     ${pd.altitude==='high'?'<p class="hint">En altura, corre por sensación y pulso: los ritmos pueden ser algo más lentos.</p>':''}
     ${wz.edit?'':'<p class="hint">Tus datos se guardan solo en este teléfono. Podrás hacer respaldos en Google Drive desde Perfil.</p>'}`;}
   return`<div class="wz"><div class="wrap"><div class="row" style="padding-top:14px"><b class="brand" style="color:var(--ink)">${logoSVG(26)}<span>RUNNER<b>FORGE</b></span></b><small class="mut">${wz.single?'Cambiar: '+WZ[s].toLowerCase():`${s+1} de ${WZ.length}`}</small></div>

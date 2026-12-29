@@ -2974,6 +2974,9 @@ function fondoSave(){const f=ui.fe,l=fondoById(f.id),er=document.getElementById(
 
 /* --- tarjeta: la captura se procesa en el teléfono y no se guarda --- */
 let FC=null;const FCW=900,FCS=462;
+const FC_T={d:{n:'Oscura',bg:'18,23,26',ink:'#fff',acc:'#f08a4b',foot:'rgba(13,17,20,.95)',land:[25,32,37],green:[24,38,34],water:[24,44,58],road:[80,90,98],line:['#ffb066','#ff7a3d','#e8452a']},
+ l:{n:'Blanca',bg:'255,255,255',ink:'#1c2226',acc:'#d24a2b',foot:'#1c2226',land:[247,247,245],green:[225,240,229],water:[211,230,241],road:[-62,-56,-50],line:['#f58a3c','#e8602f','#cf3f24']}};
+const fcTh=()=>DB.fcTheme==='l'?'l':'d';
 const fcCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const fcNavy=(R,G,B)=>B-R>32&&B-G>20&&B<155&&R+G+B<345;
 const fcCls=col=>!col||fcNavy(...col)?fcNavy:(R,G,B)=>Math.abs(R-col[0])+Math.abs(G-col[1])+Math.abs(B-col[2])<85;
@@ -3009,8 +3012,10 @@ function fcBuild(){const cv=FC.cv,W=cv.width,H=cv.height,f=W/FCS,N=W*H,is=fcCls(
  for(const[x,y]of T.P){const v=T.P.filter(q=>q[2]>0&&Math.abs(q[0]-x)<48&&Math.abs(q[1]-y)<48&&Math.hypot(q[0]-x,q[1]-y)<48).map(q=>q[2]).sort((p,q)=>p-q),r=Math.max(2.4,(v.length?v[v.length>>1]:2)+.6);rs.push(r);m.beginPath();m.arc((x+.5)*f,(y+.5)*f,r*f,0,7);m.fill()}
  rs.sort((p,q)=>p-q);FC.mask=M;FC.wd=(rs[rs.length>>1]||3)*f*2;FC.len=T.P.length*1.12*f;FC.ok=T.P.length>60;
  const grow=(src,q)=>{const o=src.slice();for(let y=0;y<H;y++){for(let x=0,c=-99;x<W;x++){if(src[y*W+x])c=x;if(x-c<=q)o[y*W+x]=1}for(let x=W-1,c=1e6;x>=0;x--){if(src[y*W+x])c=x;if(c-x<=q)o[y*W+x]=1}}const z=o.slice();for(let x=0;x<W;x++){for(let y=0,c=-99;y<H;y++){if(o[y*W+x])c=y;if(y-c<=q)z[y*W+x]=1}for(let y=H-1,c=1e6;y>=0;y--){if(o[y*W+x])c=y;if(c-y<=q)z[y*W+x]=1}}return z};lb=grow(lb,5);
- for(let i=0;i<N;i++){const r=d[4*i],g=d[4*i+1],b=d[4*i+2],y=(r+g+b)/3,t=Math.max(0,Math.min(1,(236-y)/75))*(b>=r?1:.25),wa=b-r>45&&y>170,o=wa?[24,44,58]:g-r>14&&g>=b?[24,38,34]:[25,32,37];d[4*i]=o[0]+(wa?0:t*80);d[4*i+1]=o[1]+(wa?0:t*90);d[4*i+2]=o[2]+(wa?0:t*98);d[4*i+3]=lb[i]?0:255}
- a.putImageData(I,0,0);const F=fcCv(W,H),g=F.getContext('2d');let S0=A;for(let k=0;k<4;k++){const n=fcCv(S0.width/2,S0.height/2);n.getContext('2d').drawImage(S0,0,0,n.width,n.height);S0=n}g.fillStyle='#192025';g.fillRect(0,0,W,H);for(let k=0;k<10;k++)g.drawImage(S0,0,0,W,H);g.drawImage(A,0,0);FC.map=F;fcRoute()}
+ const src=new Uint8ClampedArray(d);FC.maps={};
+ for(const[key,Q]of Object.entries(FC_T)){for(let i=0;i<N;i++){const r=src[4*i],g=src[4*i+1],b=src[4*i+2],y=(r+g+b)/3,t=Math.max(0,Math.min(1,(236-y)/75))*(b>=r?1:.25),wa=b-r>45&&y>170,o=wa?Q.water:g-r>14&&g>=b?Q.green:Q.land;for(let k=0;k<3;k++)d[4*i+k]=o[k]+(wa?0:t*Q.road[k]);d[4*i+3]=lb[i]?0:255}
+  a.putImageData(I,0,0);const F=fcCv(W,H),g=F.getContext('2d');let S0=A;for(let k=0;k<4;k++){const n=fcCv(S0.width/2,S0.height/2);n.getContext('2d').drawImage(S0,0,0,n.width,n.height);S0=n}g.fillStyle=`rgb(${Q.land})`;g.fillRect(0,0,W,H);for(let k=0;k<10;k++)g.drawImage(S0,0,0,W,H);g.drawImage(A,0,0);FC.maps[key]=F}
+ fcRoute()}
 /* aplica lo dibujado o borrado a mano, suaviza el borde y oculta salida y llegada */
 function fcRoute(){const W=FC.cv.width,H=FC.cv.height,Z=fcCv(W,H),z=Z.getContext('2d',{willReadFrequently:true});z.drawImage(FC.mask,0,0);z.lineCap=z.lineJoin='round';
  for(const s of FC.strokes){z.globalCompositeOperation=s.del?'destination-out':'source-over';z.strokeStyle='#fff';z.lineWidth=s.del?34:FC.wd;z.beginPath();s.p.forEach((p,i)=>z[i?'lineTo':'moveTo'](p[0],p[1]));if(s.p.length===1)z.lineTo(s.p[0][0]+.1,s.p[0][1]);z.stroke()}z.globalCompositeOperation='source-over';
@@ -3022,29 +3027,29 @@ function fcHide(){const l=fondoById(FC.id),Z=FC.full,V=fcCv(Z.width,Z.height),v=
 const fcReady=()=>!!(FC&&FC.route&&FC.bb&&(!FC.hide||FC.ini.length));
 function fcTitles(st,l){const mx=Math.max(+st.profile.longest||0,...(st.logs||[]).filter(x=>x!==l&&x.date<=l.date&&(x.kind==='run'&&x.type!=='walkrun'||x.kind==='race')).map(x=>+x.distKm||0)),g=st.profile.goal||{},T={sem:['FONDO','DE LA','SEMANA']};if(l.distKm>mx)T.max=['MI FONDO','MÁS','LARGO'];if(g.type==='complete'&&DIST_N[g.dist]&&g.dist>=10)T.meta=['RUMBO','A MIS',DIST_N[g.dist].toUpperCase()];return T}
 const FC_CR={g:'Google',a:'Apple',o:'OpenStreetMap'};
-function fcCard(cv){const st=S(),l=fondoById(FC.id);if(!l||!fcReady())return;const CW=1080,CH=1440,c=cv.getContext('2d');cv.width=CW;cv.height=CH;const C='#e0552f',C2='#f08a4b',D='#12171a',[x0,y0,x1,y1]=FC.bb,bw=Math.max(40,x1-x0),bh=Math.max(40,y1-y0),tall=bh/bw>1.15,B=tall?[430,110,580,1170]:[90,350,900,610],k=Math.min(B[2]/bw,B[3]/bh,2.4),ox=B[0]+(B[2]-bw*k)/2-x0*k,oy=B[1]+(B[3]-bh*k)/2-y0*k,W=FC.cv.width,H=FC.cv.height;
+function fcCard(cv){const st=S(),l=fondoById(FC.id);if(!l||!fcReady())return;const CW=1080,CH=1440,c=cv.getContext('2d');cv.width=CW;cv.height=CH;const C='#e0552f',Q=FC_T[fcTh()],C2=Q.acc,D=`rgb(${Q.bg})`,INK=Q.ink,[x0,y0,x1,y1]=FC.bb,bw=Math.max(40,x1-x0),bh=Math.max(40,y1-y0),tall=bh/bw>1.15,B=tall?[430,110,580,1170]:[90,350,900,610],k=Math.min(B[2]/bw,B[3]/bh,2.4),ox=B[0]+(B[2]-bw*k)/2-x0*k,oy=B[1]+(B[3]-bh*k)/2-y0*k,W=FC.cv.width,H=FC.cv.height;
  const TT=fcTitles(st,l),ti=TT[FC.ttl]||TT.max||TT.sem,dt=cardDate(l.date);
- const layer=src=>{const t=fcCv(CW,CH);t.getContext('2d').drawImage(src,ox,oy,W*k,H*k);return t},mp=layer(FC.map),q=mp.getContext('2d'),tp=H>W*1.5?H*.125:0,bt=H>W*1.5?H*.945:H;
+ const layer=src=>{const t=fcCv(CW,CH);t.getContext('2d').drawImage(src,ox,oy,W*k,H*k);return t},mp=layer(FC.maps[fcTh()]),q=mp.getContext('2d'),tp=H>W*1.5?H*.125:0,bt=H>W*1.5?H*.945:H;
  q.globalCompositeOperation='destination-out';[[ox,0,1,0],[ox+W*k,0,-1,0],[0,oy+tp*k,0,1],[0,oy+bt*k,0,-1]].forEach(([x,y,a,b])=>{const g=q.createLinearGradient(x,y,x+a*110,y+b*110);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,CW,CH)});
  // la zona oculta se oscurece entera: el mapa borrado bajo la línea también delataría la salida
  FC.hid.forEach(([x,y,r])=>{const X=ox+x*k,Y=oy+y*k,Q=r*k*1.25,g=q.createRadialGradient(X,Y,0,X,Y,Q);g.addColorStop(0,'#000');g.addColorStop(.78,'#000');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.beginPath();q.arc(X,Y,Q,0,7);q.fill()});
  c.fillStyle=C;rr(c,0,0,CW,CH,60);c.fill();c.save();rr(c,16,16,CW-32,CH-32,44);c.clip();c.fillStyle=D;c.fillRect(0,0,CW,CH);c.drawImage(mp,0,0);
- const shade=(a,b,e,g,s)=>{const G=c.createLinearGradient(a,b,e,g);s.forEach(([o,v])=>G.addColorStop(o,`rgba(18,23,26,${v})`));c.fillStyle=G;c.fillRect(0,0,CW,CH)};
+ const shade=(a,b,e,g,s)=>{const G=c.createLinearGradient(a,b,e,g);s.forEach(([o,v])=>G.addColorStop(o,`rgba(${Q.bg},${v})`));c.fillStyle=G;c.fillRect(0,0,CW,CH)};
  if(tall)shade(330,0,640,0,[[0,1],[1,0]]);else{shade(0,190,0,400,[[0,1],[1,0]]);shade(0,930,0,1120,[[0,0],[1,1]])}
- const body=layer(FC.route),x=body.getContext('2d'),g=x.createLinearGradient(0,B[1],0,B[1]+B[3]);g.addColorStop(0,'#ffb066');g.addColorStop(.5,'#ff7a3d');g.addColorStop(1,'#e8452a');x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,CW,CH);
- c.shadowColor='#ff7a3d';c.shadowBlur=55;c.drawImage(body,0,0);c.shadowBlur=18;c.drawImage(body,0,0);c.shadowBlur=0;c.shadowColor='transparent';
+ const body=layer(FC.route),x=body.getContext('2d'),g=x.createLinearGradient(0,B[1],0,B[1]+B[3]);Q.line.forEach((v,i)=>g.addColorStop(i/2,v));x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,CW,CH);
+ if(fcTh()==='d'){c.shadowColor='#ff7a3d';c.shadowBlur=55;c.drawImage(body,0,0);c.shadowBlur=18}else{c.shadowColor='rgba(120,40,15,.4)';c.shadowBlur=16;c.shadowOffsetY=4}c.drawImage(body,0,0);c.shadowOffsetY=0;c.shadowBlur=0;c.shadowColor='transparent';
  if(!FC.hide)FC.ini.forEach(p=>{const a=p.at||p,X=ox+a[0]*k,Y=oy+a[1]*k;c.fillStyle='#fff';c.beginPath();c.arc(X,Y,17,0,7);c.fill();c.fillStyle=C;c.beginPath();c.arc(X,Y,9,0,7);c.fill()});
- const sp=v=>{try{c.letterSpacing=v}catch(e){}},fit=(t,f,n,mw)=>{do{c.font=f(n);n-=2}while(c.measureText(t).width>mw&&n>20);return c.measureText(t).width};c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#fff';
+ const sp=v=>{try{c.letterSpacing=v}catch(e){}},fit=(t,f,n,mw)=>{do{c.font=f(n);n-=2}while(c.measureText(t).width>mw&&n>20);return c.measureText(t).width};c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=INK;
  let y;const F1=n=>`700 ${n}px 'Barlow Condensed', sans-serif`,F2=n=>`700 ${n}px Oswald, sans-serif`;
  if(tall){ti.forEach((t,i)=>{fit(t,F1,104,330);c.fillText(t,58,140+i*94)});y=386}else{fit(ti.join(' '),F1,100,CW-120);c.fillText(ti.join(' '),58,142);y=196}
  c.font='600 34px Barlow, sans-serif';if(l.city)wrapLines(c,l.city,tall?330:CW-120,2).forEach(t=>{c.fillText(t,60,y);y+=42});c.font='600 30px Barlow, sans-serif';c.globalAlpha=.8;c.fillText(dt,60,y);c.globalAlpha=1;
  const km=fmtKm(l.distKm),S2=[['TIEMPO',fmt(l.timeSec),'']];if(FC.pace)S2.push(['RITMO',fmt(l.timeSec/l.distKm),' /km']);
- const lab=(t,x,y)=>{c.globalAlpha=.75;c.fillStyle='#fff';c.font='700 24px Barlow, sans-serif';sp('3px');c.fillText(t,x,y);sp('0px');c.globalAlpha=1};
- const val=(v,u,x,y)=>{c.fillStyle='#fff';c.font=F2(64);c.fillText(v,x-2,y);const w=c.measureText(v).width;c.font='600 28px Barlow, sans-serif';c.fillText(u,x+w,y)};
- if(tall){const base=FC.pace?1010:1135;c.fillStyle=C2;const w=fit(km,F2,210,250);c.fillText(km,52,base);c.fillStyle='#fff';c.font=F1(70);c.fillText('KM',64+w,base);S2.forEach(([t,v,u],i)=>{const Y=base+90+i*125;lab(t,60,Y);val(v,u,60,Y+72)})}
- else{c.fillStyle=C2;const w=fit(km,F2,190,400);c.fillText(km,52,1290);c.fillStyle='#fff';c.font=F1(70);c.fillText('KM',64+w,1290);S2.forEach(([t,v,u],i)=>{const X=FC.pace?540+i*260:760;lab(t,X,1216);val(v,u,X,1290)})}
- c.fillStyle='#fff';c.globalAlpha=.6;c.font='600 20px Barlow, sans-serif';c.textAlign='right';c.fillText('Mapa © '+FC_CR[FC.cr],CW-44,56);c.textAlign='left';c.globalAlpha=1;
- c.fillStyle='rgba(13,17,20,.95)';c.fillRect(16,CH-94,CW-32,78);c.font=F1(38);sp('3px');const p=c.measureText('RUNNER').width,r=c.measureText('FORGE').width,X=(CW-p-r-60)/2,lg=cardLogo();if(lg.complete&&lg.naturalWidth)c.drawImage(lg,X,CH-79,48,48);else lg.onload=()=>{const e=document.getElementById('fccard');if(e&&FC)fcCard(e)};c.fillStyle='#fff';c.fillText('RUNNER',X+60,CH-42);c.fillStyle=C2;c.fillText('FORGE',X+60+p,CH-42);sp('0px');c.restore()}
+ const lab=(t,x,y)=>{c.globalAlpha=.75;c.fillStyle=INK;c.font='700 24px Barlow, sans-serif';sp('3px');c.fillText(t,x,y);sp('0px');c.globalAlpha=1};
+ const val=(v,u,x,y)=>{c.fillStyle=INK;c.font=F2(64);c.fillText(v,x-2,y);const w=c.measureText(v).width;c.font='600 28px Barlow, sans-serif';c.fillText(u,x+w,y)};
+ if(tall){const base=FC.pace?1010:1135;c.fillStyle=C2;const w=fit(km,F2,210,250);c.fillText(km,52,base);c.fillStyle=INK;c.font=F1(70);c.fillText('KM',64+w,base);S2.forEach(([t,v,u],i)=>{const Y=base+90+i*125;lab(t,60,Y);val(v,u,60,Y+72)})}
+ else{c.fillStyle=C2;const w=fit(km,F2,190,400);c.fillText(km,52,1290);c.fillStyle=INK;c.font=F1(70);c.fillText('KM',64+w,1290);S2.forEach(([t,v,u],i)=>{const X=FC.pace?540+i*260:760;lab(t,X,1216);val(v,u,X,1290)})}
+ c.fillStyle=INK;c.globalAlpha=.6;c.font='600 20px Barlow, sans-serif';c.textAlign='right';c.fillText('Mapa © '+FC_CR[FC.cr],CW-44,56);c.textAlign='left';c.globalAlpha=1;
+ c.fillStyle=Q.foot;c.fillRect(16,CH-94,CW-32,78);c.font=F1(38);sp('3px');const p=c.measureText('RUNNER').width,r=c.measureText('FORGE').width,X=(CW-p-r-60)/2,lg=cardLogo();if(lg.complete&&lg.naturalWidth)c.drawImage(lg,X,CH-79,48,48);else lg.onload=()=>{const e=document.getElementById('fccard');if(e&&FC)fcCard(e)};c.fillStyle='#fff';c.fillText('RUNNER',X+60,CH-42);c.fillStyle='#f08a4b';c.fillText('FORGE',X+60+p,CH-42);sp('0px');c.restore()}
 const FC_M={ini:['Salida','Toca dónde empieza tu ruta. Si termina en otro lugar, tócalo también.'],col:['Color de la línea','Toca la línea de tu ruta para que la app reconozca su color.'],add:['Dibujar','Pasa el dedo por la parte que falta.'],del:['Borrar','Pasa el dedo por lo que sobra.']};
 function fcHTML(){const st=S(),l=fondoById(FC&&FC.id);if(!l)return'';const chip=(a,v,on,t)=>`<button class="chip" data-act="${a}" data-arg="${v}" aria-pressed="${on}">${t}</button>`,T=fcTitles(st,l),tk=T[FC.ttl]?FC.ttl:T.max?'max':'sem',up=t=>`<label class="btn ${FC.cv?'ghost sm':'alt wide'}" style="margin-top:12px">${t}<input type="file" accept="image/*" data-act="fcImg" hidden></label>`;
  return`<div class="modal tlibm" role="dialog" aria-modal="true" aria-label="Tarjeta de mi fondo"><div class="sheet full"><div class="wrap" style="padding:0"><h2 style="margin:6px 0 2px">Tarjeta de mi fondo</h2><p class="hint" style="margin:0">${fmtKm(l.distKm)} km · ${cardDate(l.date)}</p>
@@ -3055,6 +3060,7 @@ function fcHTML(){const st=S(),l=fondoById(FC&&FC.id);if(!l)return'';const chip=
    <div class="row" style="gap:8px;align-items:center">${up('Otra captura')}${FC.strokes.length||FC.ini.length?'<button class="btn ghost sm" style="margin-top:12px" data-act="fcUndo">Deshacer</button>':''}</div>
    <label class="row" style="margin-top:14px;font-weight:600;gap:8px;flex-wrap:nowrap;align-items:center"><input type="checkbox" data-act="fcHide" ${FC.hide?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--tar)"> Ocultar salida y llegada</label><p class="hint">Quita la línea y oscurece el mapa unos 200 metros alrededor de esos puntos, para no mostrar dónde vives. El resto de las calles se sigue viendo.</p>
    <h3 style="margin-top:18px">2. Tu tarjeta</h3>${fcReady()?`<div class="cardwrap"><canvas id="fccard" class="cardcv" style="cursor:default;touch-action:auto" aria-label="Vista previa de tu tarjeta"></canvas></div>
+   <label class="f">Estilo</label><div class="chips">${Object.entries(FC_T).map(([k,v])=>chip('fcTheme',k,fcTh()===k,v.n)).join('')}</div>
    <label class="f">Título</label><div class="chips">${Object.entries(T).map(([k,t])=>chip('fcTtl',k,tk===k,t.join(' ').charAt(0)+t.join(' ').slice(1).toLowerCase().replace(/(\d+)k/,'$1K'))).join('')}</div>
    <label class="row" style="margin-top:14px;font-weight:600;gap:8px;flex-wrap:nowrap;align-items:center"><input type="checkbox" data-act="fcPace" ${FC.pace?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--tar)"> Mostrar mi ritmo</label>
    <details class="more"><summary>Crédito del mapa</summary><p class="hint">El mapa pertenece a quien lo hizo. Elige el que usa tu app.</p><div class="chips">${Object.entries(FC_CR).map(([k,t])=>chip('fcCr',k,FC.cr===k,t)).join('')}</div></details>
@@ -3081,6 +3087,7 @@ function fondoClick(a,arg){switch(a){
   case 'fcMode':FC.mode=arg;render();return true;
   case 'fcTtl':FC.ttl=arg;render();return true;
   case 'fcCr':FC.cr=arg;render();return true;
+  case 'fcTheme':DB.fcTheme=arg;save();render();return true;
   case 'fcUndo':if(FC.strokes.length){FC.strokes.pop();fcRoute();render()}else{FC.ini.pop();fcWork()}return true;
   case 'fcShare':fcOut(true);return true;case 'fcDown':fcOut(false);return true}
  return false}

@@ -236,7 +236,8 @@ input[data-wheel]{cursor:pointer;caret-color:transparent;background-image:linear
 .kpad .btn{height:54px;font-size:24px;font-weight:700;padding:0}
 .kpad .btn.no{opacity:.35}
 
-.painrow{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:8px}
+.painrow{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin-top:8px}.painrow .pchip{padding:0;justify-content:center;min-width:0}@media(max-width:360px){.painrow{grid-template-columns:repeat(6,minmax(0,1fr))}nav.bot a{font-size:10.5px}.phd .pchip{white-space:normal;flex:0 1 auto;min-width:0;line-height:1.15}}
+label.row:has(>input[type=checkbox]){flex-wrap:nowrap}label.row>input[type=checkbox]{flex:none}.lvsub .tag{white-space:normal;border-radius:14px;max-width:100%}
 .pchip{height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;font-size:16px;color:var(--ink);cursor:pointer;padding:0}
 .pchip.pg{border-color:#9fd6b6}.pchip.py{border-color:#f0d58a}.pchip.po{border-color:#f3b083}.pchip.pr{border-color:#ef9c8c}
 .pchip[aria-pressed=true].pg{background:#2e9b62;color:#fff;border-color:#2e9b62}.pchip[aria-pressed=true].py{background:#d9a514;color:#fff;border-color:#d9a514}
@@ -407,8 +408,8 @@ a.brand{color:inherit;text-decoration:none;cursor:pointer}a.brand:focus-visible{
 
 .cardwrap{display:flex;justify-content:center;margin-top:12px}.cardcv{display:block;max-width:100%;height:auto;max-height:56vh;width:auto;border-radius:12px;touch-action:none;cursor:grab;box-shadow:0 6px 20px #0003}.cardcv.fh{width:100%;max-height:none}
 
-.zfeel{display:block;margin:4px 0 6px}.zvals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zvals>div{display:flex;flex-direction:column}.zvals>div>small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.zvals>div>span{white-space:nowrap}.zvals .num{font:700 22px/1.1 'Barlow Condensed',sans-serif}
-.zgoal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}.zgoal>div{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.zgoal>div>span{white-space:nowrap}.zgoal small:first-child{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.zgoal .num{font:700 24px/1.1 'Barlow Condensed',sans-serif}
+.zfeel{display:block;margin:4px 0 6px}.zvals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zvals>div{display:flex;flex-direction:column}.zvals>div>small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.zvals>div{min-width:0}.zvals .num,.zgoal .num{white-space:nowrap}.zvals .num{font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.zgoal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}.zgoal>div{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}.zgoal>div{min-width:0}.zgoal small:first-child{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.zgoal .num{font:700 24px/1.1 'Barlow Condensed',sans-serif}
 .bzr{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-top:2px}.mzr{display:flex;flex-wrap:wrap;gap:0 10px;font-size:13px;margin-top:1px;color:var(--mut)}.mzr>span{white-space:nowrap}.misin .mzr b{font:600 14px Barlow,sans-serif;color:var(--ink)}
 .misd{display:block;font:700 20px/1.25 'Barlow Condensed',sans-serif;color:var(--ink);margin-top:2px}
 
@@ -1289,6 +1290,8 @@ function modeOk(p,m){const it=new Set(p.equipment&&p.equipment.items||[]),gym=p.
   const has={bw:true,vest:it.has('vest'),db:gym||it.has('db'),bar:gym||it.has('bar')||it.has('wbar')||it.has('hbar'),machine:gym,band:gym||it.has('bands')};
   return m.split('_').every(x=>has[x])}
 function modesFor(p,id){const l=(LOADS[id]||['bw']).filter(m=>modeOk(p,m));return l.length?l:[(LOADS[id]||['bw'])[0]]}
+/* cargas posibles con el equipo del perfil; si ninguna calza, las del ejercicio */
+function loadsOk(p,id){const l=LOADS[id]||[],o=l.filter(m=>modeOk(p,m));return o.length?o:l}
 const kgOf=m=>m!=='bw'&&m!=='band';
 
 /* zonas que carga cada ejercicio (para molestias) */
@@ -2299,7 +2302,7 @@ function medalCircle(id,on){const l=MLAB[id]||'★',fs=l.length>3?15:l.length>2?
 function vitrinaHTML(st,g){
   const M=Object.fromEntries(MEDALS.map(m=>[m[0],m]));
   return`<section class="card"><h3>Medallas · ${Object.keys(g.got).length}/${MEDALS.length}</h3>${MGROUPS.map(([gn,ids])=>`<p class="mgh">${gn}</p><div class="vitrina">${ids.filter(id=>M[id]).map(id=>{const on=!!g.got[id],pr=on?null:medalProg(st,g,id),f=pr&&pr[1]?Math.min(1,(pr[0]||0)/pr[1]):0;
-    return`<div class="vm" title="${esc(M[id][2])}">${medalCircle(id,on)}<b>${esc(M[id][1])}</b>${on?`<small>${dm(g.got[id])}</small>`:pr?`<span class="vmb"><i style="width:${(f*100).toFixed(0)}%"></i></span><small>${id.startsWith('k')||id.startsWith('wkm')?fmtKm1(pr[0]||0):(pr[0]||0)}/${pr[1]}</small>`:`<small>${esc(M[id][2])}</small>`}</div>`}).join('')}</div>`).join('')}</section>`;
+    return`<div class="vm" title="${esc(M[id][2])}">${medalCircle(id,on)}<b>${esc(M[id][1])}</b>${on?`<small>${dm(g.got[id])}</small>`:pr&&(pr[0]||0)>=pr[1]&&/^k\d/.test(id)?'<small>Ya la corriste: regístrala aquí</small>':pr?`<span class="vmb"><i style="width:${(f*100).toFixed(0)}%"></i></span><small>${id.startsWith('k')||id.startsWith('wkm')?fmtKm1(pr[0]||0):(pr[0]||0)}/${pr[1]}</small>`:`<small>${esc(M[id][2])}</small>`}</div>`}).join('')}</div>`).join('')}</section>`;
 }
 
 /* ---- misión del día (Hoy) ---- */
@@ -3261,10 +3264,10 @@ function loadAdj(st,ex){const out=[];
  return out}
 function recFor(st,id,ex,light){const r=recFor0(st,id,ex,light);const p=st.profile,e=st.ex&&st.ex[id],h=(e&&e.hist||[]).filter(x=>x&&typeof x==='object'),last=h[h.length-1];
  const rr=repRange(setsFor(st,ex,light));
- if(!last){const md=(LOADS[id]||[]).map(mainMode).find(isWeighted);const k=md?startLoad(p,id,ex,md):null;
+ if(!last){const av=loadsOk(p,id),md=av.map(mainMode).find(isWeighted);const k=md?startLoad(p,id,ex,md):null;
   if(k!=null){let adj=loadAdj(st,ex),kk=k;for(const a of adj)kk=roundLoad(kk*a.f,md,!!ex.leg,id);
    r.kg=kk;r.act='first';r.text=`Primera vez: prueba con ${fmtKg(kk)} kg${kgUnit(md,id)}, un comienzo suave${+p.weight>30?' según tu peso':''}${adj.length?' ('+adj.map(a=>a.why.toLowerCase()).join('; ')+')':''}. Si en la primera serie te sobran más de 3 repeticiones, sube un poco; si no llegas a ${rr?rr.lo:'las indicadas'}, baja.`}
-  else if((LOADS[id]||[]).includes('vest')){const bw=+p.weight>30?+p.weight:(p.sex==='f'?60:70);const vk=Math.max(2,Math.round(bw*.06*(p.sex==='f'?.75:1)));r.vkg=vk;r.text=`Primera vez: hazlo sin peso para dominar la técnica. Si eliges chaleco, empieza con unos ${vk} kg. Si en la primera serie te sobran más de 3 repeticiones, sube un poco; si no llegas a ${rr?rr.lo:'las indicadas'}, baja.`}
+  else if(av.includes('vest')){const bw=+p.weight>30?+p.weight:(p.sex==='f'?60:70);const vk=Math.max(2,Math.round(bw*.06*(p.sex==='f'?.75:1)));r.vkg=vk;r.text=`Primera vez: hazlo sin peso para dominar la técnica. Si eliges chaleco, empieza con unos ${vk} kg. Si en la primera serie te sobran más de 3 repeticiones, sube un poco; si no llegas a ${rr?rr.lo:'las indicadas'}, baja.`}
   return r}
  const mm=mainMode(last.mode),w=isWeighted(mm),gap=daysSince(last.date),adj=loadAdj(st,ex);
  if(gap>=14)adj.unshift({f:gap>=28?.8:.9,why:`Llevas ${gap>=28?Math.floor(gap/7)+' semanas':'más de 2 semanas'} sin hacer este ejercicio`,lo:true});
@@ -3400,10 +3403,10 @@ function logsOn(st,d){return(st.logs||[]).filter(l=>l.date===d)}
 function heatNote(st){const pc=paces(st.vdot||30);const x=Math.round(pc.E[0]*0.04);return`Con calor y humedad, corre por sensación y por pulso: tu ritmo puede ser unos ${x}–${x*2} s/km más lento con el mismo esfuerzo. Hidrátate y, si puedes, sal temprano.`}
 function zoneInfo(st,z){if(!z)return null;const V=st.vdot||30,zp=zonePaces(V),hz=hrZones(effP(st));const p=zp[z],h=hz.z[z];if(!p||!h)return null;
   return{pace:z===1?'más de '+fmt(zp[1][0]-1):z===5?fmt(p[1])+' o más rápido':fmt(p[0])+'–'+fmt(p[1]),hr:h[0]+'–'+h[1]}}
-function zoneGoalHTML(st,z){const i=zoneInfo(st,z);if(!i)return'';return`<div class="zgoal"><div><small>Ritmo Z${z}</small><span><b class="num">${i.pace}</b> <small>/km</small></span></div><div><small>Pulso Z${z}</small><span><b class="num">♥ ${i.hr}</b> <small>lpm</small></span></div></div>`}
+function zoneGoalHTML(st,z){const i=zoneInfo(st,z);if(!i)return'';return`<div class="zgoal"><div><small>Ritmo Z${z}</small><span><b class="num">${i.pace.replace(' o más rápido','').replace('más de ','<small>más de</small> ')}</b> <small>/km${z===5?' o más rápido':''}</small></span></div><div><small>Pulso Z${z}</small><span><b class="num">♥ ${i.hr}</b> <small>lpm</small></span></div></div>`}
 function zonesTable(st){
   const V=st.vdot||30,zp=zonePaces(V),hz=hrZones(effP(st));
-  return`<ul class="zlist">${[1,2,3,4,5].map(z=>`<li><span class="tag z${z}"><span class="dot z${z}"></span>Z${z} · ${ZN[z]}</span><small class="zfeel">${ZFEEL[z]} · ${ZTALK[z]}</small><div class="zvals"><div><small>Ritmo</small><span><b class="num">${z===1?'<small>más de</small> '+fmt(zp[1][0]-1):z===5?fmt(zp[5][1])+' <small>o más rápido</small>':fmt(zp[z][0])+'–'+fmt(zp[z][1])}</b> <small>/km</small></span></div><div><small>Pulso</small><span><b class="num">♥ ${hz.z[z][0]}–${hz.z[z][1]}</b> <small>lpm</small></span></div></div></li>`).join('')}</ul>
+  return`<ul class="zlist">${[1,2,3,4,5].map(z=>`<li><span class="tag z${z}"><span class="dot z${z}"></span>Z${z} · ${ZN[z]}</span><small class="zfeel">${ZFEEL[z]} · ${ZTALK[z]}</small><div class="zvals"><div><small>Ritmo</small><span><b class="num">${z===1?'<small>más de</small> '+fmt(zp[1][0]-1):z===5?fmt(zp[5][1]):fmt(zp[z][0])+'–'+fmt(zp[z][1])}</b> <small>/km${z===5?' o más rápido':''}</small></span></div><div><small>Pulso</small><span><b class="num">♥ ${hz.z[z][0]}–${hz.z[z][1]}</b> <small>lpm</small></span></div></div></li>`).join('')}</ul>
   <p class="hint">Pulso calculado con ${hz.karv?'tu pulso en reposo ('+hz.rest+') y máximo ('+hz.max+'), método de Karvonen':'tu pulso máximo '+(hz.est?'estimado por edad':'registrado')+' ('+hz.max+' lpm)'}. Tu reloj puede nombrar distinto las zonas: guíate por el número y por este pulso. El pulso de muñeca es una guía, no una medición médica.</p>`;
 }
 function zonesSheet(){const st=S();sheet(`<h2>Las 5 zonas</h2><p>Cada sesión del plan tiene una zona. Te dice qué tan fuerte ir: por ritmo, por pulso o por cómo te sientes al hablar.</p>${zonesTable(st)}
@@ -3425,6 +3428,9 @@ function nextRace(st){const t=today(),p=st.profile;const l=(st.races||[]).filter
   if(p.goal.raceDate&&p.goal.raceDate>=t)l.push({date:p.goal.raceDate,dist:DIST[p.goal.dist]/1000,name:'Carrera objetivo'});return l.sort((a,b)=>a.date<b.date?-1:1)[0]}
 
 /* ---------- HOY ---------- */
+/* aviso de respaldo: cada 2 semanas si hay registros; «Más tarde» lo calla 7 días */
+function bkDue(st,t){return(st.logs||[]).length>=3&&(!st.lastBackup||weeksBetween(st.lastBackup,t)>=2)&&!(st.bkLater&&st.bkLater<=t&&daysSince(st.bkLater)<7)}
+function bkHoy(st){return`<section class="card" id="bkcard"><h3>Guarda una copia de tus datos</h3><p class="hint" style="margin-top:4px">Viven solo en este teléfono. ${st.lastBackup?`Tu último respaldo es del ${dm(st.lastBackup)}.`:'Todavía no tienes un respaldo.'} Descárgalo y súbelo a tu Google Drive.</p><div class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><button class="btn alt sm" data-act="export">Descargar respaldo</button><button class="btn ghost sm" data-act="bkLater">Más tarde</button></div></section>`}
 function vHoy(){
   const st=S(),p=st.profile,t=today(),di=dayIdx(t),dv=dayView(st,t),ses=dv.ses,str=dv.str,wp=dv.wp;
   const g=game(st),rk=rankOf(RV(st),p);
@@ -3438,7 +3444,7 @@ function vHoy(){
   // revisión de molestias
   const chk=rehabOn(st)?null:(st.inj||[]).find(i=>!i.resolved&&i.date<t&&i.lastCheck!==t&&t<=addDays(i.until,1));
   const repeat=Object.entries((st.inj||[]).filter(i=>i.date>=addDays(t,-28)).reduce((a,i)=>(a[i.group]=(a[i.group]||0)+1,a),{})).find(([k,n])=>n>=3);
-  const needBk=(st.logs||[]).length>=3&&(!st.lastBackup||weeksBetween(st.lastBackup,t)>=2);
+  const needBk=bkDue(st,t);
   const hot=ui.hot!=null?ui.hot:p.climate==='hot';
   const nr=nextRace(st),nrDays=nr?Math.round((parse(nr.date)-parse(t))/864e5):99;
   // pulso al despertar
@@ -3458,6 +3464,7 @@ function vHoy(){
     ${weekDaysHTML(st)}
   </section>
   ${misionHTML(st,ses,str,done,sdone,mdone)}
+  ${needBk?bkHoy(st):''}
   ${yearCardHoy(st)}${monthCardHoy(st)}
   ${ui.tip?`<section class="tipcard pop" role="status"><div class="row"><small class="mut">Consejo del día · ${esc(ui.tip[1])}</small><span class="sp"></span><button class="lnk sm" data-act="tipClose" aria-label="Cerrar consejo">✕</button></div><b class="tipt">${esc(ui.tip[4])}</b><p>${esc(ui.tip[5])}</p><div class="row"><button class="lnk sm" data-act="tipClose">Entendido</button><button class="lnk sm" data-act="tipsLib">Ver todos los consejos</button><span class="sp"></span><button class="lnk sm mutd" data-act="tipsOff">No mostrar más</button></div></section>`:''}
   ${msg}
@@ -3494,7 +3501,6 @@ function vHoy(){
     <p class="hint">Mídelo al despertar, antes de levantarte, durante 1 minuto (o usa el que muestra tu reloj).${base?` Tu promedio: <b>${base}</b> lpm.`:' Con 3 registros calculamos tu promedio.'}</p>
     <div class="row"><input id="rhr" class="in" style="flex:1" inputmode="numeric" placeholder="Pulsaciones (lpm)" value="${todayR?todayR.bpm:''}"><button class="btn sm" data-act="saveRhr">Guardar</button></div></details>
   ${installHoy(st)}${strengthPrompt(st)}${ladderPrompt(st)}${nextGoalCard(st)}
-  ${needBk?`<div class="notice">Tus datos viven solo en este teléfono. Haz un respaldo para no perderlos. <a class="lnk" href="#perfil">Hacer respaldo</a></div>`:''}
   ${memOnly?`<div class="notice bad">Este navegador no permite guardar datos: lo que registres se perderá al cerrar. Exporta un respaldo desde Perfil.</div>`:''}`;
 }
 function cantSheet(date){
@@ -3703,7 +3709,7 @@ function loadTxt(h,id){const m=h.mode;if(m==='bw')return'sin peso';if(m==='band'
   const k=fmtKg(h.kg||0)+' kg'+(mainMode(m)==='db'?kgUnit('db',id):'');return m.startsWith('vest_')?'chaleco '+fmtKg(h.vkg||0)+' kg + '+k:k}
 function recFor0(st,id,ex,light){
   const e=st.ex&&st.ex[id],h=(e&&e.hist||[]).filter(x=>x&&typeof x==='object');
-  if(!h.length){const md=LOADS[id]||[];if(md.length&&md.every(x=>x==='bw'||x==='band'))return{act:'first',text:'Primera vez: hazlo sin prisa y con buena técnica. Si te resulta fácil, la app te sugerirá cómo avanzar.'};return{act:'first',text:'Primera vez: empieza liviano. Haz la primera serie y ajusta hasta que te sobren 2–3 repeticiones. Ese peso quedará guardado.'}}
+  if(!h.length){const md=loadsOk(st.profile,id);if(md.length&&md.every(x=>x==='bw'||x==='band'))return{act:'first',text:'Primera vez: hazlo sin prisa y con buena técnica. Si te resulta fácil, la app te sugerirá cómo avanzar.'};return{act:'first',text:'Primera vez: empieza liviano. Haz la primera serie y ajusta hasta que te sobren 2–3 repeticiones. Ese peso quedará guardado.'}}
   const last=h[h.length-1],prev=h[h.length-2],mm=mainMode(last.mode),base=`Última vez: ${loadTxt(last,id)}${last.fb?' · '+FB[last.fb]:''}`;
   if(last.pain)return{act:'keep',text:base+'. Hubo molestia: mantén o baja, no subas.',kg:last.kg,vkg:last.vkg};
   if(light&&ex.leg)return{act:'keep',text:base+'. Hoy piernas suaves: mantén el peso.',kg:last.kg,vkg:last.vkg};
@@ -4281,6 +4287,7 @@ document.addEventListener('click',e=>{
     case 'delProfile':if(ui.confirm!=='prof'){ui.confirm='prof';render();return}delete DB.profiles[DB.active];DB.active=Object.keys(DB.profiles)[0]||null;ui.confirm=null;save();render();return;
     case 'photoDel':st.profile.photo=null;save();render();return;
     case 'export':return doExport(false);
+    case 'bkLater':S().bkLater=today();save();render();return;
     case 'copy':return doExport(true);
     case 'importPaste':return doImport(document.getElementById('paste').value);
   }
@@ -4389,7 +4396,7 @@ function celebrate(before,text,extraHTML=''){
 async function doExport(copyOnly){
   const st=S();const data=JSON.stringify({app:'runnerforge',v:3,exported:new Date().toISOString(),active:DB.active,profiles:DB.profiles});
   const name='runnerforge-respaldo-'+today()+'.json';
-  const ok=()=>{st.lastBackup=today();save()};
+  const ok=()=>{st.lastBackup=today();delete st.bkLater;save();document.getElementById('bkcard')?.remove()};
   if(!copyOnly&&downloads){try{await downloads.save({filename:name,data});ok();msg('Respaldo descargado. Súbelo a tu Google Drive para tenerlo seguro.');return}catch(e){}}
   if(!copyOnly&&!downloads){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();ok();msg('Respaldo descargado. Súbelo a tu Google Drive para tenerlo seguro.');return}catch(e){}}
   try{await navigator.clipboard.writeText(data);ok();msg(copyOnly?'Respaldo copiado. Pégalo en un documento o nota de Google Drive.':'No se pudo descargar aquí, así que lo copié: pégalo en un documento de Google Drive.')}

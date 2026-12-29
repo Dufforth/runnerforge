@@ -3646,26 +3646,25 @@ function regDefault(st){/*rt*/
   const r=(st.races||[]).find(x=>x.date===today())||(st.races||[]).find(x=>x.date===addDays(today(),-1));
   return{kind,type:t&&['easy','long','I','T','LM','ST','walkrun'].includes(t)?t:'easy',date:today(),dist:'',time:'',rpe:5,pain:0,zone:'',hot:false,note:'',raceDist:r?(DIST[r.dist]?r.dist:'o'):(st.profile.goal.dist||5),raceOther:r&&!DIST[r.dist]?String(r.dist):'',raceName:r?r.name||'':'',photo:null,routine:'A',planned:t,hrAvg:'',hrMax:'',act:'bici'};
 }
-/* prellenado: lo que tocaba ese día. Solo toca los campos que la persona no cambió (r.auto) */
+/* prellenado: lo que tocaba ese día, menos el tiempo, que siempre lo pone la persona. Solo toca los campos que no cambió (r.auto) */
 const REG_RPE={easy:3,long:4,walkrun:3,LM:6,ST:6,T:7,I:8};
 const inKm=v=>String(+(+v).toFixed(2)).replace('.',',');
 function regPlan(st,r){
   if(!r.date||r.date>today())return null;if((st.logs||[]).some(l=>l.date===r.date&&['run','race','test','cross'].includes(l.kind)))return null;
   const ses=dayView(st,r.date).ses;if(!ses||ses.type==='rest')return null;
-  if(r.kind==='cross')return ses.type==='cross'?{ses,sec:(ses.min||30)*60,rpe:3}:null;
+  if(r.kind==='cross')return ses.type==='cross'?{ses,rpe:3}:null;
   if(r.kind!=='run'||ses.type!==r.type||!ses.km)return null;
-  return{ses,km:ses.km,sec:Math.round(totMin(ses))*60,rpe:REG_RPE[ses.type]||5};
+  return{ses,km:ses.km,rpe:REG_RPE[ses.type]||5};
 }
 function regFill(st,r){
-  const key=[r.kind,r.type,r.date].join('|');if(r.fk===key)return;r.fk=key;const a=r.auto=r.auto||{},P=regPlan(st,r);r.fill=P&&P.sec?{km:P.km||0,sec:P.sec,title:P.ses.title}:null;
-  if(a.dist!==false)r.dist=P&&P.km?inKm(P.km):'';if(a.time!==false)r.time=P&&P.sec?fmt(P.sec):'';if(a.rpe!==false)r.rpe=P?P.rpe:5;if(a.dist===false)regScale(r);
+  const key=[r.kind,r.type,r.date].join('|');if(r.fk===key)return;r.fk=key;const a=r.auto=r.auto||{},P=regPlan(st,r);r.fill=P?{km:P.km||0,title:P.ses.title}:null;
+  if(a.dist!==false)r.dist=P&&P.km?inKm(P.km):'';if(a.rpe!==false)r.rpe=P?P.rpe:5;
 }
-/* si cambias la distancia y no el tiempo, el tiempo estimado acompaña */
-function regScale(r){const d=numDist(r.dist);if(r.fill&&r.fill.km&&r.auto.time!==false&&d>0)r.time=fmt(Math.round(r.fill.sec*d/r.fill.km/10)*10)}
 function regDate(st,r){const s=dayView(st,r.date||today()).ses,t=s&&s.type!=='rest'?s.type:null;r.planned=t;if(r.kind==='run'&&!r.typed&&['easy','long','I','T','LM','ST','walkrun'].includes(t))r.type=t}
-const fillSum=r=>esc(String(r.dist||'–'))+' km en '+esc(r.time||'–');
+const fillBtn=r=>!parseTime(r.time)?'Poner mi tiempo':r.kind==='run'?'Guardar '+String(r.dist||'–')+' km en '+r.time:'Guardar '+r.time;
+const fillUpd=r=>{const q=document.getElementById('rfb');if(q)q.textContent=fillBtn(r)};
 function fillHTML(r){if(!r.fill)return'';const d=r.kind==='run';
-  return`<div class="notice ok" id="rfill"><b>Ya está llenado con tu plan: ${esc(r.fill.title)}${d?', '+inKm(r.fill.km)+' km':''}</b><br>¿Hiciste más o menos? Cámbialo aquí o en las casillas.${d?`<div class="chips" style="margin-top:8px">${[[-0.5,'−0,5 km'],[0.5,'+0,5 km'],[1,'+1 km']].map(([v,l])=>`<button class="chip" data-act="regAdd" data-arg="${v}">${l}</button>`).join('')}</div>`:''}<button class="btn alt wide" style="margin-top:10px" data-act="saveLog">${d?`Guardar <span id="rfs">${fillSum(r)}</span>`:'Lo hice así: guardar'}</button></div>`}
+  return`<div class="notice ok" id="rfill"><b>Ya está llenado con tu plan: ${esc(r.fill.title)}${d?', '+inKm(r.fill.km)+' km':''}</b><br>${d?'¿Hiciste más o menos? Cambia los km. ':''}Solo falta tu tiempo.${d?`<div class="chips" style="margin-top:8px">${[[-0.5,'−0,5 km'],[0.5,'+0,5 km'],[1,'+1 km']].map(([v,l])=>`<button class="chip" data-act="regAdd" data-arg="${v}">${l}</button>`).join('')}</div>`:''}<button class="btn alt wide" id="rfb" style="margin-top:10px" data-act="regGo">${esc(fillBtn(r))}</button></div>`}
 function typeInfo(st,k){
   const pc=paces(st.vdot||30),E=fmt(pc.E[0])+' – '+fmt(pc.E[1])+' /km',hz=hrZones(effP(st)).z;
   const T={
@@ -3707,13 +3706,13 @@ function vReg(){
    ${r.kind==='run'?`<label class="f">Tipo de sesión</label><div class="chips">${['easy','long','I','T',...(st.profile.style==='norw'?['ST']:[]),'LM','walkrun','other'].map(k=>ch('type',k,intLabel[k])).join('')}</div>
      ${r.planned&&r.planned!==r.type&&['easy','long','I','T','LM','ST','walkrun'].includes(r.planned)?`<p class="hint">${r.date===today()?'Hoy':'Ese día'} tu plan era: <b>${intLabel[r.planned]}</b>.</p>`:''}${r.fill?fillHTML(r)+`<details class="more"><summary>¿Qué es esta sesión?</summary>${typeInfo(st,r.type)}</details>`:typeInfo(st,r.type)}
      <div class="inrow"><div><label class="f" for="rdist">Distancia</label><input id="rdist" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.dist)}" data-r="dist" data-dist data-wheel="km" readonly></div>
-     <div><label class="f" for="rtime">Tiempo</label><input id="rtime" class="in" inputmode="decimal" placeholder="Minutos:segundos" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly></div></div>
-     <p class="hint">${r.fill&&r.auto.time!==false?'<span id="rest">El tiempo es un estimado: si usaste app o reloj, pon el tuyo.</span> ':'Copia distancia y tiempo de tu app o reloj. '}Ritmo: <b id="pace">${pace}</b></p>${r.type==='long'||r.type==='LM'?`<label class="f" for="rplace">Lugar donde corriste (opcional)</label><input id="rplace" class="in" maxlength="40" list="fplaces" placeholder="Ej.: parque o ciudad" value="${esc(r.place||'')}" data-r="place">${placeList(st)}`:''}${hrF}`:''}
+     <div><label class="f" for="rtime">Tiempo</label><input id="rtime" class="in" inputmode="decimal" placeholder="min : seg" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly></div></div>
+     <p class="hint">${r.fill?'Pon tu tiempo de la app o el reloj.':'Copia distancia y tiempo de tu app o reloj.'} Ritmo: <b id="pace">${pace}</b></p>${r.type==='long'||r.type==='LM'?`<label class="f" for="rplace">Lugar donde corriste (opcional)</label><input id="rplace" class="in" maxlength="40" list="fplaces" placeholder="Ej.: parque o ciudad" value="${esc(r.place||'')}" data-r="place">${placeList(st)}`:''}${hrF}`:''}
    ${r.kind==='race'?`<label class="f">Tipo de carrera</label><div class="chips">${ch('raceType','urban','Carrera urbana')}${ch('raceType','trail','Trail')}</div><p class="hint">${r.raceType==='trail'?'Trail: caminos naturales fuera del asfalto (montaña, bosque, llanura o arena).':'Carrera urbana: asfalto y ciudad.'}</p><label class="f">Distancia</label><div class="chips">${[5,6,7,10,15,21,42].map(d=>ch('raceDist',d,DIST_N[d])).join('')}${ch('raceDist','o','Otra')}</div>
      ${r.raceDist==='o'?`<label class="f" for="rod">Distancia</label><input id="rod" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.raceOther)}" data-r="raceOther" data-dist data-wheel="km" readonly>`:''}
      ${r.raceDist!=='o'&&regDist(r)>0?`<label class="f" for="rmeas">Distancia medida (opcional)</label><input id="rmeas" class="in" inputmode="decimal" placeholder="${fmtKm(regDist(r))} km" value="${esc(r.raceMeas||'')}" data-r="raceMeas" data-dist data-wheel="km" data-def="${regDist(r)}" readonly><p class="hint">Si tu reloj marcó otra distancia (por ejemplo 5,3 km), ponla aquí para que el ritmo sea exacto. La carrera sigue contando como ${DIST_N[r.raceDist]||''}.${(()=>{const m=numDist(r.raceMeas),o=regDist(r);return m>0&&Math.abs(m-o)/o>0.15?' <b style="color:var(--tar)">Ojo: es muy distinta de la oficial; revisa el dato.</b>':''})()}</p>`:''}
      ${regDist(r)>0&&r.raceType!=='trail'?`<details class="more" open><summary>Recomendación antes de tu resultado</summary>${splitsCard(st,regDist(r),!!r.hot)}</details>`:''}
-     <label class="f" for="rtime">Tiempo oficial</label><input id="rtime" data-def="${Math.round(predict(st.vdot||30,regDist(r)>0?regDist(r)*1000:5000))}" class="in" inputmode="decimal" placeholder="Minutos:segundos" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly>
+     <label class="f" for="rtime">Tiempo oficial</label><input id="rtime" data-def="${Math.round(predict(st.vdot||30,regDist(r)>0?regDist(r)*1000:5000))}" class="in" inputmode="decimal" placeholder="min : seg" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly>
      <p class="hint">Ritmo: <b id="pace">${pace}</b></p>${r.raceType==='trail'?trailHTML(st,r,ch):''}
      <label class="f" for="rname">Nombre de la carrera</label><input id="rname" class="in" maxlength="60" placeholder="Ej.: nombre del evento" value="${esc(r.raceName)}" data-r="raceName">
      <label class="f" for="rcity">Ciudad o lugar (opcional)</label><input id="rcity" class="in" maxlength="40" placeholder="Ej.: Santa Cruz" value="${esc(r.raceCity||'')}" data-r="raceCity">
@@ -3721,7 +3720,7 @@ function vReg(){
      <label class="f">Foto de la carrera (opcional)</label><div class="row">${r.photo?`<img class="rphoto" src="${r.photo}" alt="">`:''}<label class="btn ghost sm">${r.photo?'Cambiar foto':'Subir foto con tu medalla'}<input type="file" accept="image/*" data-act="regPhoto" hidden></label></div><p class="hint">Con la foto podrás crear tu tarjeta para compartir.</p>${hrF}`:''}
    ${r.kind==='test'?`<label class="f" for="rdist">Distancia recorrida en 12 minutos</label><input id="rdist" data-def="2" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.dist)}" data-r="dist" data-dist data-wheel="km" readonly>${hrF}${test12HTML(false)}<p class="hint">¿Quieres actualizar tus zonas con esta prueba? <button class="lnk" data-act="zadjOpen">Ajustar mis zonas</button></p>`:''}
    ${r.kind==='cross'?`<label class="f">Actividad</label><div class="chips">${CROSS_ORDER.map(k=>ch('act',k,CROSS[k].n)).join('')}</div>${crossInfoHTML(r.act,{inReg:true})}${fillHTML(r)}
-     <label class="f" for="rtime">Duración</label><input id="rtime" class="in" inputmode="decimal" placeholder="Minutos:segundos" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly>
+     <label class="f" for="rtime">Duración</label><input id="rtime" class="in" inputmode="decimal" placeholder="min : seg" value="${esc(r.time)}" data-r="time" data-time data-wheel="time" readonly>
      ${r.act==='camina'?`<label class="f" for="rwd">Distancia (opcional)</label><input id="rwd" class="in" inputmode="decimal" placeholder="Km" value="${esc(r.wdist||'')}" data-r="wdist" data-dist data-wheel="km" readonly><p class="hint">Con la distancia verás tu ritmo de caminata y sumarás km para las medallas de caminata. No se suma a tus km de carrera.</p>${hrF}`:''}`:''}
    ${r.kind==='strength'?`<label class="f">Rutina</label><div class="chips">${ch('routine','A','Rutina A')}${ch('routine','B','Rutina B')}</div>${regStrengthHTML(S(),r.routine||'A')}`:''}
    <label class="f" for="rpe">Sensación: <b id="rpev">${r.rpe}</b>/10 · <span id="rpel">${rpeL(r.rpe)}</span></label><input id="rpe" type="range" min="1" max="10" value="${r.rpe}" data-r="rpe">
@@ -4361,9 +4360,11 @@ document.addEventListener('click',e=>{
     case 'raceF':ui.raceF=arg;ui.raceAll=false;render();return;
     case 'raceAll':ui.raceAll=!ui.raceAll;render();return;
     case 'trTer':{const t=trTer(ui.reg);t[k]=Math.max(0,Math.min(100,t[k]+ +v));render();return}
-    case 'regAdd':{const r=ui.reg,d=numDist(r.dist)||0;r.dist=inKm(Math.max(0.5,d+ +arg));(r.auto=r.auto||{}).dist=false;regScale(r);const D=document.getElementById('rdist'),T=document.getElementById('rtime'),P=document.getElementById('pace'),tt=parseTime(r.time);if(D)D.value=r.dist;if(T)T.value=r.time;if(P&&tt)P.textContent=fmt(tt/numDist(r.dist))+' /km';const q=document.getElementById('rfs');if(q)q.textContent=r.dist+' km en '+(r.time||'–');return}
-    case 'rset':{const r=ui.reg;if(k==='type')r.typed=true;r[k]=['pain','raceDist'].includes(k)&&v!=='o'?+v:v;render();return}
+    case 'regAdd':{const r=ui.reg,d=numDist(r.dist)||0;r.dist=inKm(Math.max(0.5,d+ +arg));(r.auto=r.auto||{}).dist=false;const D=document.getElementById('rdist'),P=document.getElementById('pace'),tt=parseTime(r.time);if(D)D.value=r.dist;if(P&&tt)P.textContent=fmt(tt/numDist(r.dist))+' /km';fillUpd(r);return}
+    case 'regGo':if(!parseTime(ui.reg.time)){const i=document.getElementById('rtime');if(i)openWheel(i);return}
+    /* con el tiempo puesto, guarda */
     case 'saveLog':{saveLog();const e=document.getElementById('rerr');if(e&&e.textContent)e.scrollIntoView({block:'center'});return}
+    case 'rset':{const r=ui.reg;if(k==='type')r.typed=true;r[k]=['pain','raceDist'].includes(k)&&v!=='o'?+v:v;render();return}
     case 'logDate':{const l=(st.logs||[]).find(x=>x.id===arg);if(!l)return;ui.ld={id:l.id,date:l.date};ui.sheetFn=logDateHTML;render();return}
     case 'logDateSave':{const l=(st.logs||[]).find(x=>x.id===ui.ld.id),d=ui.ld.date;if(!d||d>today()){toast('Elige hoy o un día anterior');return}if(l)moveLog(st,l,d);ui.sheetFn=null;save();render();toast('Fecha cambiada al '+dm(d));return}
     case 'delLog':if(ui.confirm!==arg){ui.confirm=arg;render();return}st.logs=st.logs.filter(l=>l.id!==arg);st.vhist=(st.vhist||[]).filter(h=>h.id!==arg);recomputeV(st);if(FM.have.has(FM.key(arg)))FM.del(FM.key(arg));ui.confirm=null;save();render();return;
@@ -4390,7 +4391,7 @@ document.addEventListener('input',e=>{
     if(t.dataset.w==='markTime'){const h=document.getElementById('wmh');const x=parseTime(t.value);if(h)h.textContent=x&&wz.d.markDist?'Ritmo '+fmt(x/(DIST[wz.d.markDist]/1000))+' /km':''}
     return}
   if(t.dataset.r!=null&&ui.reg){const r=ui.reg;r[t.dataset.r]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;
-    if(['dist','time','rpe'].includes(t.dataset.r)){(r.auto=r.auto||{})[t.dataset.r]=false;const e=document.getElementById('rtime');if(t.dataset.r==='dist'&&r.kind==='run'){regScale(r);if(e)e.value=r.time}if(t.dataset.r==='time'){const n=document.getElementById('rest');if(n)n.textContent=''}const q=document.getElementById('rfs');if(q)q.textContent=(r.dist||'–')+' km en '+(r.time||'–')}
+    if(['dist','time','rpe'].includes(t.dataset.r)){(r.auto=r.auto||{})[t.dataset.r]=false;fillUpd(r)}
     if(t.dataset.r==='rpe'){document.getElementById('rpev').textContent=t.value;document.getElementById('rpel').textContent=rpeL(+t.value)}
     const pe=document.getElementById('pace');if(pe){const tt=parseTime(r.time),d=regDist(r);pe.textContent=tt&&d>0?fmt(tt/d)+' /km':'–'}
     const hl=document.getElementById('hrl');if(hl)hl.innerHTML=hrLine(S(),r);

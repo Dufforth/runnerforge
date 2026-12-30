@@ -266,7 +266,7 @@ label.row:has(>input[type=checkbox]){flex-wrap:nowrap}label.row>input[type=check
 .intw{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .ibar{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;margin-top:6px;font-size:.85rem}
 .ibar .int{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.ibar .int i{display:block;height:100%}
-.ival{color:var(--mut);font-variant-numeric:tabular-nums;font-size:.8rem}
+.ival{min-width:54px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;font-size:.8rem}
 .i0{background:#2e9b62}.i1{background:#e0a21a}.i2{background:#d24a2b}
 .dot.i0,.dot.i1,.dot.i2{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 2px 0 6px}
 .itrend{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0 6px}
@@ -2432,16 +2432,22 @@ function weekIntensity(st,monday){
   return{P,D};
 }
 const pct=a=>{const t=a[0]+a[1]+a[2];return t?a.map(x=>Math.round(x/t*100)):[0,0,0]};
-function intBar(a,label){const p=pct(a);return`<div class="ibar"><span class="ilab">${label}</span><div class="int">${p[0]?`<i class="i0" style="width:${p[0]}%"></i>`:''}${p[1]?`<i class="i1" style="width:${p[1]}%"></i>`:''}${p[2]?`<i class="i2" style="width:${p[2]}%"></i>`:''}</div><span class="ival">${p[0]} · ${p[1]} · ${p[2]}</span></div>`}
+/* barra de la semana: el largo es el tiempo (max = 100 %) y los colores, la intensidad */
+function intBar(a,label,max){const t=a[0]+a[1]+a[2],w=x=>(x/Math.max(1,max)*100).toFixed(1);return`<div class="ibar"><span class="ilab">${label}</span><div class="int">${a.map((x,k)=>x>0?`<i class="i${k}" style="width:${w(x)}%"></i>`:'').join('')}</div><span class="ival">${Math.round(t)} min</span></div>`}
 function intensityHTML(st,monday){
-  const{P,D}=weekIntensity(st,monday),tD=D[0]+D[1]+D[2],pd=pct(D);
+  const{P,D}=weekIntensity({...st,logs:(st.logs||[]).filter(l=>l.kind!=='cross')},monday),sum=a=>a[0]+a[1]+a[2],tP=sum(P),tD=sum(D),pd=pct(D),past=addDays(monday,6)<today(),end=past||(tP>0&&tD>=tP*0.9),head=tP&&tD?`Llevas <b>${Math.round(tD)} de ${Math.round(tP)} min</b>. `:'';
   let msg;
-  if(tD<20)msg='Registra tus sesiones para ver cómo repartiste el esfuerzo.';
-  else if(pd[1]>15)msg=`Corriste moderado el ${pd[1]}% del tiempo: haz más lentos tus rodajes suaves.`;
-  else if(pd[2]>25)msg=`Mucho tiempo fuerte esta semana (${pd[2]}%): cuida el descanso.`;
-  else msg='Bien: tu semana va cerca del 80/20 (mucho suave, poco fuerte).';
-  return`<div class="intw"><div class="row"><b style="font-size:.95rem">Reparto del esfuerzo</b><span class="sp"></span><small class="mut"><span class="dot i0"></span>suave <span class="dot i1"></span>moderado <span class="dot i2"></span>fuerte</small></div>
-   ${intBar(P,'Planeado')}${intBar(D,'Hecho')}<p class="hint" style="margin:4px 0 0">${msg}</p></div>`;
+  if(tD<1)msg=monday>today()?'Esta semana todavía no empieza.':past?'No registraste carreras en esta semana.':'Aún no registras carreras esta semana.';
+  else if(!end){ /* semana en curso: se compara con lo planeado, no con el 80/20 */
+    msg=head+(D[1]>P[1]+10?'Corriste moderado más de lo planeado: haz más lentos tus trotes suaves.':D[2]>P[2]+8?'Ya hiciste más tiempo fuerte que el planeado: lo que queda, suave.':pd[0]===100?'Todo suave, como toca.':'Vas según el plan.')}
+  else{if(pd[1]>15&&D[1]>P[1]+5)msg=`Corriste moderado el ${pd[1]}% del tiempo: haz más lentos tus trotes suaves.`;
+    else if(pd[2]>25)msg=`Mucho tiempo fuerte esta semana (${pd[2]}%): cuida el descanso.`;
+    else if(tP&&tD>tP*1.25)msg='Es bastante más de lo planeado: descansa y no sumes otro día así.';
+    else msg='Bien: la mayor parte fue suave, como debe ser.';
+    msg=(past&&tP?`Hiciste <b>${Math.round(tD)} de ${Math.round(tP)} min</b>. `:head)+msg}
+  const mx=Math.max(tP,tD);
+  return`<div class="intw"><b style="font-size:.95rem">${monday===mondayOf(today())?'Tiempo corriendo esta semana':'Tiempo corriendo en la semana'}</b>
+   ${intBar(P,'Planeado',mx)}${intBar(D,'Hecho',mx)}<small class="mut"><span class="dot i0"></span>suave <span class="dot i1"></span>moderado <span class="dot i2"></span>fuerte</small><p class="hint" style="margin:4px 0 0">${msg}</p></div>`;
 }
 function intensityTrendHTML(st){
   const cur=mondayOf(today()),rows=[];

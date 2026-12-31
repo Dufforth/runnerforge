@@ -628,9 +628,9 @@ function longPath(st,monday,s,cyc,g,D,deload,toRace){
   const p=st.profile,T=LONG_T[g];if(!T||p.beginner||toRace==null||toRace<1)return 0;
   const cur=mondayOf(today()),w0=monday<cur?monday:cur,ahead=weeksBetween(w0,monday),R=Math.min(T,Math.max(longNow(st,w0),...(st.logs||[]).filter(l=>l.date<w0&&l.type==='long'&&slowSurf(l)).map(l=>r05((+l.distKm||0)/SURF[l.surf].f))));
   const up=k=>{const x=s-ahead+k,m=addDays(w0,7*k),e=addDays(m,6);return x>0&&(x+1)%cyc!==0&&!(st.races||[]).some(r=>r.date>=m&&r.date<=e)};
-  let B=0,b=0;for(let k=0;k<=ahead+toRace-2;k++)if(up(k)){B++;if(k<=ahead)b++}
+  let B=0,b=0;for(let k=0;k<=ahead+toRace-(g===42?3:2);k++)if(up(k)){B++;if(k<=ahead)b++}
   let L=R+Math.min(longStep(D),Math.max(0.5,(T-R)/Math.max(1,B)))*b;
-  L=Math.min(T,L);if(deload)L*=0.75;if(toRace===1)L=Math.min(L,T*0.65);return L}
+  L=Math.min(T,L);if(deload)L*=0.75;if(toRace===1)L=Math.min(L,T*0.65);else if(g===42&&toRace===2)L=Math.min(L,T*0.75);return L}
 /* fondo de cada semana hasta la carrera r, simulando el plan completo con esa meta */
 function longWeeks(st,r){const p=st.profile,m=mondayOf(today()),W=Math.min(60,weeksBetween(m,r.date)),out=[],g0=((st.prog&&st.prog.stage)||0);
   const x0={...st,races:(st.races||[]).filter(x=>x.id!==r.id),profile:{...p,goal:{...p.goal,dist:+r.dist,raceDate:r.date}}};
@@ -659,7 +659,7 @@ function weekPlan(st,monday){
   if(p.goal.raceDate&&p.goal.raceDate>=monday){const w=weeksBetween(monday,p.goal.raceDate);if(w===0)taper='race';else if(w===1)taper='pre'}
   if(taper==='race'&&!races.some(r=>r.date===p.goal.raceDate))races.push({date:p.goal.raceDate,dist:p.goal.dist,name:p.goal.raceName||'Carrera objetivo',goal:true,trail:p.goal.trail,terr:p.goal.terr});
   const raceWeek=races.length>0;
-  if(raceWeek)km*=taper==='race'?0.6:0.8;else if(taper==='pre')km*=0.85;
+  if(raceWeek)km*=taper==='race'?0.6:0.8;else if(taper==='pre')km*={5:.85,10:.8,15:.75,21:.72,42:.65}[p.goal.dist]||.85;else if(p.goal.dist===42&&toRace===2)km*=.85;
   // necesita prueba?
   const D0=D;const needTest=!st.vdot&&!(st.logs||[]).some(l=>l.kind==='test'||l.kind==='race')&&!(p.exp==='never'&&s<D0.baseLen);
   const marks=(st.logs||[]).filter(l=>(l.kind==='race'||l.kind==='test')&&l.date<monday).map(l=>l.date).sort();
@@ -685,6 +685,8 @@ function weekPlan(st,monday){
   const norw=p.style==='norw'&&p.exp!=='never'&&!p.beginner;
   if(norw&&!raceWeek&&!needTest&&phase!=='base'){let nq=days.length>=5?3:days.length>=4?2:1;if(phase==='desarrollo')nq=Math.min(nq,2);if(deload||taper==='pre')nq=1;qTypes=Array(Math.min(nq,Math.max(0,days.length-1))).fill('ST')}
   if(tr&&s>=1&&!p.beginner&&!deload&&!raceWeek&&!needTest&&days.length>=3){const k=qTypes.findIndex(t=>t!=='LM');if(k>=0)qTypes[k]='H';else qTypes.push('H')}
+  /* última semana antes de la carrera: poco volumen y un toque del ritmo de carrera */
+  if(taper==='pre'&&!raceWeek&&qTypes.length&&!qTypes.includes('H'))qTypes=['P'];
   const ld=days.includes(p.longDay??6)?(p.longDay??6):days[days.length-1];
   const others=days.filter(d=>d!==ld).sort((a,b)=>cdist(b,ld)-cdist(a,ld)||a-b);
   const sessions={};
@@ -697,7 +699,11 @@ function weekPlan(st,monday){
   const lp=longPath(st,monday,s,cyc,g,D,deload,toRace);if(lp)longKm=Math.max(taper==='pre'?0:longKm,r05(Math.min(capLong,lp,km*(g>=21?0.6:0.55),(g===42?10800:9000)/pc.E[1])));
   longKm=Math.max(3,longKm);
   /* para completar 21K o 42K, el fondo es casi siempre suave: primero la distancia */
-  if(p.goal.type==='complete'&&qTypes.includes('LM')&&(D.conservative||s%2))qTypes=qTypes.filter(t=>t!=='LM');
+  if(g>=21){const dl=k=>(s+toRace-k+1)%cyc===0,want=toRace!=null&&!deload&&!raceWeek&&!needTest&&!norw&&days.length>=3&&!(p.beginner&&s<D.baseLen)&&phase!=='base'&&!qTypes.includes('H')&&
+      (toRace===2||toRace===4||toRace===3&&dl(2)||toRace===5&&dl(4))&&!(g===42&&toRace===2);
+    /* el final a ritmo de carrera: 2 fondos en el último mes y, con más base, también antes */
+    if(want&&!qTypes.includes('LM'))qTypes.push('LM');
+    else if(p.goal.type==='complete'&&!want&&(D.conservative||(toRace==null?s%2:toRace<6||toRace%2)))qTypes=qTypes.filter(t=>t!=='LM')}
   let qList=qTypes.filter(t=>t!=='LM');
   let ctrlDay=null;
   if(ctrlTest&&others.length){ctrlDay=others[0];qList=qList.slice(1)}
@@ -708,9 +714,9 @@ function weekPlan(st,monday){
   let used=0;
   for(const d of days){
     if(raceDays.includes(d))continue;
-    if(d===ld&&!raceWeek){if(p.beginner&&s<D.baseLen){const wo=p.walkFirst?2:0,w=easySession(0,pc,false,s<wo?-1:Math.min(7,s-wo+1));w.title=s<wo?'Caminata rápida (la más larga)':'Trote y caminata (la más larga)';if(s<wo){w.blocks[0].min=40;w.blocks[0].d='40 min a paso rápido, que respires más fuerte pero puedas conversar.'}w.long=true;sessions[d]=w;used+=w.km}else{sessions[d]=longSession(longKm,pc,qTypes.includes('LM'),needTest&&d===ld);used+=longKm}}
+    if(d===ld&&!raceWeek){if(p.beginner&&s<D.baseLen){const wo=p.walkFirst?2:0,w=easySession(0,pc,false,s<wo?-1:Math.min(7,s-wo+1));w.title=s<wo?'Caminata rápida (la más larga)':'Trote y caminata (la más larga)';if(s<wo){w.blocks[0].min=40;w.blocks[0].d='40 min a paso rápido, que respires más fuerte pero puedas conversar.'}w.long=true;sessions[d]=w;used+=w.km}else{sessions[d]=longSession(longKm,pc,qTypes.includes('LM'),needTest&&d===ld,g===21?{rp:racePace(st),max:D.conservative?(toRace!=null&&toRace<=3?3:2):99}:null);used+=longKm}}
   }
-  qDays.forEach((d,i)=>{const ss=qualitySession(qList[i],km,pc,s,D,g,i,tr);sessions[d]=ss;used+=ss.km});
+  qDays.forEach((d,i)=>{const ss=qualitySession(qList[i],km,pc,s,D,g,qList[i]==='P'?{rp:racePace(st)}:i,tr);sessions[d]=ss;used+=ss.km});
   if(ctrlDay!=null){sessions[ctrlDay]=Object.assign(testSession(pc),{title:'Prueba de control (12 min)',control:true});used+=3}
   // carreras
   for(const r of races){const d=dayIdx(r.date);sessions[d]={type:'race',z:(r.dist||5)<=5?5:4,title:'Carrera: '+(r.name||DIST_N[r.dist]||r.dist+'K'),km:+(DIST[r.dist]||r.dist*1000)/1000,
@@ -720,12 +726,15 @@ function weekPlan(st,monday){
   if(needTest&&!sessions[ld]){const td=easyDays.shift()??ld;sessions[td]=testSession(pc)}
   const nE=easyDays.length;
   let per=nE?r05(Math.max(3,(km-used)/nE)):0;
+  /* para 15K o más: un trote de la semana crece con el fondo, para que no quede todo en un solo día */
+  const grow=g>=15&&!p.beginner&&!deload&&!raceWeek&&!taper&&sessions[ld]&&['long','LM'].includes(sessions[ld].type)?Math.min(D.conservative?5:6,r05(longKm/3)):0;
+  const growDay=grow>per?easyDays.filter(d=>!raceDays.length).sort((a,b)=>cdist(b,ld)-cdist(a,ld)||b-a)[0]:null;
   easyDays.forEach((d,i)=>{
     // en semana de carrera: día previo a la carrera = descanso
     if(raceDays.some(rd=>rd-d===1)){sessions[d]={type:'rest',z:0,title:'Descanso antes de la carrera',km:0,blocks:[]};return}
     if(raceDays.some(rd=>d-rd===1)||(prevRace&&d===0)){sessions[d]={type:'rest',z:0,title:'Descanso tras la carrera',km:0,blocks:[]};return}
     const strides=(i===0&&(s>=2||raceWeek)&&!p.beginner);
-    sessions[d]=easySession(raceWeek&&raceDays.some(rd=>rd-d<=3&&rd>d)?Math.max(3,r05(per*0.7)):per,pc,strides,p.beginner&&s<D.baseLen?(p.walkFirst?(s<2?-1:s-2):s):null);
+    sessions[d]=easySession(raceWeek&&raceDays.some(rd=>rd-d<=3&&rd>d)?Math.max(3,r05(per*0.7)):d===growDay?grow:per,pc,strides,p.beginner&&s<D.baseLen?(p.walkFirst?(s<2?-1:s-2):s):null);
   });
   /* el fondo también se acerca al terreno */
   if(tr&&sessions[ld]&&sessions[ld].guide)sessions[ld].guide={...sessions[ld].guide,note:'Tienes un trail el '+dmL(tr.date)+': si puedes, haz este fondo en '+(tr.terr==='arena'&&!tr.ns?'arena o tierra suelta':tr.terr==='cerro'||tr.ns?'terreno con subidas y bajadas':'tierra o sendero')+'. Irás más lento, y está bien.'};
@@ -744,7 +753,7 @@ function weekPlan(st,monday){
   const mins={1:0,2:0,3:0,4:0,5:0};
   for(const x of Object.values(sessions))for(const b of x.blocks||[])if(mins[b.z]!=null)mins[b.z]+=b.min||0;
   return{monday,recov,stage:s,phase,deload,raceWeek,taper,km:+total.toFixed(1),sessions,strength,mins,days,
-    focus:Object.keys(recov).length&&!raceWeek?'Recuperación: volver suave después de tu carrera':raceWeek?'Semana de carrera: llegar fresco':ctrlDay!=null?'Prueba de control: actualizar tus ritmos':deload?'Descarga: asimilar lo entrenado':needTest?'Prueba inicial para conocer tu nivel':
+    focus:Object.keys(recov).length&&!raceWeek?'Recuperación: volver suave después de tu carrera':raceWeek?'Semana de carrera: llegar fresco':taper==='pre'?'Afinamiento: menos km para llegar descansado a tu carrera':ctrlDay!=null?'Prueba de control: actualizar tus ritmos':deload?'Descarga: asimilar lo entrenado':needTest?'Prueba inicial para conocer tu nivel':
       ({base:'Base aeróbica: sumar días y km en Z2',desarrollo:'Desarrollo: una sesión de calidad por semana',especifica:'Específica: ritmo de carrera para tu '+(DIST_N[g]||'')})[phase]};
 }
 function easyGuide(km,pc,o={}){const k=String(km).replace('.',','),m=Math.round(km*(pc.E[0]+pc.E[1])/2/60);
@@ -758,8 +767,10 @@ function easySession(km,pc,strides,walk){
   if(strides)b.push({z:1,acc:true,t:'Al terminar: 6 aceleraciones',d:'6 veces: corre rápido 20 segundos (sin ir a tope) y camina 1 minuto. Sirven para soltar las piernas y mejorar tu técnica.',rep:{n:6,z:4,w:'Corre rápido 20 segundos',q:'sin ir a tope',rl:'Camina 1 minuto',ws:20,rs:60},min:8});
   return{type:'easy',z:2,title:strides?'Suave + aceleraciones':'Trote suave',km,guide:easyGuide(km,pc,{acc:strides}),blocks:b};
 }
-function longSession(km,pc,mFinish,test){
-  if(mFinish){const mk=r05(km*(km>=24?0.35:0.25)),ek=r05(km-mk);return{type:'LM',z:3,tt:'Fondo con final más rápido',title:'Fondo con final más rápido',km,guide:{n:mk,say:'Corre los primeros '+fillN('{n}',ek)+' km suave y los últimos {n} km un poco más rápido, sin parar entre uno y otro.',sayS:'Trota suave 8 minutos y corre {n} km un poco más rápido.',pace:fmt(pc.M)+' /km',eff:'5–6 de 10',tips:['El final no es a tope: respiras más fuerte, pero todavía dices frases largas.','Registra la distancia y el tiempo totales.']},blocks:[Object.assign(easyBlock(ek,pc,'Corre suave '+fillN('{n}',ek)+' km'),{d:'A '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km. Debes poder conversar.'}),{z:3,t:'Termina más rápido',d:'{n} km',one:'Corre {n} km más rápido',min:Math.round(mk*pc.M/60)}]}}
+/* ritmo de la carrera objetivo: el estimado hoy, o el tiempo meta si está a menos de 3 % */
+function racePace(st){const g=st.profile.goal,m=DIST[g.dist]||5000,e=predict(st.vdot||30,m)/(m/1000),t=g.type==='improve'&&g.targetSec?g.targetSec/(m/1000):e;return Math.min(e,Math.max(e*.97,t))}
+function longSession(km,pc,mFinish,test,R){
+  if(mFinish){const mk=Math.min(R?R.max:99,r05(km*(km>=24?0.35:0.25))),fp=R?R.rp:pc.M,ek=r05(km-mk);return{type:'LM',z:3,tt:'Fondo con final más rápido',title:'Fondo con final más rápido',km,guide:{n:mk,say:'Corre los primeros '+fillN('{n}',ek)+' km suave y los últimos {n} km '+(R?'al ritmo de tu '+DIST_N[21]:'un poco más rápido')+', sin parar entre uno y otro.',sayS:'Trota suave 8 minutos y corre {n} km un poco más rápido.',pace:fmt(fp)+' /km',eff:R?'6–7 de 10':'5–6 de 10',tips:[...(R?['Así tu cuerpo aprende el ritmo de tu carrera con las piernas ya cansadas.','Si hoy te duele algo, haz todo el fondo suave.']:[]),'El final no es a tope: respiras más fuerte, pero todavía dices frases largas.','Registra la distancia y el tiempo totales.']},blocks:[Object.assign(easyBlock(ek,pc,'Corre suave '+fillN('{n}',ek)+' km'),{d:'A '+fmt(pc.E[0])+'–'+fmt(pc.E[1])+' /km. Debes poder conversar.'}),{z:3,t:'Termina más rápido',d:'{n} km',one:'Corre {n} km más rápido',min:Math.round(mk*fp/60)}]}}
   return{type:'long',z:2,title:'Fondo largo',km,guide:easyGuide(km,pc,{long:true}),blocks:[easyBlock(km,pc)]};
 }
 function testSession(pc){return{type:'test',z:5,title:'Prueba de 12 minutos',km:3,guide:{n:12,say:'Corre 12 minutos y mira cuántos kilómetros haces. Con eso calculamos tus ritmos.',eff:'9 de 10',tips:[]},blocks:[{z:1,t:'Calienta',d:'10 min de trote suave. Después, 3 veces: 15 segundos rápido y 45 caminando.',min:10},{z:5,t:'Prueba',one:'Corre 12 minutos',d:'Minutos 1 a 3: fuerte, sin salir a tope. Minutos 4 a 9: mantén ese ritmo. Minutos 10 a 12: acelera hasta terminar lo más fuerte que puedas. Anota la distancia y, si usas reloj, tu pulso promedio y máximo.',min:12},{z:1,t:'Cierra suave',d:'5 a 10 min caminando o trotando muy suave.',min:8}],test12:true}}
@@ -804,6 +815,9 @@ function qualitySession(t,km,pc,s,D,g,qi,tr){
       rep:{w:'Corre '+W.w,q:W.q,r:'caminando o trotando muy suave',ws:W.m*60,rs:W.rs},
       tips:['<b>¿Qué es sub-umbral?</b> Un ritmo un poco más lento que tu umbral. Puedes decir frases cortas.','Debes terminar sintiendo que podías hacer una más.',TIP_LOG]})}
   if(t==='H')return hardH(Math.min(8,Math.max(5,Math.round(km/5))),wuKm,pc,tr&&tr.terr==='arena'&&!tr.ns?'arena':'cuesta');
+  if(t==='P'){const rp=qi.rp,lg=g>=15;return Object.assign(hardSession({type:'T',z:4,tt:'Ritmo de carrera: {n} veces 1 km',n:3,km:+(3+wuKm).toFixed(1),min:Math.round(3*(rp/60+2)),pace:P(rp),eff:lg?'6–7 de 10':'7–8 de 10',
+      say:'Corre 1 km al ritmo de tu carrera, descansa 2 minutos y repite. En total, {n} veces.',rep:{w:'Corre 1 km a ritmo de carrera',q:'en '+fmt(rp),r:'caminando o trotando muy suave',ws:rp,rs:120},
+      tips:['Debe sentirse fácil de controlar. No vayas más rápido: esta semana se trata de descansar.','Memoriza cómo se siente este ritmo: es el que buscas en la carrera.',TIP_LOG]}),{rpe:lg?6:7,why:'Recuerda el ritmo de tu carrera sin cansarte: ya hiciste el trabajo.'})}
   if(t==='F'){const n=s>=D.baseLen-1?8:6;
     return Object.assign(hardSession({type:'I',z:4,tt:'Fartlek: {n} veces 1 minuto',n,km:+(n*120/((pc.T+pc.E[0])/2)+wuKm).toFixed(1),min:n*2,pace:P(pc.T),eff:'7 de 10',
       say:'Corre fuerte 1 minuto, trota suave 1 minuto y repite sin parar. En total, {n} veces.',rep:{w:'Corre fuerte 1 minuto',r:'trotando, sin parar',ws:60,rs:60},
@@ -812,16 +826,17 @@ function qualitySession(t,km,pc,s,D,g,qi,tr){
     const work=Math.min(6,Math.max(2,km*0.08));
     const k=Math.max(0,s-D.baseLen);const early=k<3;
     if(!early&&!(g===5&&k>=10)&&Math.floor(k/2)%2===1){const rk=(pc.I+pc.T)/2;
-      return hardSession({type:'I',z:5,nor:true,tt:'Series: {n} veces 4 minutos',n:4,km:+(16*60/rk+12*60/((pc.E[0]+pc.E[1])/2)*0.6+wuKm).toFixed(1),min:28,pace:P(rk),eff:'7–8 de 10',
+      return hardSession({type:'I',z:5,nor:true,tt:'Series noruegas: {n} veces 4 minutos',n:4,km:+(16*60/rk+12*60/((pc.E[0]+pc.E[1])/2)*0.6+wuKm).toFixed(1),min:28,pace:P(rk),eff:'7–8 de 10',
         say:'Corre fuerte 4 minutos, trota muy suave 3 minutos y repite. En total, {n} veces.',rep:{w:'Corre fuerte 4 minutos',r:'trotando muy suave',ws:240,rs:180},
         tips:['Es el entrenamiento conocido como «4 × 4 noruego».','No salgas a tope: la última debe salir igual que la primera.',SLOW,TIP_LOG]})}
     const rep=early?400:(g===5&&k>=10?1000:800);
     const cap=rep===400?8:rep===800?6:5;
     const n=Math.min(cap,Math.max(4,Math.min(Math.round(work*1000/rep)+2,4+Math.floor((early?k:k-3)/2))+(rep===400?2:0)));
-    const rs=rep===400?90:rep===800?120:150,repT=pc.I*rep/1000,D1=rep===1000?'1 km':rep+' metros';
-    return hardSession({type:'I',z:5,tt:'Series: {n} veces '+(rep===1000?'1 km':rep+' m'),n,km:+(n*rep/1000+wuKm).toFixed(1),min:Math.round(n*(repT/60+rs/60)),pace:P(pc.I),eff:'8–9 de 10',
-      say:'Corre rápido '+D1+', trota muy suave '+tw(rs)+' para recuperarte y repite. En total, {n} veces.',rep:{w:'Corre rápido '+D1,q:'en '+fmt(repT),r:'trotando muy suave o caminando',ws:repT,rs},
-      tips:['<b>¿Sin pista?</b> '+(rep===400?'400 m es una vuelta a la pista. ':rep===800?'800 m son dos vueltas a la pista. ':'')+'Usa el cronómetro: corre rápido '+fmt(repT)+' min y listo, no hace falta medir los metros.','Rápido no es a tope: solo te salen palabras sueltas, pero podrías hacer una más.',SLOW,TIP_LOG]})}
+    /* por tiempo, redondeado a medio minuto: se hace en cualquier lugar plano, sin medir metros */
+    const rs=rep===400?90:rep===800?120:150,ws=Math.max(60,Math.round(pc.I*rep/1000/30)*30),m=Math.round(ws/pc.I*20)*50;
+    return hardSession({type:'I',z:5,tt:'Series: {n} veces '+tw(ws),n,km:+(n*ws/pc.I+wuKm).toFixed(1),min:Math.round(n*(ws+rs)/60),pace:P(pc.I),eff:'8–9 de 10',
+      say:'Corre rápido '+tw(ws)+', trota muy suave '+tw(rs)+' para recuperarte y repite. En total, {n} veces.',rep:{w:'Corre rápido '+tw(ws),m:'unos '+m+' m',r:'trotando muy suave o caminando',ws,rs},
+      tips:['No necesitas pista: hazlo en una calle o un parque plano, con el tiempo de tu reloj.','Rápido no es a tope: solo te salen palabras sueltas, pero podrías hacer una más.',SLOW,TIP_LOG]})}
   const work=Math.min(6.5,Math.max(2,km*0.10)),U='<b>¿Qué es umbral?</b> El ritmo más rápido que puedes sostener sin ahogarte. Solo te salen frases cortas.';
   if(s<D.baseLen+3){const n=Math.max(2,Math.round(work));
     return hardSession({type:'T',z:4,tt:'Umbral: {n} veces 1 km',n,km:+(n+wuKm).toFixed(1),min:Math.round(n*(pc.T/60+1)),pace:P(pc.T),eff:'7–8 de 10',
@@ -1004,9 +1019,12 @@ const RECOV={
  '10':{n:'10K',rest:1,easy:3,cap:0.7,q:5},
  '21':{n:'21K',rest:3,easy:6,cap:0.6,q:10},
  '42':{n:'maratón',rest:7,easy:14,cap:0.6,q:22}};
-function recovTier(l){const km=l.raceType==='trail'&&l.ke?+l.ke:+(l.measKm||l.distKm)||0;return km<=7.5?'5':km<=16?'10':km<=32?'21':'42'}
+function recovTier(l){const d=+(l.measKm||l.distKm)||0,km=l.raceType==='trail'?+l.ke||d*1.2:d;return km<=7.5?'5':km<=16?'10':km<=32?'21':'42'}
 function daysDiff(a,b){return Math.round((parse(b)-parse(a))/864e5)}
-function recovFor(st,date){let best=null;for(const l of st.logs||[]){if(l.kind!=='race'||!(l.date<date))continue;const dd=daysDiff(l.date,date);if(dd>25)continue;
+/* carreras del calendario sin registrar (futuras o de la última semana): la recuperación se ve desde antes */
+function racesAhead(st){const g=st.profile.goal||{},A=[...(st.races||[]),...(g.raceDate?[{date:g.raceDate,dist:g.dist,trail:g.trail}]:[])],t=addDays(today(),-6);
+  return A.filter(r=>r.date>=t&&!(st.logs||[]).some(l=>l.kind==='race'&&l.date===r.date)).map(r=>({kind:'race',date:r.date,distKm:+(DIST[r.dist]||r.dist*1000)/1000,raceType:r.trail?'trail':'urban'}))}
+function recovFor(st,date){let best=null;for(const l of [...(st.logs||[]),...racesAhead(st)]){if(l.kind!=='race'||!(l.date<date))continue;const dd=daysDiff(l.date,date);if(dd>25)continue;
   const t=recovTier(l),R=RECOV[t];if(dd<R.q&&(!best||l.date>best.l.date))best={l,t,R,dd}}return best}
 function recovLabel(x){return x.l.raceType==='trail'?'tu trail':'tu '+(x.t==='42'?'maratón':x.R.n)}
 function applyRecovery(st,sessions,monday,pc){const out={};
@@ -3545,7 +3563,7 @@ const r5=x=>Math.round(x/5)*5;
 /* tramos para programar: por tiempo si son cortos (el GPS falla en 400 u 800 m), por distancia si son de 1 km o más */
 function trkRows(ses){const G=ses.guide,K=v=>String(v).replace('.',',')+' km',R=[];
   for(const b of ses.blocks){
-    if(b.rep){const rn=b.rep.n||G.n,q=/1 km/.test(b.rep.w);R.push({n:rn,on:q?'1 km':fmt(r5(b.rep.ws))+' min',off:fmt(b.rep.rs)+' min',soft:ses.type==='walkrun',m:/metros/.test(b.rep.w)?b.rep.w.replace(/^\D+/,''):'',ws:r5(b.rep.ws),rs:b.rep.rs,acc:!!b.rep.n})}
+    if(b.rep){const rn=b.rep.n||G.n,q=/1 km/.test(b.rep.w);R.push({n:rn,on:q?'1 km':fmt(r5(b.rep.ws))+' min',off:fmt(b.rep.rs)+' min',soft:ses.type==='walkrun',m:(b.rep.m||'').replace('unos ',''),ws:r5(b.rep.ws),rs:b.rep.rs,acc:!!b.rep.n})}
     else if(b.one&&ses.type==='LM')R.push({l:'Más rápido',v:K(G.n)});
     else if(b.z===2&&(ses.type==='easy'||ses.type==='long'||ses.type==='LM'))R.push({l:'Suave',v:G.bt?hm(G.bt):K(ses.type==='LM'?+(ses.km-G.n).toFixed(1):ses.km)});
     else if(b.one)R.push({l:ses.type==='test'?'Prueba':'Fuerte',v:b.min+' min'});
@@ -3578,7 +3596,7 @@ function guideHTML(ses,full){const G=ses.guide,F=t=>fillN(t,G.n),soft=ses.type==
    <div class="zgoal">${G.bt?`<div><small>Tiempo</small><span><b class="num">${hm(G.bt)}</b></span></div>`:G.easy?`<div><small>Ritmo</small><span><b class="num">${G.pace.replace(' /km','')}</b> <small>/km</small></span></div>`:G.pace?`<div><small>${ses.type==='LM'?'Ritmo del final':'Ritmo al correr'}</small><span><b class="num">${G.pace.replace(' /km','')}</b> <small>/km</small></span></div>`:soft&&zoneInfo(S(),2)?`<div><small>Pulso al trotar</small><span><b class="num">♥ ${zoneInfo(S(),2).hr}</b> <small>lpm</small></span></div>`:`<div><small>Ritmo</small><span><b class="num">${ses.type==='test'?'El tuyo':'Libre'}</b></span></div>`}${G.easy&&!G.bt?(zoneInfo(S(),2)?`<div><small>Pulso</small><span><b class="num">♥ ${zoneInfo(S(),2).hr}</b> <small>lpm</small></span></div>`:''):`<div><small>Esfuerzo</small><span><b class="num">${G.eff}</b></span></div>`}</div>
    ${lane(laneSteps(ses))}
    ${full?`<ol class="gst">${ses.blocks.map(b=>{k++;const nr=`<span class="gn z${b.z}">${k}</span>`;
-     if(b.rep){const rn=b.rep.n||G.n;return`<li>${nr}<div><b class="grp">${b.rep.n?'Al terminar, repite':'Repite'} ${rn} ${rn===1?'vez':'veces'}</b><small class="mut"> · ${Math.round(b.min)} min con ${soft?'la caminata':'los descansos'}</small><div class="gbox"><div class="gw z${b.rep.z||b.z}"><b>${esc(b.rep.w)}</b>${soft?'':b.rep.n?`<span>${esc(b.rep.q)}</span>`:`<span>${b.rep.q?esc(b.rep.q)+' min':''}${b.rep.q&&G.pace===b.rep.q.replace('en ','')+' /km'?'':(b.rep.q?' · ':'')+(G.pace?'ritmo '+G.pace:'por esfuerzo, sin mirar el ritmo')}</span>`}</div><div class="gw z1"><b>${b.rep.rl?esc(b.rep.rl):'Descansa '+tw(b.rep.rs)}</b>${b.rep.r?`<span>${esc(b.rep.r)}</span>`:''}</div></div></div></li>`}
+     if(b.rep){const rn=b.rep.n||G.n;return`<li>${nr}<div><b class="grp">${b.rep.n?'Al terminar, repite':'Repite'} ${rn} ${rn===1?'vez':'veces'}</b><small class="mut"> · ${Math.round(b.min)} min con ${soft?'la caminata':'los descansos'}</small><div class="gbox"><div class="gw z${b.rep.z||b.z}"><b>${esc(b.rep.w)}</b>${soft?'':b.rep.n?`<span>${esc(b.rep.q)}</span>`:`<span>${b.rep.q?esc(b.rep.q)+' min':''}${b.rep.q&&G.pace===b.rep.q.replace('en ','')+' /km'?'':(b.rep.q?' · ':'')+(G.pace?'ritmo '+G.pace:'por esfuerzo, sin mirar el ritmo')}${b.rep.m?' · '+b.rep.m:''}</span>`}</div><div class="gw z1"><b>${b.rep.rl?esc(b.rep.rl):'Descansa '+tw(b.rep.rs)}</b>${b.rep.r?`<span>${esc(b.rep.r)}</span>`:''}</div></div></div></li>`}
      const d=b.one&&ses.type!=='test'?(G.pace?'Ritmo '+G.pace+'.':''):F(b.d);
      return`<li>${nr}<div><b>${esc(b.one?F(b.one):b.t)}</b>${b.min?`<small class="mut"> · ${b.min} min</small>`:''}<span>${esc(d)}</span></div></li>`}).join('')}</ol>${SES_WHY[ses.type]?`<p class="gwhy"><b>Para qué sirve:</b> ${ses.why||SES_WHY[ses.type]}</p>`:''}${['I','T','ST'].includes(ses.type)?TECH:''}${trkHTML(ses)}${G.tips.length?`<details class="more"><summary>Consejos para hacerlo bien</summary><ul class="gtip">${G.tips.map(t=>`<li>${t}</li>`).join('')}</ul></details>`:''}${ses.type==='test'?test12HTML(false):''}`:''}`}
 function sessHTML(ses,full=true){
@@ -3828,9 +3846,9 @@ function typeInfo(st,k){
    easy:[2,'Suave','Trote cómodo de 20 a 45 minutos: puedes conversar sin jadear.',`Tu ritmo Z2: <b>${E}</b> · pulso ${hz[2][0]}–${hz[2][1]}`,'Construye tu base aeróbica; es la mayoría de tus kilómetros. Si el plan decía «Suave + aceleraciones», también va aquí.','Si tu ritmo queda en Z2 (o más lento) sumas +5 XP; con 10 así ganas «Maestro del suave».'],
    long:[2,'Fondo','La salida más larga de la semana, en Z2 y a ritmo parejo.',`Tu ritmo Z2: <b>${E}</b> · pulso ${hz[2][0]}–${hz[2][1]}`,'Desarrolla la resistencia que te permite pasar del 5K al 10K, 15K y 21K.','También suma el bono de Z2 si respetas el ritmo.'],
    ST:[3,'Sub-umbral','Tramos de 1 km o de 6 a 10 minutos, un poco más lentos que el umbral, con descansos cortos.',`Ritmo: <b>${fmt(pc.T+12)} /km</b> · pulso ${hz[3][0]}–${hz[4][0]} · exigente pero muy controlado`,'Permite acumular mucho trabajo rápido con poco desgaste; por eso puede repetirse 2–3 veces por semana.','Registra el total de la salida, con calentamiento y vuelta a la calma.'],
-   I:[5,'Series','Corres rápido un tramo corto, te recuperas trotando suave y repites. Por ejemplo, 5 veces 800 metros.',`Tramos en Z5: <b>${fmt(pc.I)} /km</b> (800 m en ${fmt(pc.I*.8)}, 400 m en ${fmt(pc.I*.4)})`,'Sube tu capacidad máxima: es lo que más ayuda a bajar el tiempo en 5K.','Registra el total de la salida: calentamiento + series + vuelta a la calma.'],
+   I:[5,'Series','Corres rápido un tramo corto, te recuperas trotando suave y repites. Por ejemplo, 5 veces 3 minutos. No necesitas pista.',`Tramos en Z5: <b>${fmt(pc.I)} /km</b>`,'Sube tu capacidad máxima: es lo que más ayuda a bajar el tiempo en 5K.','Registra el total de la salida: calentamiento + series + vuelta a la calma.'],
    T:[4,'Umbral','Correr fuerte pero controlado: 20 minutos seguidos, por ejemplo, o tramos de 1 km con 1 minuto de descanso.',`Tu ritmo Z4: <b>${fmt(pc.T)} /km</b> · pulso ${hz[4][0]}–${hz[4][1]} · solo frases cortas`,'Te enseña a sostener un ritmo rápido más tiempo; clave para 10K, 15K y 21K.','Registra el total de la salida, con calentamiento y vuelta a la calma.'],
-   LM:[3,'Fondo + ritmo','Fondo largo: la mayor parte suave y los últimos kilómetros un poco más rápido.',`Primero Z2 <b>${E}</b> y el final en Z3 a <b>${fmt(pc.M)} /km</b>`,'Practica el ritmo de carrera con las piernas cansadas; aparece en la fase final para 21K.','Registra la distancia y el tiempo totales.'],
+   LM:[3,'Fondo + ritmo','Fondo largo: la mayor parte suave y los últimos kilómetros un poco más rápido.',`Primero Z2 <b>${E}</b> y el final a <b>${fmt(st.profile.goal.dist===21?racePace(st):pc.M)} /km</b>`,'Practica el ritmo de carrera con las piernas cansadas; aparece en la fase final para 21K.','Registra la distancia y el tiempo totales.'],
    walkrun:[2,'Trote y caminata','Alternar trote suave y caminata (por ejemplo 3 min trotando + 2 caminando).','Ritmo: el que te permita trotar cómodo, en Z2','Para quien empieza a correr o vuelve de una lesión: adapta piernas y tendones sin sobrecarga.','Cuenta como sesión Z2.'],
    other:[2,'Otro','Cualquier salida que no encaje: correr con amigos sin plan, trail, cambios de ritmo improvisados.','Ritmo: libre','Suma tus kilómetros y tu constancia.','Cuenta km y XP, pero no como «plan cumplido».'],
   }[k];

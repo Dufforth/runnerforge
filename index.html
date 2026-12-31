@@ -2946,6 +2946,23 @@ function motorHTML(st){
    <div class="mchips"><span class="pchip n">Antes ${cA} cm</span><span aria-hidden="true">→</span><span class="pchip ${up?'ok':'n'}">Ahora ${cB} cm</span></div>
    <p class="pnote">${note}</p>
    ${qi(`<b>¿De dónde sale?</b> De tus rodajes suaves con pulso. Con el ritmo y el pulso (♥ latidos por minuto) calculamos cuántos centímetros avanzas en cada latido. «Antes» son los 3 primeros: ${fmtPace(A.p)} por km a ${A.h} ♥. «Ahora» son los 3 últimos: ${fmtPace(B.p)} por km a ${B.h} ♥.</p><p><b>¿Para qué sirve?</b> Si avanzas más con cada latido, tu corazón y tus piernas trabajan mejor: tu resistencia mejora aunque no hayas corrido una carrera. Cuenta como mejora desde un 3 % más; menos que eso es «igual». El calor, las subidas, el cansancio o dormir poco lo bajan un día: mira la tendencia, no un solo día.`)}</section>`}
+/* Tus pasos: cadencia y zancada en salidas suaves. La sugerencia parte de sus 3 primeras y sube 5 % como máximo */
+function stepsHTML(st){
+  const sub='En tus salidas suaves: ¿cuántos pasos das por minuto?',R=(st.logs||[]).filter(l=>l.kind==='run'&&['easy','long'].includes(l.type)&&l.cad&&lStride(l)&&!slowSurf(l)).sort((a,b)=>a.date<b.date?-1:1);
+  if(R.length<3){const C=2*Math.PI*30;return`<section class="card">${phead('Tus pasos',sub)}<div class="mlock"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--tar)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*R.length/3).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="42" text-anchor="middle" class="hrn">${R.length}/3</text></svg><p class="pnote" style="margin:0">Anota tu cadencia en 3 salidas suaves y te digo si te conviene cambiarla. Puedes agregarla a las que ya registraste, en Registrar.</p></div></section>`}
+  const av=a=>{const n=a.length,T=a.reduce((s,l)=>s+l.timeSec,0),K=a.reduce((s,l)=>s+ +l.distKm,0),c=Math.round(a.reduce((s,l)=>s+l.cad,0)/n);return{c,p:T/K,z:Math.round(a.reduce((s,l)=>s+lStride(l),0)/n)}};
+  const N=av(R.slice(-3)),b0=av(R.slice(0,3)).c,lo=Math.round(b0*1.03),hi=Math.round(b0*1.05);
+  /* antes: solo salidas a un ritmo parecido, porque al correr más rápido la cadencia sube sola */
+  const prev=R.slice(0,-3).filter(l=>Math.abs(l.timeSec/l.distKm-N.p)<=25),A=prev.length>=3?av(prev.slice(0,3)):null,df=A?N.c-A.c:0;
+  const t=today(),rc=upRaces(st).find(r=>daysDiff(t,r.date)<=21),pain=(st.logs||[]).some(l=>l.pain>0&&l.date>=addDays(t,-14));
+  const how=`En un trote suave, haz <b>4 veces 1 minuto</b> a <b>${lo}–${hi} pasos</b>, sin ir más rápido: pasos más cortos y seguidos. Para comprobarlo, cuenta 30 segundos las pisadas de un solo pie: deben ser unas <b>${Math.round((lo+hi)/8)}</b>.`;
+  const note=rehabOn(st)||pain?'<b>Por ahora no cambies nada.</b> Primero deja que pase tu molestia.':b0>=170?'<b>Tu cadencia está muy bien.</b> No necesitas cambiarla.':N.c>=lo?'<b>Ya diste el paso.</b> Mantén esta cadencia; no hace falta subir más.':rc?`<b>Tu ${distName(rc.dist)} es el ${dmL(rc.date)}.</b> No cambies tu forma de correr antes de la carrera. Después, prueba con ${lo}–${hi} pasos por minuto.`:'<b>Prueba esto.</b> '+how+' Si te molesta algo, vuelve a tu paso normal.';
+  const chip=!A?'':df>=3?pchip('ok','↑','Más pasos'):df<=-3?pchip('mid','↓','Menos pasos'):pchip('mid','=','Igual');
+  return`<section class="card">${phead('Tus pasos',sub,chip)}
+   <div class="grid2" style="margin:8px 0"><div><b class="mbig">${N.c}</b><br><small class="mut">pasos por minuto</small></div><div><b class="mbig">${N.z} cm</b><br><small class="mut">zancada</small></div></div>
+   ${A?`<div class="mchips"><span class="pchip n">Antes ${A.c} pasos</span><span aria-hidden="true">→</span><span class="pchip ${df>=3?'ok':'n'}">Ahora ${N.c} pasos</span></div>`:''}
+   <p class="pnote">${note}</p>
+   ${qi(`<b>¿De dónde sale?</b> Del promedio de tus 3 últimas salidas suaves con cadencia, a ${fmtPace(N.p)} por km. La zancada es cuánto avanzas en cada paso. «Antes» usa solo salidas a un ritmo parecido, porque al correr más rápido la cadencia sube sola.</p><p><b>¿Para qué sirve?</b> Con pasos más cortos y seguidos, tus rodillas y caderas reciben menos carga. No está demostrado que evite lesiones ni que te haga más rápido: es una ayuda, no una nota. No hay un número ideal para todos, por eso partimos del tuyo y subimos 5 % como máximo. No alargues la zancada a propósito.`)}</section>`}
 const ICO=(d,c='')=>`<svg class="ico ${c}" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
 const WLAD=[
  [100,'un refrigerador','<rect x="13" y="4" width="22" height="40" rx="3"/><line x1="13" y1="18" x2="35" y2="18"/><line x1="17" y1="10" x2="17" y2="14"/><line x1="17" y1="23" x2="17" y2="29"/>'],
@@ -3240,7 +3257,16 @@ function fcWork(){if(!FC.kept)toast('Preparando tu ruta…');setTimeout(()=>{if(
 function fcLoad(file){const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{if(!FC)return;const k=FCW/im.width,c=fcCv(FCW,Math.min(2400,im.height*k));c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,FCW,im.height*k);URL.revokeObjectURL(url);Object.assign(FC,{cv:c,col:null,ini:[],hid:[],seen:0,auto:true,kept:false,gone:false,saved:false,pick:false,full:null,route:null,bb:null});fcWork()};im.onerror=()=>{URL.revokeObjectURL(url);toast('No pude abrir esa imagen')};im.src=url}
 function fcOut(share){const l=fondoById(FC.id),cv=fcCv(1,1);fcCard(cv);const name='runnerforge-fondo-'+l.date+'.jpg';cv.toBlob(async b=>{if(!b)return;if(share){try{const f=new File([b],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mi fondo'});return}}catch(e){if(e&&e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(share?'Tu teléfono no permite compartir desde aquí: se descargó la imagen':'Tarjeta descargada')},'image/jpeg',.92)}
+function cadEditLine(){const c=ui.ce,l=(S().logs||[]).find(x=>x.id===c.id);if(!l||!String(c.v).trim())return'Cópiala de tu reloj o de su app.';return cadErr(c.v)||`Tu zancada media: <b>${lStride({...l,cad:+c.v})} cm</b>.`}
+function cadEditHTML(){const c=ui.ce,l=(S().logs||[]).find(x=>x.id===c.id);if(!l)return'';
+ return`<div class="modal" role="dialog" aria-modal="true" aria-label="Cadencia" data-act="bgClose"><div class="sheet"><h2>Cadencia</h2><p class="hint">${rrDate(l.date)} · ${fmtKm(l.distKm)} km en ${fmt(l.timeSec)}</p>
+  <label class="f" for="cev">Cadencia media</label><input id="cev" class="in" inputmode="numeric" placeholder="Pasos por minuto" value="${esc(c.v)}" data-cadk="1"><p class="hint" id="cel">${cadEditLine()}</p><p class="hint" style="color:var(--r)">${c.err||''}</p>
+  <button class="btn alt wide" data-act="cadSave">Guardar</button>${l.cad?'<button class="btn ghost wide" style="margin-top:8px" data-act="cadDel">Quitar cadencia</button>':''}<button class="btn ghost wide" style="margin-top:8px" data-act="closeModal">Cancelar</button></div></div>`}
 function fondoClick(a,arg){switch(a){
+  case 'cadOpen':{const l=(S().logs||[]).find(x=>x.id===arg);if(!l)return true;ui.ce={id:arg,v:l.cad||'',err:''};ui.modal='';ui.sheetFn=cadEditHTML;render();return true}
+  case 'cadSave':case 'cadDel':{const c=ui.ce,l=(S().logs||[]).find(x=>x.id===c.id);if(!l)return true;
+    if(a==='cadDel')delete l.cad;else{c.err=String(c.v).trim()?cadErr(c.v):'Escribe tu cadencia.';if(c.err){render();return true}l.cad=Math.round(+c.v)}
+    ui.ce=null;ui.sheetFn=null;save();render();toast(a==='cadDel'?'Cadencia quitada':'Cadencia guardada');return true}
   case 'fondosAll':ui.fondosAll=!ui.fondosAll;render();return true;
   case 'feOpen':{const l=fondoById(arg);if(!l)return true;ui.fe={id:l.id,date:l.date,city:l.city||'',dist:fmtKm(l.distKm),time:fmt(l.timeSec),surf:surfOf(l)||'calle'};ui.modal='';ui.sheetFn=fondoEditHTML;render();return true}
   case 'feSurf':ui.fe.surf=arg;render();return true;
@@ -3864,6 +3890,13 @@ function kindInfo(k){
   return t?`<p class="hint">${t}</p>`:'';
 }
 const rpeL=v=>v<=3?'muy fácil':v<=5?'cómodo':v<=7?'exigente':v<=8?'duro':'al límite';
+/* cadencia: pasos por minuto; la zancada sale de distancia, tiempo y cadencia */
+const cadOn=r=>r.kind==='run'&&r.type!=='walkrun'||r.kind==='race';
+const stride=(km,sec,cad)=>Math.round(km*1e5/(sec/60*cad));
+const lStride=l=>l.cad&&l.timeSec&&+l.distKm>0?stride(+(l.measKm||l.distKm),l.timeSec,l.cad):0;
+function cadErr(v){const c=+v;if(!String(v||'').trim()||c>=120&&c<=230)return'';return c>=60&&c<=115?`Ese número parece contar un solo pie. Si es así, escribe ${Math.round(c*2)}.`:'Revisa la cadencia (entre 120 y 230 pasos por minuto).'}
+function cadLine(r){const c=+r.cad;if(!r.cad)return'La ves en tu reloj o en su app como «pasos por minuto». Tu zancada la calcula RunnerForge.';const e=cadErr(r.cad);if(e)return e;
+  const d=r.kind==='race'?regMeas(r):numDist(r.dist),t=parseTime(r.time);return d>0&&t?`Tu zancada media: <b>${stride(d,t,c)} cm</b>.`:'Pon tu distancia y tu tiempo para ver tu zancada.'}
 function hrLine(st,r){const a=+r.hrAvg;if(!(a>=40&&a<=230))return'';const z=zoneOfHR(effP(st),a);return`Pulso promedio en <b>Z${z} · ${ZN[z]}</b>`}
 function regMeas(r){const o=regDist(r),m=numDist(r.raceMeas);return r.kind==='race'&&r.raceDist!=='o'&&m>0?m:o}
 function regDist(r){return r.kind==='race'?(r.raceDist==='o'?numDist(r.raceOther):kmOf(r.raceDist)):numDist(r.dist)}
@@ -3872,9 +3905,9 @@ function vReg(){
   const pace=(()=>{const tt=parseTime(r.time),d=r.kind==='race'?regMeas(r):regDist(r);return tt&&d>0?fmt(tt/d)+' /km':'–'})();
   const recent=[...(st.logs||[])].filter(l=>l.kind!=='mobility').sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
   const ch=(k,v,l)=>`<button class="chip" data-act="rset" data-k="${k}" data-v="${v}" aria-pressed="${String(r[k])===String(v)}">${l}</button>`;
-  const hrF=r.kind!=='strength'?`<details class="more" ${r.hrAvg||r.hrMax?'open':''}><summary>Pulso (opcional, si usas reloj)</summary>
+  const hrF=r.kind!=='strength'?`<details class="more" ${r.hrAvg||r.hrMax||r.cad?'open':''}><summary>${cadOn(r)?'Pulso y cadencia':'Pulso'} (opcional, si usas reloj)</summary>
      <div class="inrow"><div><label class="f" for="rha">Pulso promedio</label><input id="rha" class="in" inputmode="numeric" placeholder="Pulsaciones (lpm)" value="${esc(r.hrAvg)}" data-r="hrAvg"></div>
-     <div><label class="f" for="rhm">Pulso máximo</label><input id="rhm" class="in" inputmode="numeric" placeholder="Pulsaciones (lpm)" value="${esc(r.hrMax)}" data-r="hrMax"></div></div><p class="hint" id="hrl">${hrLine(st,r)}</p></details>`:'';
+     <div><label class="f" for="rhm">Pulso máximo</label><input id="rhm" class="in" inputmode="numeric" placeholder="Pulsaciones (lpm)" value="${esc(r.hrMax)}" data-r="hrMax"></div></div><p class="hint" id="hrl">${hrLine(st,r)}</p>${cadOn(r)?`<label class="f" for="rcad">Cadencia media</label><input id="rcad" class="in" inputmode="numeric" placeholder="Pasos por minuto" value="${esc(r.cad||'')}" data-r="cad"><p class="hint" id="cdl">${cadLine(r)}</p>`:''}</details>`:'';
   return`<section class="card" style="margin-top:16px"><h2>Registrar</h2>
    <label class="f">¿Qué hiciste?</label><div class="chips">${ch('kind','run','Entrenamiento')}${ch('kind','race','Carrera')}${ch('kind','test','Prueba 12 min')}${ch('kind','strength','Ejercicios')}${ch('kind','cross','Caminata u otra sin impacto')}</div>${kindInfo(r.kind)}
    <label class="f" for="rdate">Fecha</label><input id="rdate" class="in" type="date" max="${today()}" value="${esc(r.date)}" data-r="date">${r.pastRace&&r.kind==='race'?'<p class="hint">Pon la fecha en que corriste esa carrera.</p>':''}
@@ -3906,7 +3939,7 @@ function vReg(){
    <p id="rerr" class="hint" style="color:var(--r)"></p>
    ${r.kind==='race'&&r.raceType==='trail'?`<div class="trbox trres"><h3>Tu esfuerzo real (trail)</h3><div id="trres">${trResHTML(st,r)}</div></div>`:''}
    <button class="btn alt wide" data-act="saveLog">Guardar</button></section>
-   <section class="card"><h3>Últimos registros</h3><ul class="loglist">${recent.length?recent.map(l=>`<li><span class="dot ${l.kind==='strength'?'n':'z'+(TYPEZ[l.type]||5)}"></span><div class="sp"><b>${l.kind==='strength'?'Ejercicios '+esc(l.routine):l.kind==='race'?'Carrera '+fmtKm(l.distKm)+' km':l.kind==='test'?'Prueba 12 min':esc(intLabel[l.type]||'Carrera')}</b>${l.distKm&&l.kind!=='strength'?` · ${fmtKm(l.distKm)} km`:''}${l.timeSec&&l.kind!=='test'?` · ${fmt(l.timeSec)}`:''}<br><small>${dm(l.date)}${l.timeSec&&l.distKm&&l.kind!=='test'?' · '+fmt(l.timeSec/l.distKm)+' /km':''}${surfTxt(l)}${l.hrAvg?' · ♥ '+l.hrAvg+' (Z'+zoneOfHR(effP(st),l.hrAvg)+')':''}${l.painScore?' · dolor '+l.painScore+'/10'+(l.zone?' en '+esc(l.zone.toLowerCase()):''):l.pain?' · molestia '+(l.pain>1?'fuerte':'leve')+(l.zone?' en '+esc(l.zone.toLowerCase()):''):''}</small><br><button class="lnk sm" style="padding-left:0" data-act="logDate" data-arg="${l.id}">Cambiar fecha</button>${isFondo(l)?'<br>'+fondoBtns(l):''}</div>${starsHTML(starsFor(st,l))}<button class="lnk" data-act="delLog" data-arg="${l.id}">${ui.confirm===l.id?'¿Seguro?':'Borrar'}</button></li>`).join(''):'<li class="mut">Aún no hay registros.</li>'}</ul></section>`;
+   <section class="card"><h3>Últimos registros</h3><ul class="loglist">${recent.length?recent.map(l=>`<li><span class="dot ${l.kind==='strength'?'n':'z'+(TYPEZ[l.type]||5)}"></span><div class="sp"><b>${l.kind==='strength'?'Ejercicios '+esc(l.routine):l.kind==='race'?'Carrera '+fmtKm(l.distKm)+' km':l.kind==='test'?'Prueba 12 min':esc(intLabel[l.type]||'Carrera')}</b>${l.distKm&&l.kind!=='strength'?` · ${fmtKm(l.distKm)} km`:''}${l.timeSec&&l.kind!=='test'?` · ${fmt(l.timeSec)}`:''}<br><small>${dm(l.date)}${l.timeSec&&l.distKm&&l.kind!=='test'?' · '+fmt(l.timeSec/l.distKm)+' /km':''}${surfTxt(l)}${l.hrAvg?' · ♥ '+l.hrAvg+' (Z'+zoneOfHR(effP(st),l.hrAvg)+')':''}${l.cad?' · '+l.cad+' pasos/min · zancada '+lStride(l)+' cm':''}${l.painScore?' · dolor '+l.painScore+'/10'+(l.zone?' en '+esc(l.zone.toLowerCase()):''):l.pain?' · molestia '+(l.pain>1?'fuerte':'leve')+(l.zone?' en '+esc(l.zone.toLowerCase()):''):''}</small><br><button class="lnk sm" style="padding-left:0" data-act="logDate" data-arg="${l.id}">Cambiar fecha</button>${cadOn(l)?` <button class="lnk sm" data-act="cadOpen" data-arg="${l.id}">${l.cad?'Cambiar':'Agregar'} cadencia</button>`:''}${isFondo(l)?'<br>'+fondoBtns(l):''}</div>${starsHTML(starsFor(st,l))}<button class="lnk" data-act="delLog" data-arg="${l.id}">${ui.confirm===l.id?'¿Seguro?':'Borrar'}</button></li>`).join(''):'<li class="mut">Aún no hay registros.</li>'}</ul></section>`;
 }
 
 const starsHTML=n=>n?`<span class="stars" aria-label="${n} de 3 estrellas">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`:'';
@@ -4279,7 +4312,7 @@ function vProg(){
   ${weeksCardHTML(st)}
   ${walkCardHTML(st)}
   ${racesCardHTML(st)}
-  ${effortMonthHTML(st)}${intensityTrendHTML(st)}${motorHTML(st)}${kgMonthHTML(st)}${painWeekHTML(st)}${tipsCardHTML(st)}${yearsGalleryHTML(st)}${monthsGalleryHTML(st)}`;
+  ${effortMonthHTML(st)}${intensityTrendHTML(st)}${motorHTML(st)}${stepsHTML(st)}${kgMonthHTML(st)}${painWeekHTML(st)}${tipsCardHTML(st)}${yearsGalleryHTML(st)}${monthsGalleryHTML(st)}`;
 }
 function heatmap(st){
   const cur=mondayOf(today()),start=addDays(cur,-7*15);const by={};
@@ -4687,7 +4720,8 @@ document.addEventListener('input',e=>{
     if(t.dataset.w==='goalTime'){const g=document.getElementById('wgv');if(g)g.innerHTML=wzGoal()}
     if(t.dataset.w==='markTime'){const h=document.getElementById('wmh');const x=parseTime(t.value);if(h)h.textContent=x&&wz.d.markDist?'Ritmo '+fmt(x/(DIST[wz.d.markDist]/1000))+' /km':''}
     return}
-  if(t.dataset.r!=null&&ui.reg){const r=ui.reg;r[t.dataset.r]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;
+  if(t.dataset.cadk!=null&&ui.ce){ui.ce.v=t.value;const h=document.getElementById('cel');if(h)h.innerHTML=cadEditLine();return}
+  if(t.dataset.r!=null&&ui.reg){const r=ui.reg;r[t.dataset.r]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;{const h=document.getElementById('cdl');if(h)h.innerHTML=cadLine(r)}
     if(['dist','time','rpe'].includes(t.dataset.r)){(r.auto=r.auto||{})[t.dataset.r]=false;fillUpd(r)}
     if(t.dataset.r==='rpe'){document.getElementById('rpev').textContent=t.value;document.getElementById('rpel').textContent=rpeL(+t.value)}
     const pe=document.getElementById('pace');if(pe){const tt=parseTime(r.time),d=regDist(r);pe.textContent=tt&&d>0?fmt(tt/d)+' /km':'–'}
@@ -4730,7 +4764,8 @@ function saveLog(){
   if(r.kind!=='strength'){const ha=+r.hrAvg,hm=+r.hrMax;
     if(r.hrAvg&&!(ha>=40&&ha<=230)){err.textContent='Revisa el pulso promedio (entre 40 y 230).';return}
     if(r.hrMax&&!(hm>=60&&hm<=230)){err.textContent='Revisa el pulso máximo (entre 60 y 230).';return}
-    if(ha)log.hrAvg=ha;if(hm)log.hrMax=hm}
+    if(ha)log.hrAvg=ha;if(hm)log.hrMax=hm;
+    if(cadOn(r)&&r.cad){const e=cadErr(r.cad);if(e){err.textContent=e;return}log.cad=Math.round(+r.cad)}}
   let raceCmp='';
   if(r.kind==='run'){const d=numDist(r.dist),t=parseTime(r.time);if(!(d>0&&d<100)){err.textContent='Escribe la distancia en km.';return}if(!t){err.textContent='Escribe el tiempo, por ejemplo 32:40.';return}
     const pace=t/d;if(pace<150||pace>1200){err.textContent='El ritmo resultante parece fuera de rango. Revisa distancia y tiempo.';return}

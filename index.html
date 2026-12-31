@@ -625,16 +625,18 @@ function easyBlock(km,pc,label){return{z:2,t:label||'Trota suave '+String(km).re
    Tope por semana: 1,5 km (1,2 si hay que cuidarse); no sube en semanas suaves ni con carrera. Se recalcula cada semana. */
 const LONG_T={10:11,15:14,21:16,42:30},longStep=D=>D.conservative?1.2:1.5;
 function longPath(st,monday,s,cyc,g,D,deload,toRace){
-  const p=st.profile,T=LONG_T[g];if(!T||p.beginner||toRace==null||toRace<1)return 0;
-  const cur=mondayOf(today()),w0=monday<cur?monday:cur,ahead=weeksBetween(w0,monday),R=Math.min(T,Math.max(longNow(st,w0),...(st.logs||[]).filter(l=>l.date<w0&&l.type==='long'&&slowSurf(l)).map(l=>r05((+l.distKm||0)/SURF[l.surf].f))));
-  const up=k=>{const x=s-ahead+k,m=addDays(w0,7*k),e=addDays(m,6);return x>0&&(x+1)%cyc!==0&&!(st.races||[]).some(r=>r.date>=m&&r.date<=e)};
+  const p=st.profile,T=LONG_T[g];if(!T||p.beginner&&s<D.baseLen||toRace!=null&&toRace<1||toRace==null&&(p.goal.type!=='complete'||longestRun(st)>=kmOf(g)-0.05))return 0;
+  /* sin fecha, para completar una distancia nueva: la misma subida, hasta estar listo */
+  const libre=toRace==null;if(libre)toRace=2;
+  const cur=mondayOf(today()),w0=monday<cur?monday:cur,ahead=weeksBetween(w0,monday),R=Math.min(T,Math.max(p.beginner?4.5:0,longNow(st,w0),...(st.logs||[]).filter(l=>l.date<w0&&l.type==='long'&&slowSurf(l)).map(l=>r05((+l.distKm||0)/SURF[l.surf].f))));
+  const up=k=>{const x=s-ahead+k,m=addDays(w0,7*k),e=addDays(m,6);return x>0&&!(p.beginner&&x<D.baseLen)&&(x+1)%cyc!==0&&!(st.races||[]).some(r=>r.date>=m&&r.date<=e)};
   let B=0,b=0;for(let k=0;k<=ahead+toRace-(g===42?3:2);k++)if(up(k)){B++;if(k<=ahead)b++}
-  let L=R+Math.min(longStep(D),Math.max(0.5,(T-R)/Math.max(1,B)))*b;
-  L=Math.min(T,L);if(deload)L*=0.75;if(toRace===1)L=Math.min(L,T*0.65);else if(g===42&&toRace===2)L=Math.min(L,T*0.75);return L}
+  let L=R+(libre?longStep(D):Math.min(longStep(D),Math.max(0.5,(T-R)/Math.max(1,B))))*b;
+  L=Math.min(T,L);if(deload)L*=0.75;if(toRace===1)L=Math.min(L,T*0.65);else if(!libre&&g===42&&toRace===2)L=Math.min(L,T*0.75);return L}
 /* fondo de cada semana hasta la carrera r, simulando el plan completo con esa meta */
 function longWeeks(st,r){const p=st.profile,m=mondayOf(today()),W=Math.min(60,weeksBetween(m,r.date)),out=[],g0=((st.prog&&st.prog.stage)||0);
   const x0={...st,races:(st.races||[]).filter(x=>x.id!==r.id),profile:{...p,goal:{...p.goal,dist:+r.dist,raceDate:r.date}}};
-  for(let i=0;i<W;i++){const mo=addDays(m,7*i),x=weekPlan({...x0,prog:{...st.prog,stage:g0+i}},mo);let k=0;for(const q of Object.values(x.sessions))if(q.type==='long'||q.type==='LM'||q.long)k=Math.max(k,+q.km||0);if(k)out.push({m:mo,km:k})}return out}
+  for(let i=0;i<W;i++){const mo=addDays(m,7*i),x=weekPlan({...x0,prog:{...st.prog,stage:g0+i}},mo);let k=0,wr=false;for(const q of Object.values(x.sessions))if((q.type==='long'||q.type==='LM'||q.long)&&(+q.km||0)>k){k=+q.km;wr=q.type==='walkrun'}if(k)out.push({m:mo,km:k,wr})}return out}
 /* el fondo más largo de cada mes, para ver el camino */
 function longMonths(st,r){const by={};for(const w of longWeeks(st,r)){const k=addDays(w.m,6).slice(0,7);if(!by[k]||w.km>by[k])by[k]=w.km}return Object.entries(by).filter(([k])=>k<r.date.slice(0,7)||r.date.slice(8)>'14')}
 function weekPlan(st,monday){
@@ -938,8 +940,6 @@ function longestRun(st){return Math.max(+st.profile.longest||0,...(st.logs||[]).
 function ladderState(st){const L=longestRun(st);const done=LADDER.filter(d=>L>=kmOf(d)-0.05);const next=LADDER.find(d=>!done.includes(d))||null;
   const dates={};for(const d of done){const l=(st.logs||[]).filter(x=>(x.kind==='run'||x.kind==='race')&&+x.distKm>=kmOf(d)-0.05).sort((a,b)=>a.date<b.date?-1:1)[0];dates[d]=l?l.date:null}
   return{L,done,next,dates}}
-function completeEstimate(st,dist){const D=derived(st.profile),need={5:15,10:22,15:30,21:35,42:50}[dist]||20,start=Math.max(6,st.profile.kmWeek||6);
-  const w=Math.max(0,Math.log(need/start)/Math.log(D.growth));return Math.max(3,Math.ceil(w*D.cycle/(D.cycle-1))+(dist===42?6:2))}
 /* ---- récords de competencia ---- */
 function raceBucket(km){for(const d of[5,6,7,10,15,21,42])if(Math.abs(kmOf(d)-km)<=(d>=21?0.3:0.12))return String(d);return(+km).toFixed(1)}
 function records(st){const by={};for(const l of(st.logs||[]).filter(l=>l.kind==='race'&&l.raceType!=='trail'&&l.timeSec)){const b=raceBucket(+l.distKm);if(!by[b]||l.timeSec<by[b].timeSec)by[b]=l}return by}
@@ -3751,7 +3751,7 @@ function cantSheet(date){
 /* con qué respuestas de la cuenta se arma el plan */
 function planFrom(st,wp){const p=st.profile,g=p.goal,W=goalAhead(p)?weeksBetween(today(),g.raceDate):null,ST={base:'base: sumar km suaves',desarrollo:'desarrollo: empiezan las sesiones fuertes',especifica:'específica: preparar tu distancia'}[wp.phase];
   const what=(g.type==='improve'?'Mejorar tu tiempo en ':g.type==='complete'?'Completar ':'Mantenerte en ')+DIST_N[g.dist]+(g.targetSec?' ('+fmt(g.targetSec)+')':'');
-  return`<section class="card"><h3>Tu plan prepara</h3><p style="font-size:17px;margin:4px 0"><b>${esc(what)}</b></p><p>${W!=null?`${esc(g.raceName||'Tu carrera')}: ${dmL(g.raceDate)} · ${W<=0?'es esta semana':W===1?'falta 1 semana':'faltan '+W+' semanas'}. `:''}Etapa ${ST}.</p>${goalAhead(p)?checkHTML(st,goalRow(p)):''}${(()=>{const M=goalAhead(p)&&g.dist>=10&&!p.beginner?longMonths(st,goalRow(p)):[];return M.length>1?`<p><b>Tu fondo más largo de cada mes:</b><br>${M.map(([k,v])=>MESES[+k.slice(5)-1]+' <b>'+rKm(v)+' km</b>').join(' → ')}</p>`:''})()}${(()=>{const l=upRaces(st);return goalAhead(p)&&l.length>1?`<p><b>Tu camino:</b></p><ol class="trs">${l.map(r=>`<li><b>${dmL(r.date)}</b> · ${distName(r.dist)}${r.trail?' trail':''}: ${r.goal?'<b>tu meta</b>':r.date<p.goal.raceDate?'preparación; el plan no se corta':'después de tu meta'}</li>`).join('')}</ol>`:''})()}
+  return`<section class="card"><h3>Tu plan prepara</h3><p style="font-size:17px;margin:4px 0"><b>${esc(what)}</b></p><p>${W!=null?`${esc(g.raceName||'Tu carrera')}: ${dmL(g.raceDate)} · ${W<=0?'es esta semana':W===1?'falta 1 semana':'faltan '+W+' semanas'}. `:''}Etapa ${ST}.</p>${goalAhead(p)?checkHTML(st,goalRow(p),true)+timeByDate(p,RV(st)):g.type!=='maintain'?pathHTML(st,g.dist,true):''}${(()=>{const M=goalAhead(p)&&g.dist>=10?longMonths(st,goalRow(p)):[];return M.length>1?`<p><b>Tu fondo más largo de cada mes:</b><br>${M.map(([k,v])=>MESES[+k.slice(5)-1]+' <b>'+rKm(v)+' km</b>').join(' → ')}</p>`:''})()}${(()=>{const l=upRaces(st);return goalAhead(p)&&l.length>1?`<p><b>Tu camino:</b></p><ol class="trs">${l.map(r=>`<li><b>${dmL(r.date)}</b> · ${distName(r.dist)}${r.trail?' trail':''}: ${r.goal?'<b>tu meta</b>':r.date<p.goal.raceDate?'preparación; el plan no se corta':'después de tu meta'}</li>`).join('')}</ol>`:''})()}
    <p class="hint">Sale de tu cuenta: ${wp.days.length} días de carrera esta semana, ${fmtKm(p.kmWeek||0)} km por semana al empezar y ritmos según tu mejor marca. ${(p.injuries||[]).some(x=>x!=='ninguna')||p.beginner?'Sube más despacio para cuidarte. ':''}<a class="lnk" href="#perfil">Cambiar mis datos</a></p>
    <p style="margin-top:8px"><span class="keys">★</span> <b>Sesiones clave.</b> ¿Semana complicada? Haz esas y lo demás es extra. Para subir de nivel, cumple el 75 % de la semana.</p></section>`}
 function vPlan(){
@@ -3796,7 +3796,7 @@ function vPlan(){
   <section class="card">
     <div class="row"><h3>Carreras</h3><span class="sp"></span><button class="btn sm" data-act="raceSheet">+ Agregar</button></div>
     <p class="hint">Agrega tus carreras y elige cuál prepara tu plan. Toca el día de la carrera para ver el cuadro de parciales.</p>
-    ${goalTip(st)}<ul class="loglist" style="margin-top:8px">${races.length?races.map(r=>{const rc=raceCheck(st,r),lv=rc.lvl;return`<li><span class="dot z5"></span><div class="sp"><b>${r.goal?'<span class="keys">★</span> ':''}${esc(r.name||'Carrera')}</b> · ${distName(r.dist)}${r.trail?' trail':''}<br><small>${DAYS_L[dayIdx(r.date)]} ${dmL(r.date)} · ${r.goal?'tu meta':goalAhead(p)&&r.date<p.goal.raceDate?'preparación':'no es tu meta'}${r.trail?' · '+TERR[r.terr||'sendero'].toLowerCase():(lv==='ok'?' · estimado '+fmt(predict(st.vdot||30,kmOf(r.dist)*1000)):'')}</small>${lv==='no'?'<br><small style="color:var(--r)"><b>Muy pronto, incluso entrenando.</b> Toca Editar para ver mi consejo.</small>':lv==='justo'?'<br><small>Se puede, con poco margen: cumple tus fondos.</small>':lv==='bien'?'<br><small style="color:var(--z2)"><b>Sí llegas, entrenando.</b></small>':''}<div class="row" style="gap:4px 14px"><button class="lnk sm" style="padding-left:0" data-act="editRace" data-arg="${r.id}">Editar</button>${!r.goal&&MAINS.includes(+r.dist)?`<button class="lnk sm" data-act="goalRace" data-arg="${r.id}">Hacer mi meta</button>`:''}<button class="lnk sm" data-act="${r.goal?'delGoalRace':'delRace'}" data-arg="${r.id}">${ui.confirm===r.id?'¿Seguro?':'Quitar'}</button></div></div></li>`}).join(''):'<li class="mut">Sin carreras próximas.</li>'}</ul>
+    ${goalTip(st)}<ul class="loglist" style="margin-top:8px">${races.length?races.map(r=>{const rc=raceCheck(st,r),lv=rehabOn(st)?'':rc.lvl;return`<li><span class="dot z5"></span><div class="sp"><b>${r.goal?'<span class="keys">★</span> ':''}${esc(r.name||'Carrera')}</b> · ${distName(r.dist)}${r.trail?' trail':''}<br><small>${DAYS_L[dayIdx(r.date)]} ${dmL(r.date)} · ${r.goal?'tu meta':goalAhead(p)&&r.date<p.goal.raceDate?'preparación':'no es tu meta'}${r.trail?' · '+TERR[r.terr||'sendero'].toLowerCase():(lv==='ok'?' · estimado '+fmt(predict(st.vdot||30,kmOf(r.dist)*1000)):'')}</small>${lv==='no'?`<br><small style="color:var(--r)"><b>${rc.why==='age'?'Todavía no, por tu edad.':newRun(st)&&rc.km>=14?'Primero, un 5K.':rc.why==='half'?'Primero, una media maratón.':'Muy pronto, incluso entrenando.'}</b> Toca Editar para ver mi consejo.</small>`:lv==='justo'?'<br><small>Se puede, con poco margen: cumple tus fondos.</small>':lv==='bien'?`<br><small style="color:var(--z2)"><b>Sí llegas, ${rc.why==='half'?'con una media antes':'entrenando'}.</b></small>`:''}<div class="row" style="gap:4px 14px"><button class="lnk sm" style="padding-left:0" data-act="editRace" data-arg="${r.id}">Editar</button>${!r.goal&&MAINS.includes(+r.dist)?`<button class="lnk sm" data-act="goalRace" data-arg="${r.id}">Hacer mi meta</button>`:''}<button class="lnk sm" data-act="${r.goal?'delGoalRace':'delRace'}" data-arg="${r.id}">${ui.confirm===r.id?'¿Seguro?':'Quitar'}</button></div></div></li>`}).join(''):'<li class="mut">Sin carreras próximas.</li>'}</ul>
   </section>
   <section class="card"><h3>Tus zonas</h3><p class="hint">${esc(markSource(st))}. Se actualizan al registrar una carrera más rápida o con «Ajustar mis zonas».</p>${zonesTable(st)}<button class="btn ghost sm" style="margin-top:8px" data-act="zadjOpen">Ajustar mis zonas (prueba 12 min)</button></section>
   <details class="card more"><summary>Cómo se ajusta tu plan</summary>
@@ -3914,13 +3914,13 @@ function ladderPrompt(st){const p=st.profile;if(p.goal.type!=='complete')return'
   const nx=LADDER.find(d=>d>p.goal.dist);
   return`<section class="card pop" style="border-color:var(--z2)"><div class="row"><span class="tag z2">¡Meta cumplida!</span></div><h2 style="margin-top:6px">Completaste ${DIST_N[p.goal.dist]}</h2><p>¿Qué sigue? El plan se reorganiza con tu elección.</p>
    <div class="grid2" style="margin-top:10px">${nx?`<button class="btn alt sm" data-act="ladderNext" data-v="${nx}">Ir por ${DIST_N[nx]}</button>`:''}<button class="btn ghost sm" data-act="ladderImprove" data-v="${p.goal.dist}">Mejorar mi tiempo en ${DIST_N[p.goal.dist]}</button></div>
-   ${nx===42?'<p class="hint">La maratón exige fondos de 2,5–3 horas y 4–5 días de carrera. Recomendamos varios meses cómodo en 21K antes, y una revisión médica si tienes alguna condición de salud.</p>':''}<button class="lnk sm" data-act="ladderLater" data-v="${p.goal.dist}">Más tarde</button></section>`}
+   ${nx===42?'<p class="hint">La maratón exige fondos de 2,5–3 horas y 3–4 días de carrera por semana. Recomendamos preparar la maratón 12 semanas o más después de tu media, y una revisión médica si tienes alguna condición de salud.</p>':''}<button class="lnk sm" data-act="ladderLater" data-v="${p.goal.dist}">Más tarde</button></section>`}
 function nextGoalCard(st){
   const p=st.profile,V=st.vdot||30,d=p.goal.dist||5;
   if(p.goal.type==='complete'){const L=ladderState(st);if(L.done.includes(d))return'';const pct=Math.min(1,L.L/kmOf(d));
     return`<section class="card"><div class="row"><span class="tag z2">Próxima meta</span></div><h2 style="margin-top:6px">Completar ${DIST_N[d]}</h2>
      <div class="xpbar"><i style="width:${pct*100}%"></i></div><p>Tu salida más larga: <b>${fmtKm(L.L)} km</b> de ${fmtKm(kmOf(d))} km. Se cumple al completar esa distancia en una carrera o en un fondo.</p>
-     <p class="hint">Estimación aproximada: unas ${completeEstimate(st,d)} semanas de constancia desde que empezaste.</p></section>`}
+     ${(()=>{if(goalAhead(p)||rehabOn(st)||kmOf(d)>ageCap(p)+1)return'';const w=weeksTo(st,d);return w?`<p class="hint">Si entrenas seguido, estarás listo en unas ${w} semanas (aproximado).</p>`:''})()}</section>`}
   if(p.goal.type!=='improve')return'';
   const bs=bosses(p,st.vinit||V,V),nb=bs.find(b=>!b.beaten);if(!nb)return'';
   const start=predict(st.vinit||V,DIST[d]),now=predict(V,DIST[d]),prev=bs.filter(b=>b.beaten).map(b=>b.sec).pop()||start;
@@ -3954,26 +3954,77 @@ const goalRow=p=>({id:'goal',date:p.goal.raceDate,dist:p.goal.dist,name:p.goal.r
 const upRaces=st=>[...(st.races||[]).filter(r=>r.date>=today()),...(goalAhead(st.profile)?[goalRow(st.profile)]:[])].sort((a,b)=>a.date<b.date?-1:1);
 const rKm=v=>String(+(+v).toFixed(1)).replace('.',',');
 /* salida más larga reciente: si hay registros de las últimas 8 semanas mandan ellos (sin bajar del 70 % de la mejor) */
-function longNow(st,until){const U=until||addDays(today(),1),best=until?longestRun({...st,logs:(st.logs||[]).filter(l=>l.date<U)}):longestRun(st),L=(st.logs||[]).filter(l=>(l.kind==='run'||l.kind==='race')&&l.date<U&&l.date>=addDays(U,-57)).map(l=>+l.distKm||0);return Math.max(2,L.length>=3?Math.max(best*0.7,...L):best)}
+function longNow(st,until){const U=until||addDays(today(),1),p0=st.profile,best=longestRun({...st,profile:{...p0,longest:Math.min(+p0.longest||0,Math.max(5,+p0.kmWeek||0))},logs:until?(st.logs||[]).filter(l=>l.date<U):st.logs}),L=(st.logs||[]).filter(l=>(l.kind==='run'||l.kind==='race')&&l.date<U&&l.date>=addDays(U,-57)).map(l=>+l.distKm||0);return Math.max(2,L.length>=3?Math.max(best*0.7,...L):best)}
 /* km que conviene haber corrido de una vez antes de esa distancia */
 const needLong=(km,trail)=>Math.min(km,(km<=5?km*0.6:km<=21.2?km*0.7:km*0.62)*(trail?1.15:1));
-/* ¿se llega entrenando? Para 10K o más se simula el plan entero con esa meta; no juzga por lo que corre hoy */
+/* ¿se llega entrenando? Para 10K o más se simula el plan entero con esa meta; no juzga por lo que corre hoy.
+   Maratón: antes conviene una media, y 12 semanas de preparación después de ella. */
+const hasHalf=st=>longestRun(st)>=21;
+const ageCap=p=>p.age<16?10:p.age<18?21:99;
 function raceCheck(st,r){
-  const D=derived(st.profile),km=kmOf(r.dist),need=needLong(km,r.trail),L=longNow(st),tp=km>=15?2:1,W=weeksBetween(today(),r.date);
+  const p=st.profile,D=derived(p),km=kmOf(r.dist),need=needLong(km,r.trail),L=longNow(st),tp=km>=15?2:1,W=weeksBetween(today(),r.date),main=MAINS.includes(+r.dist);
   const proj=w=>{const u=Math.max(0,w-tp),b=u-Math.floor(u/D.cycle);return km>=10?L+longStep(D)*b:L*Math.pow(D.growth,b)};
-  const sim=km>=10&&MAINS.includes(+r.dist)&&!st.profile.beginner&&W>0,P=sim?Math.max(L,...longWeeks(st,r).map(x=>x.km)):proj(W);
-  const lvl=L>=need?'ok':P>=need*0.9?'bien':P>=need*0.7?'justo':'no';
-  let w=tp;while(w<80&&proj(w)<need)w++;if(lvl==='no')w=Math.max(w,W+2);
-  const alt=MAINS.filter(d=>kmOf(d)<km&&P>=needLong(kmOf(d),r.trail)*0.9).pop();
-  return{lvl,L,need,P,W,w,date:addDays(today(),7*w),alt,km}}
-function checkHTML(st,r){const c=raceCheck(st,r),n=distName(r.dist)+(r.trail?' de trail':''),hoy='Hoy tu salida más larga es de <b>'+rKm(c.L)+' km</b>',fal=c.W<=0?'esta semana':c.W===1?'en 1 semana':'en '+c.W+' semanas';
-  if(c.lvl==='ok')return`<div class="notice ok"><b>Ya puedes completarla.</b> ${hoy}. Para ${n} basta con haber corrido unos ${rKm(c.need)} km.</div>`;
-  if(c.lvl==='bien')return`<div class="notice ok"><b>Sí llegas, entrenando.</b> ${hoy}. El plan la sube poco a poco hasta unos <b>${rKm(Math.min(c.P,c.km))} km</b>, suficiente para completar ${n}. Lo importante es no saltarte los fondos.</div>`;
-  if(c.lvl==='justo')return`<div class="notice"><b>Se puede, con poco margen.</b> ${hoy}. El plan la sube hasta unos <b>${rKm(c.P)} km</b>; lo ideal serían ${rKm(c.need)}. Cumple tus fondos y ese día sal suave, alternando trote y caminata.</div>`;
-  return`<div class="notice bad"><b>Muy pronto, incluso entrenando.</b> ${hoy}. ${c.W<=0?'La carrera es esta semana y no hay tiempo de subirla.':`Subiendo sin riesgo, ${fal} llegarías a unos <b>${rKm(c.P)} km</b>`+', y para '+n+' conviene llegar a '+rKm(c.need)+'.'}<ul class="gtip"><li>Con unas <b>${c.w} semanas</b> sí llegas: busca una desde el <b>${dmL(c.date)}</b>.</li>${c.alt?`<li>Para esa fecha, mejor <b>${DIST_N[c.alt]}</b>.</li>`:'<li>Mientras tanto, sigue tu plan y suma km suaves.</li>'}</ul></div>`}
+  /* el trote y caminata cuenta en parte: no es correr esa distancia seguida */
+  const sim=km>=10&&W>0,P=sim?Math.max(L,...longWeeks(st,main?r:{...r,dist:MAINS.find(d=>kmOf(d)>=km-0.05)||42}).map(x=>x.wr?x.km*0.6:x.km)):proj(W);
+  let lvl=L>=need?'ok':P>=need*0.9?'bien':P>=need*0.7?'justo':'no',why='';
+  /* aunque los km den, el cuerpo necesita semanas: mínimos según lo ya corrido */
+  if(lvl==='bien'&&W<(km>20&&km<=30?(longestRun(st)<9.95?12:8):km>14&&km<=20?6:km>9.5&&km<=14?4:0))lvl='justo';
+  if(km>30){
+    if(!hasHalf(st)){const h=weeksTo(st,21);why='half';if(h==null||W<h+12)lvl='no'}
+    else if(lvl!=='ok'){if(W<8)lvl='no';else if(W<12&&lvl==='bien')lvl='justo'}
+    if(lvl==='bien'&&p.runDays&&p.runDays.length<3)lvl='justo'}
+  if(km>ageCap(p)+1){lvl='no';why='age'}
+  const alt=MAINS.filter(d=>kmOf(d)<km&&kmOf(d)<=ageCap(p)+1&&(+d<21||W>=4)&&P>=needLong(kmOf(d),r.trail)*0.9).pop();
+  return{lvl,L,need,P,W,alt,km,why}}
+/* semanas que hacen falta para llegar bien a una distancia siguiendo el plan (null: más de 60) */
+const WK_MEMO=new Map();
+function weeksTo(st,dist,trail){const p=st.profile,k=JSON.stringify([p.age,p.weight,p.height,p.kmWeek,p.daysWeek,p.runDays,p.longDay,p.longest,p.injuries,p.beginner,p.walkFirst,p.exp,p.style,p.goal,longNow(st),longestRun(st),st.vdot,st.prog&&st.prog.stage,(st.races||[]).map(r=>r.date+r.dist),today(),+dist,!!trail]);
+  if(WK_MEMO.has(k))return WK_MEMO.get(k);if(WK_MEMO.size>60)WK_MEMO.clear();
+  const good=w=>{const c=raceCheck(st,{id:'~',date:addDays(today(),7*w),dist,trail});return c.lvl==='ok'||c.lvl==='bien'||c.lvl==='justo'&&c.km>30&&w>=12&&c.P>=c.need*0.9};
+  let lo=p.beginner&&!longestRun(st)?Math.max(1,derived(p).baseLen-((st.prog&&st.prog.stage)||0)):1,hi=60,v=null;
+  if(kmOf(dist)>30&&!hasHalf(st)){const h=weeksTo(st,21);lo=h==null?61:Math.max(lo,h+12)}
+  if(lo<=60&&good(hi)){while(lo<hi){const m=(lo+hi)>>1;if(good(m))hi=m;else lo=m+1}v=lo;while(v<60&&!good(v+1))v++}
+  WK_MEMO.set(k,v);return v}
+/* escalones antes de una meta larga, con el mes en que el plan llega a cada uno */
+function stepsTo(st,r){const lg=longestRun(st),km=kmOf(r.dist);if(km<9.9)return[];
+  return[5,10,21].filter(d=>kmOf(d)<km-1&&kmOf(d)>lg+0.05&&(d<21?lg<4.95:km>30)).map(d=>{let w=weeksTo(st,d,false);if(w==null)return null;
+    if(d===21&&r.date)w=Math.max(w,weeksBetween(today(),r.date)-8);return{d,w,date:addDays(today(),7*w)}}).filter(x=>x&&(!r.date||x.date<r.date))}
+const mesHacia=d=>MESES[parse(d).getMonth()]+(d.slice(0,4)!==today().slice(0,4)&&d>addDays(today(),300)?' de '+d.slice(0,4):'');
+const stepsTxt=l=>l.map(x=>'<b>'+DIST_N[x.d]+'</b> (hacia '+mesHacia(x.date)+')').join(' → ');
+const newRun=st=>longestRun(st)<4.95;
+/* btn: en Mi plan, con botón para actuar */
+function checkHTML(st,r,btn){
+  if(rehabOn(st))return'<div class="notice"><b>Primero, recupérate.</b> Cuando termines tu recuperación te diré si llegas a esta carrera y con qué plan.</div>';
+  const p=st.profile,c=raceCheck(st,r),n=distName(r.dist)+(r.trail?' de trail':''),lg=longestRun(st),nw=newRun(st)&&c.km>=14,mar=c.why==='half';
+  const hoy=p.beginner&&lg<c.L+0.05&&lg<3?'Hoy estás empezando a correr':lg>c.L+1&&!(st.logs||[]).some(l=>l.kind==='run'||l.kind==='race')?'Ya corriste '+rKm(lg)+' km, pero hoy sumas unos '+fmtKm(p.kmWeek||0)+' por semana: partimos de unos <b>'+rKm(c.L)+' km</b>':'Hoy tu salida más larga es de <b>'+rKm(c.L)+' km</b>',fal=c.W<=0?'esta semana':c.W===1?'en 1 semana':'en '+c.W+' semanas';
+  if(c.why==='age')return`<div class="notice bad"><b>Todavía no, por tu edad.</b> Tu cuerpo sigue creciendo y ${n} es mucha carga. Hasta los ${c.km>30?18:16} años, prepara hasta <b>${DIST_N[ageCap(p)]}</b>, con apoyo de un adulto o entrenador.</div>`;
+  const st1=stepsTo(st,r),cam=st1.length?`<p style="margin-top:8px">Tu camino: ${stepsTxt(st1)} → <b>${n}</b>.</p>`:'';
+  const pocos=c.km>=20&&c.lvl!=='ok'&&p.runDays&&p.runDays.length<3?'<p style="margin-top:8px"><b>Corres 2 días por semana.</b> Para esta distancia, mejor 3 o 4: agrégalos en Perfil, en «Tus días».</p>':'';
+  const med=c.km>=20&&c.lvl!=='ok'&&(p.exp==='never'&&(p.age||0)>=45||p.walkFirst)?'<p style="margin-top:8px">Si hace años que no haces ejercicio o tienes alguna condición, consulta a tu médico antes de empezar.</p>':'';
+  const fin=pocos+med+'</div>';
+  if(c.lvl==='ok')return`<div class="notice ok"><b>Ya puedes completarla.</b> ${hoy}. Para ${n} basta con haber corrido unos ${rKm(c.need)} km.${fin}`;
+  const half=mar?upRaces(st).find(x=>x.id!==r.id&&kmOf(x.dist)>=20&&kmOf(x.dist)<30&&x.date<r.date):null,h21=st1.find(x=>x.d===21);
+  const hTxt=mar?(half?` Tu ${distName(half.dist)} del ${dmL(half.date)} será tu gran ensayo.`:h21?` Busca un 21K hacia ${mesHacia(h21.date)}: es el mejor ensayo, y así llegas a la maratón con experiencia.`:''):'';
+  const hBtn=btn&&mar&&!half&&h21&&c.lvl!=='no'?`<button class="btn alt wide" style="margin-top:10px" data-act="raceHalf" data-arg="${addDays(mondayOf(h21.date),6)}">Agregar un 21K antes</button>`:'';
+  if(c.lvl==='bien')return`<div class="notice ok"><b>${mar?'Sí llegas, con una media antes.':nw?'Sí llegas, paso a paso.':'Sí llegas, entrenando.'}</b> ${hoy}. El plan sube tu fondo poco a poco hasta unos <b>${rKm(Math.min(c.P,c.km))} km</b>, suficiente para completar ${n}.${hTxt} Lo importante es no saltarte los fondos.${cam}${hBtn}${fin}`;
+  if(c.lvl==='justo')return`<div class="notice"><b>Se puede, con poco margen.</b> ${hoy}. ${c.P>c.L+0.4?`El plan sube tu fondo hasta unos <b>${rKm(c.P)} km</b>; lo`:'Lo'} ideal serían ${rKm(c.need)}.${hTxt} Cumple tus fondos y ese día sal suave, alternando trote y caminata.${cam}${hBtn}${fin}`;
+  /* no llega: qué hacer primero, y cuándo sí */
+  const w=weeksTo(st,r.dist,r.trail),first=nw?5:mar?21:0,cuando=w==null?`<li>Para ${n} necesitas más de un año. Ve por escalones y llegarás más fuerte.</li>`:`<li>Con unas <b>${w} semanas</b> sí llegas: busca una desde el <b>${dmL(addDays(today(),7*w))}</b>.</li>`;
+  const sinF=stepsTo(st,{dist:r.dist}),l2=sinF.length&&(nw||mar)?`<li>Tu camino: ${stepsTxt(sinF)} → <b>${n}</b>.</li>`:'';
+  const pq=nw?`Todavía no corres 5 km seguidos, y pasar directo a ${n} no es lo ideal: tus piernas necesitan tiempo para acostumbrarse.`:mar?`${hoy}. Lo ideal es completar antes una media maratón y después preparar la maratón unas 12 semanas o más.`:`${hoy}. ${c.W<=0?'La carrera es esta semana y no hay tiempo de subirla.':`Subiendo sin riesgo, ${fal} llegarías a unos <b>${rKm(c.P)} km</b>, y para ${n} conviene llegar a ${rKm(c.need)}.`}`;
+  return`<div class="notice bad"><b>${nw?'Primero, un 5K.':mar?'Primero, una media maratón.':'Muy pronto, incluso entrenando.'}</b> ${pq}<ul class="gtip">${l2}${cuando}${c.alt?`<li>Para esa fecha, mejor <b>${DIST_N[c.alt]}</b>.</li>`:'<li>Mientras tanto, sigue tu plan y suma km suaves.</li>'}</ul>${btn&&first?`<button class="btn alt wide" style="margin-top:10px" data-act="goalStep" data-arg="${first}">Preparar primero ${DIST_N[first]}</button>`:''}${fin}`}
+/* meta sin fecha: cuándo estaría listo y por dónde pasa */
+function pathHTML(st,dist,btn){if(rehabOn(st))return'';const p=st.profile,km=kmOf(dist);if(longestRun(st)>=km-0.05)return'';
+  if(km>ageCap(p)+1)return checkHTML(st,{id:'~',date:addDays(today(),140),dist});
+  const w=weeksTo(st,dist),l=stepsTo(st,{dist}),nw=newRun(st)&&km>=14,mar=km>30&&!hasHalf(st),first=nw?5:mar?21:0;
+  return`<div class="notice${first?'':' ok'}"><b>${nw?'Primero, un 5K.':mar?'Primero, una media maratón.':'Vas por '+DIST_N[dist]+'.'}</b> ${w==null?`Para ${DIST_N[dist]} necesitas más de un año. Ve por escalones.`:`Si entrenas seguido, estarás listo para ${DIST_N[dist]} en unas <b>${w} semanas</b> (hacia ${mesHacia(addDays(today(),7*w))}).`}${l.length?` Tu camino: ${stepsTxt(l)} → <b>${DIST_N[dist]}</b>.`:''}${p.runDays&&p.runDays.length<3&&km>=20?' Para esta distancia, mejor correr 3 o 4 días por semana.':''}${btn&&!first?' Cuando elijas tu carrera, agrégala y preparo tu plan para ese día.':''}${btn&&first?`<button class="btn alt wide" style="margin-top:10px" data-act="goalStep" data-arg="${first}">Preparar primero ${DIST_N[first]}</button>`:''}</div>`}
+/* tiempo meta y fecha: si no alcanza, a cuánto apuntar ese día */
+function timeByDate(p,V){const gc=goalCheck(p,V);if(!gc||gc.ok||!goalAhead(p))return'';const W=weeksBetween(today(),p.goal.raceDate);if(gc.weeks<=W)return'';
+  const t=Math.round(predict(V+Math.max(0.4,1.0-(V-30)*0.04)*Math.max(0,W-1)/4.3,DIST[p.goal.dist])/5)*5;
+  return`<div class="notice"><b>Tu tiempo meta necesita más semanas.</b> Bajar a ${fmt(p.goal.targetSec)} tomaría unas ${gc.weeks}, y tu carrera es ${W<=0?'esta semana':W===1?'en 1 semana':'en '+W+' semanas'}. Para ese día apunta a unos <b>${fmt(t)}</b>, y a ${fmt(p.goal.targetSec)} en una siguiente.</div>`}
 /* qué carrera conviene preparar: la más larga que sea realista */
 function bestGoal(st){const l=upRaces(st).filter(r=>MAINS.includes(+r.dist)&&raceCheck(st,r).lvl!=='no');return l.sort((a,b)=>kmOf(b.dist)-kmOf(a.dist)||(a.date<b.date?-1:1))[0]||null}
-function goalTip(st){const b=bestGoal(st),p=st.profile;if(!b||b.goal)return'';if(goalAhead(p)&&kmOf(b.dist)<=kmOf(p.goal.dist)&&raceCheck(st,goalRow(p)).lvl!=='no')return'';
+function goalTip(st){const b=bestGoal(st),p=st.profile;if(!b||b.goal||rehabOn(st)||newRun(st)&&kmOf(b.dist)>=14)return'';if(goalAhead(p)&&kmOf(b.dist)<=kmOf(p.goal.dist)&&raceCheck(st,goalRow(p)).lvl!=='no')return'';
   return`<div class="notice"><b>Te sugiero preparar tu ${DIST_N[b.dist]} del ${dmL(b.date)}.</b> Es tu carrera más exigente; las anteriores sirven de preparación.<button class="btn alt wide" style="margin-top:10px" data-act="goalRace" data-arg="${b.id}">Hacerla mi meta</button></div>`}
 const curRace=()=>{const r=ui.race;return{id:r.id,date:r.date,dist:r.dist==='o'?numDist(r.other):r.dist,trail:!!r.trail,terr:r.trail?r.terr||'sendero':null}};
 function raceMain(){const r=ui.race;if(r.main!=null)return!!r.main;const st=S(),p=st.profile,c=curRace();if(!MAINS.includes(c.dist)||!c.date)return false;const lv=raceCheck(st,c).lvl;
@@ -3982,7 +4033,7 @@ function raceExtraHTML(){const st=S(),p=st.profile,c=curRace(),ch=(k,v,l,on)=>`<
   let h=`<label class="f">Tipo de carrera</label><div class="chips">${ch('trail','','Calle o asfalto',!c.trail)}${ch('trail','1','Trail',c.trail)}</div>${c.trail?`<label class="f">Terreno</label><div class="chips">${Object.entries(TERR).map(([k,l])=>ch('terr',k,l,c.terr===k)).join('')}</div><p class="hint">En las 4 semanas previas tendrás ${c.terr==='arena'?'sesiones en arena':'cuestas'}, y el fondo en terreno parecido.</p>`:''}`;
   if(!(c.dist>0)||!c.date||c.date<today())return h;
   h+=`<div style="margin-top:14px">${checkHTML(st,c)}</div>`;
-  const others=upRaces(st).filter(x=>x.id!==c.id),near=others.find(x=>{const a=kmOf(x.dist),b=kmOf(c.dist),d=Math.abs(daysDiff(x.date,c.date));return d<(Math.max(a,b)>=15?21:10)&&x.date!==c.date});
+  const others=upRaces(st).filter(x=>x.id!==c.id),near=others.find(x=>{const a=kmOf(x.dist),b=kmOf(c.dist),d=Math.abs(daysDiff(x.date,c.date));return d<(kmOf((x.date<c.date?x:c).dist)>30?42:Math.max(a,b)>=15?21:10)&&x.date!==c.date});
   if(near)h+=`<div class="notice">Está a solo ${Math.abs(daysDiff(near.date,c.date))} días de tu ${distName(near.dist)}. Corre fuerte solo una de las dos.</div>`;
   if(!MAINS.includes(c.dist)||(goalAhead(p)&&c.id!=='goal'&&kmOf(c.dist)<kmOf(p.goal.dist)&&c.date<p.goal.raceDate))
     h+=`<p class="hint"><b>${goalAhead(p)&&c.date<p.goal.raceDate?'Consejo: tómala como preparación de tu '+DIST_N[p.goal.dist]+'.':'Tu plan sigue con tu meta actual.'}</b> Esa semana baja un poco para que llegues fresco, y después el plan continúa.</p>`;
@@ -4411,13 +4462,11 @@ function renderWizard(){
    b=`<h2>¿Qué quieres lograr?</h2><div class="chips">${wch('goalType','complete','Completar una distancia nueva')}${wch('goalType','improve','Bajar mi tiempo')}${wch('goalType','maintain','Mantenerme en forma')}</div>
     <p class="hint">${d.exp==='never'?'Te recomendamos empezar por <b>completar 5K</b>: con trote y caminata, la mayoría lo logra en 8 a 12 semanas.':'Recomendamos subir por escalones: 5K → 10K → 15K → 21K → 42K.'}</p>
     <label class="f">Distancia</label><div class="chips">${(d.goalType==='complete'?LADDER.filter(x=>!done.includes(x)):LADDER).map(x=>wch('goalDist',x,DIST_N[x]+(d.goalType==='complete'&&x===rec?' · recomendado':''))).join('')}</div>
-    ${d.goalType==='complete'&&d.goalDist&&+d.goalDist>rec?`<div class="verdict exigente">Te recomendamos completar primero ${DIST_N[rec]}: saltar escalones aumenta el riesgo de lesión. Puedes elegirlo igual; el plan subirá los km de a poco.</div>`:''}
-    ${d.goalType==='complete'&&+d.goalDist===42?'<div class="verdict ambiciosa">La maratón exige fondos de 2,5–3 horas y 4–5 días de carrera. Si eres principiante o tienes alguna condición de salud, consulta a tu médico antes.</div>':''}
     ${d.goalType==='improve'&&d.goalDist&&!done.includes(+d.goalDist)&&lg?`<p class="hint">Aún no has corrido ${DIST_N[d.goalDist]}: el plan primero te llevará a completarla.</p>`:''}
     ${d.goalType==='improve'?`<label class="f" for="wg">Tiempo que quieres lograr (opcional)</label><input id="wg" class="in" inputmode="decimal" value="${esc(d.goalTime)}" data-w="goalTime" data-time data-wheel="time" readonly placeholder="Minutos:segundos"><div id="wgv">${wzGoal()}</div>`:''}
     ${d.exp==='often'&&d.goalType&&d.goalType!=='maintain'?`<label class="f">Estilo de entrenamiento</label><div class="chips">${wch('style','classic','Clásico (recomendado)')}${wch('style','norw','Noruego simple')}</div>
      <p class="hint">${d.style==='norw'?'<b>Noruego simple:</b> 2 o 3 sesiones por semana de tramos un poco más lentos que el umbral (exigentes pero muy controlados) y el resto muy suave. Es para corredores con experiencia que corren 4 días o más por semana.':'<b>Clásico:</b> una o dos sesiones rápidas por semana (series, incluido el 4 × 4 noruego, y umbral) y el resto suave. Es el más probado para la mayoría.'}</p>`:''}
-    <label class="f" for="wr">Fecha de tu carrera objetivo (opcional)</label><input id="wr" class="in" type="date" min="${today()}" value="${esc(d.raceDate)}" data-w="raceDate">`}
+    <label class="f" for="wr">Fecha de tu carrera objetivo (opcional)</label><input id="wr" class="in" type="date" min="${today()}" value="${esc(d.raceDate)}" data-w="raceDate"><div style="margin-top:12px">${wzCheck()}</div>`}
   if(s===4)b=`<h2>Tus días</h2><label class="f">¿Qué días puedes correr? (elige 2 a 5)</label><div class="chips">${DAYS.map((n,i)=>wch('runDays',i,n,1)).join('')}</div>
     <label class="f">Día del fondo largo (elige uno de los días que marcaste arriba)</label>
     <p class="hint">${d.exp==='never'?'<b>¿Qué es?</b> Es tu salida más larga de la semana. Al empezar, será la sesión de trote y caminata un poco más larga que las otras, siempre a ritmo cómodo.':'<b>¿Qué es el fondo largo?</b> Es tu salida más larga de la semana, siempre a ritmo cómodo, en el que puedes conversar. Sirve para ganar resistencia y acostumbrar al cuerpo a correr más tiempo.'} Elige un día en que tengas más tiempo libre, como el fin de semana.</p>${d.runDays.length?`<div class="chips">${d.runDays.slice().sort((a,b)=>a-b).map(i=>wch('longDay',i,DAYS[i])).join('')}</div>`:'<p class="hint">Primero elige tus días de carrera.</p>'}
@@ -4440,6 +4489,7 @@ function renderWizard(){
     ${V?`<div class="card bib"><small>Tu marca en ${DIST_N[pd.mark.dist]}</small><h1>${fmt(pd.mark.sec)}</h1><p class="mut">Insignia ${esc(rankOf(V,pd).name)} en ${DIST_N[pd.mark.dist]}. Tus ritmos salen de esta marca:</p>
      <table><tbody>${[2,4,5].map(z=>{const zp=zonePaces(V)[z];return`<tr><td><span class="tag z${z}"><span class="dot z${z}"></span>Z${z} · ${ZN[z]}</span></td><td class="n">${fmt(zp[0])}–${fmt(zp[1])} /km</td></tr>`}).join('')}
      ${[5,10,15,21].map(x=>`<tr><td>${DIST_N[x]}${+x===+pd.mark.dist?'':x>pd.mark.dist?' si entrenas para ella':' estimado'}</td><td class="n">${fmt(predict(V,DIST[x]))}</td></tr>`).join('')}</tbody></table></div>`:pd.exp==='never'?`<div class="notice">${pd.walkFirst?'Empezaremos con 2 semanas de caminata rápida para preparar tu cuerpo. Después pasarás a trote y caminata, sin prisa.':'Empezarás alternando trote y caminata. Poco a poco los tramos de trote se alargan.'}</div>`:'<div class="notice">Tu primera semana incluye una prueba de 12 minutos para calcular tus ritmos.</div>'}
+    ${pd.goal.raceDate&&d.curInj!=='yes'?wzCheck():''}
     ${pd.altitude==='high'?'<p class="hint">En altura, corre por sensación y pulso: los ritmos pueden ser algo más lentos.</p>':''}
     ${wz.edit?'':'<p class="hint">Tus datos se guardan solo en este teléfono. Podrás hacer respaldos en Google Drive desde Perfil.</p>'}`;}
   return`<div class="wz"><div class="wrap"><div class="row" style="padding-top:14px"><b class="brand" style="color:var(--ink)">${logoSVG(26)}<span>RUNNER<b>FORGE</b></span></b><small class="mut">${wz.single?'Cambiar: '+WZ[s].toLowerCase():`${s+1} de ${WZ.length}`}</small></div>
@@ -4468,6 +4518,13 @@ function buildProfile(){
     equipment:{place:d.place||'none',items:d.place==='home'?d.items:[]},injuries:d.injuries,climate:d.climate,altitude:d.altitude,
     photo:d.photo||null,hrRest:+d.hrRest||null,hrMax:+d.hrMax||null};
 }
+/* consejo sobre la meta con lo respondido hasta ahora; si aún no eligió días, supone 3 o 4 */
+function wzState(){const pd=buildProfile(),o=wz.edit&&S();if(!pd.runDays.length){pd.runDays=pd.exp==='never'?[1,3,6]:[0,2,4,6];pd.longDay=6}
+  if(o&&o.profile.goal.raceDate===pd.goal.raceDate)for(const k of['trail','terr'])if(o.profile.goal[k])pd.goal[k]=o.profile.goal[k];
+  return{...(o||{logs:[],races:[],prog:{stage:0}}),profile:pd,vdot:o&&o.vdot||(pd.mark?vdot(DIST[pd.mark.dist],pd.mark.sec):null)}}
+function wzCheck(){const d=wz.d;if(!d.goalType||d.goalType==='maintain'||!d.goalDist)return'';const st=wzState(),p=st.profile,first=newRun(st)&&kmOf(p.goal.dist)>=14?5:p.goal.dist===42&&!hasHalf(st)?21:0;
+  const h=goalAhead(p)?checkHTML(st,goalRow(p))+(st.vdot?timeByDate(p,st.vdot):''):pathHTML(st,p.goal.dist);if(!h)return'';
+  return h+(first&&(!goalAhead(p)||raceCheck(st,goalRow(p)).lvl==='no')?`<button class="btn ghost wide" style="margin-top:10px" data-act="wzFirst" data-arg="${first}">Mejor empezar por ${DIST_N[first]}</button><p class="hint">Puedes seguir con ${DIST_N[p.goal.dist]}: tu plan subirá de a poco.</p>`:'')}
 function wzFinish(){
   const pd=buildProfile();
   if(wz.edit){const st=S(),old=st.profile;pd.created=old.created;if(pd.goal.raceDate&&pd.goal.raceDate===old.goal.raceDate)for(const k of['raceName','trail','terr'])if(old.goal[k])pd.goal[k]=old.goal[k];st.profile=pd;
@@ -4495,6 +4552,7 @@ document.addEventListener('click',e=>{
     case 'wback':wz.step--;if(wzSkip(wz.step))wz.step--;wz.err='';render();return;
     case 'wcancel':wz=null;render();return;
     case 'wset':{const n=['daysWeek','markDist','goalDist','longDay','longest'].includes(k)?+v:v;wz.d[k]=n;if(k==='exp'){const d=wz.d;if(n==='never'){Object.assign(d,{daysWeek:0,kmWeek:'0',noMark:true,longest:0,markDist:null,markTime:''});if(!d.goalType){d.goalType='complete';d.goalDist=5}}else if(d.noMark&&!d.markTime&&!wz.edit)d.noMark=false}render();return}
+    case 'wzFirst':Object.assign(wz.d,{goalType:'complete',goalDist:+arg,goalTime:'',raceDate:''});wz.err='';render();return;
     case 'wnoStr':wz.err='';wz.d.noStr=true;wz.d.strengthDays=[];render();return;
     case 'strAdd':wz=newWizard(true);wz.step=4;wz.single=true;wz.needPlace=true;wz.backHoy=true;wz.strHint=+arg;wz.d.noStr=false;render();window.scrollTo(0,0);return;
     case 'strLater':{const st=S();st.strSnooze=addDays(today(),21);save();render();return}
@@ -4592,6 +4650,8 @@ document.addEventListener('click',e=>{
       const mn=MAINS.includes(r.dist)&&raceMain();if(mn)setGoalRace(st,r);else{if(c.id==='goal'){dropGoalRace(st);r.id=uid()}st.races=(st.races||[]).filter(x=>x.id!==r.id&&(x.date!==r.date||+x.dist!==r.dist));st.races.push(r)}
       ui.sheetFn=null;ui.race={date:'',dist:5,name:''};save();toast(mn?'Tu plan ahora prepara esa carrera':'Carrera guardada: esa semana se ajusta');render();return}
     case 'goalRace':{const r=st.races.find(x=>x.id===arg);if(r){setGoalRace(st,r);save();render();toast('Tu plan ahora prepara esa carrera')}return}
+    case 'goalStep':{const p=st.profile;if(goalAhead(p)){const o=goalRow(p);delete o.goal;(st.races=st.races||[]).push({...o,id:uid()})}p.goal={type:'complete',dist:+arg,targetSec:null,raceDate:null};if(st.ladderAck)delete st.ladderAck[arg];save();toast('Listo: tu plan prepara primero '+DIST_N[arg]);render();window.scrollTo(0,0);return}
+    case 'raceHalf':ui.race={date:arg,dist:21,name:'',main:false};ui.sheetFn=raceSheetHTML;render();return;
     case 'delGoalRace':if(ui.confirm!=='goal'){ui.confirm='goal';render();return}dropGoalRace(st);ui.confirm=null;save();render();return;
     case 'delRace':if(ui.confirm!==arg){ui.confirm=arg;render();return}st.races=st.races.filter(r=>r.id!==arg);ui.confirm=null;save();render();return;
     case 'raceF':ui.raceF=arg;ui.raceAll=false;render();return;
@@ -4641,6 +4701,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='rd2'||t.id==='rok2'||t.dataset.rk==='main'){ui.race[t.dataset.rk]=t.type==='checkbox'?t.checked:t.value;render();return}
+  if(t.id==='wr'&&wz){wz.d.raceDate=t.value;render();return}
   if(t.id==='rdate'&&ui.reg){ui.reg.date=t.value;regDate(S(),ui.reg);render();return}
   if(t.dataset.act==='hot'){ui.hot=t.checked;render();return}
   if(t.dataset.act==='voiceChk'){DB.voice=t.checked;save();if(t.checked)speak('Voz activada.');return}
